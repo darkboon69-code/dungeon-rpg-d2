@@ -38,8 +38,9 @@
   },
   "next_action": "data/raw/csv/ に実CSV配置→見出しをconfig/csv_column_map.jsonへ反映→python3 scripts/etl_hanshin1600.py --pilot && python3 scripts/validate_data.py --sample 3",
   "open_items": [
-    "pace_thresholds(diff_H_max/diff_S_min)未設定: pace_typeはソース列のみ",
-    "breeder_group: 名称に国名括弧/生産国列で外国産、未掲載の国内はその他国内と判定(要確認)",
-    "bloodline_master.csv未整備: 父系統・母父系統は不明になる"
+    "pace_type: CSVに列があれば使用、なければ不明(閾値はschema_configに後日設定)",
+    "breeder_group: 国名括弧/生産国列=外国産、未掲載の国内=その他国内で確定",
+    "bloodline_master.csv: 主要35頭の仮データ投入済(note=仮データ(要検証))。未掲載は不明",
+    "CSV未着: 前回・今回とも見出し行の中身が貼られていない(プレースホルダ文のみ)"
   ]
 }
