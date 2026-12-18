@@ -8,9 +8,14 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "validate:questions": "node scripts/validate_questions.mjs",
-    "test": "echo \"no tests yet\""
+    "test": "echo \"no tests yet\"",
+    "validate:questions:partial": "node scripts/validate_questions.mjs --partial",
+    "generate:voices": "node scripts/generate_voices.mjs"
   },
-  "dependencies": { "react": "^19.0.0", "react-dom": "^19.0.0" },
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
   "devDependencies": {
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",

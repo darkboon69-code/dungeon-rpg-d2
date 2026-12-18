@@ -1,17 +1,13 @@
 import type { Rank } from '../types/session';
+import d from './ebi_dialogues.json';
 export const ebiLines = {
-  greeting: 'こんにちは、エビ・プライマーです。今日も一緒に英語をがんばりましょうね。',
-  start: 'それでは始めますよ。リラックスして、落ち着いていきましょう。',
-  quizIntro: ['この問題を考えてみましょう。', 'さあ、次の問題です。じっくり選んでくださいね。', '焦らなくて大丈夫ですよ。'],
-  listenIntro: '今から英語を話しますね。よく聞いてください。',
-  correct: ['正解です！すばらしいですね。', 'そのとおりです。よくできました！', 'ばっちりです。その調子ですよ。'],
-  wrong: ['惜しいですね。解説を一緒に確認しましょう。', '大丈夫、間違いから学べますよ。ポイントを見てみましょう。', 'ちょっと難しかったですね。次に活かしましょう。'],
-  combo: (n: number) => `${n}問連続正解です！すごいですね。`,
-  rank: {
-    S: '全問正解です！すごいですね、私も本当に嬉しいです。この調子でどんどんステップアップしていきましょうね！',
-    A: 'とてもよくできましたね！大事なポイントがしっかり身についていますよ。あと少しで満点ですね。',
-    B: 'お疲れさまでした！いい感覚がつかめてきていますよ。間違えた問題だけ少し復習しておきましょうね。',
-    C: '10問最後までがんばりましたね！英語は慣れがいちばん大切なので、焦らずもう一度一緒に確認していきましょう。',
-  } satisfies Record<Rank, string>,
+  greeting: d.greeting,
+  start: d.start,
+  quizIntro: d.quizIntro,
+  listenIntro: d.listenIntro,
+  correct: d.correct,
+  wrong: d.wrong,
+  combo: (n: number) => d.comboTemplate.replace('{n}', String(Math.min(n, d.comboRange[1]))),
+  rank: d.rank as Record<Rank, string>,
 };
 export const pick = <T,>(arr: readonly T[]): T => arr[Math.floor(Math.random() * arr.length)];

@@ -7,11 +7,21 @@ const RMS_HALF = 0.03;
 const RMS_OPEN = 0.11;
 const MIN_HOLD_MS = 70;
 
+/** 日本語台詞のMP3パス：SHA-256(text) の先頭12桁（scripts/generate_voices.mjs と同一規則） */
+export async function jaAudioUrl(text: string): Promise<string | undefined> {
+  try {
+    const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    const hex = [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('');
+    return `/audio/ja/${hex.slice(0, 12)}.mp3`;
+  } catch { return undefined; }
+}
+
 /** 事前生成MP3優先 + Web Speech API フォールバック。排他制御付き。 */
 class AudioEngine {
   private ctx: AudioContext | null = null;
   private listeners = new Set<MouthListener>();
   private token = 0;
+  private chainId = 0;
   private cleanup: (() => void) | null = null;
   private buffers = new Map<string, AudioBuffer | null>();
   muted = false;
@@ -31,7 +41,10 @@ class AudioEngine {
     if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(''); u.volume = 0; window.speechSynthesis.speak(u); }
   }
 
-  stop() {
+  /** 連続再生を含めてすべて停止する */
+  stop() { this.chainId++; this.halt(); }
+
+  private halt() {
     this.token++;
     this.cleanup?.();
     this.cleanup = null;
@@ -40,11 +53,28 @@ class AudioEngine {
   }
 
   async speak(text: string, opts: SpeakOpts): Promise<void> {
-    this.stop();
+    this.chainId++;
+    return this.speakOne(text, opts);
+  }
+
+  /** 複数台詞を順に再生。stop()/新規 speak() で全体が中断される。 */
+  async speakSeq(items: [string, SpeakOpts][]): Promise<void> {
+    const id = ++this.chainId;
+    for (const [t, o] of items) {
+      if (id !== this.chainId) return;
+      await this.speakOne(t, o);
+    }
+  }
+
+  private async speakOne(text: string, opts: SpeakOpts): Promise<void> {
+    this.halt();
     const my = this.token;
     if (this.muted || !text) return;
-    if (opts.url) {
-      const buf = await this.load(opts.url);
+    let url = opts.url;
+    if (!url && opts.lang === 'ja') url = await jaAudioUrl(text);
+    if (my !== this.token) return;
+    if (url) {
+      const buf = await this.load(url);
       if (my !== this.token) return;
       if (buf && this.ctx) return this.playBuffer(buf, opts.rate ?? 1, my);
     }

@@ -21,6 +21,7 @@ export function LessonScreen({ session, onAnswer, onNext, onFinish }: Props) {
   const [rate, setRate] = useState(audioEngine.enRate);
   const rateRef = useRef(rate);
   rateRef.current = rate;
+  const [muted, setMuted] = useState(audioEngine.muted);
   const answered = picked !== null;
   const correctChoice = q.choices.find((c) => c.isCorrect)!;
 
@@ -35,7 +36,10 @@ export function LessonScreen({ session, onAnswer, onNext, onFinish }: Props) {
     void audioEngine.preload(upcoming);
     if (q.mode === 'listening') {
       setLine(ebiLines.listenIntro);
-      void audioEngine.speak(ebiLines.listenIntro, { lang: 'ja' }).then(() => playEn());
+      void audioEngine.speakSeq([
+        [ebiLines.listenIntro, { lang: 'ja' }],
+        [q.audioTextEn, { lang: 'en', url: q.audioUrlEn, rate: rateRef.current }],
+      ]);
     } else {
       const t = q.ebiDialogueIntroJa ?? pick(ebiLines.quizIntro);
       setLine(t);
@@ -55,9 +59,11 @@ export function LessonScreen({ session, onAnswer, onNext, onFinish }: Props) {
       ? (combo >= 3 ? ebiLines.combo(combo) : (q.ebiDialogueCorrectJa ?? pick(ebiLines.correct)))
       : (q.ebiDialogueWrongJa ?? pick(ebiLines.wrong));
     setLine(t);
-    void audioEngine.speak(t, { lang: 'ja' })
-      .then(() => audioEngine.speak(q.explanationJa, { lang: 'ja' }))
-      .then(() => audioEngine.speak(q.audioTextEn, { lang: 'en', url: q.audioUrlEn, rate: rateRef.current }));
+    void audioEngine.speakSeq([
+      [t, { lang: 'ja' }],
+      [q.explanationJa, { lang: 'ja' }],
+      [q.audioTextEn, { lang: 'en', url: q.audioUrlEn, rate: rateRef.current }],
+    ]);
   }, [answered, q, onAnswer, session.combo]);
 
   const last = session.index + 1 >= total;
@@ -77,6 +83,10 @@ export function LessonScreen({ session, onAnswer, onNext, onFinish }: Props) {
       <header className="progress">
         <span>第 {session.index + 1} 問 / 全 {total} 問</span>
         <span>コンボ {session.combo}</span>
+        <span className="ctl">
+          <button className="mini" onClick={() => audioEngine.stop()} aria-label="台詞スキップ">⏭ スキップ</button>
+          <button className="mini" aria-pressed={muted} onClick={() => { audioEngine.muted = !muted; if (!muted) audioEngine.stop(); setMuted(!muted); }}>{muted ? '🔇 ミュート中' : '🔊 音あり'}</button>
+        </span>
       </header>
       <EbiCharacter />
       <SpeechBubble text={line} />
