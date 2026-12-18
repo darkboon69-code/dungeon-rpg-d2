@@ -8,3 +8,5 @@ state/logs/*
 !state/logs/.gitkeep
 data/raw/web_cache/*
 !data/raw/web_cache/.gitkeep
+__pycache__/
+*.pyc
