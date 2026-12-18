@@ -28,3 +28,14 @@
 - `npm run build` 成功、Playwrightで スタート→10問回答→結果 まで完走・コンソールエラー0
 ## 未確認
 - 実音声での口パクの見た目、iOS Safari
+
+## 画像差し替え＆口パク確認（2026-12-18）
+- 口差分3枚を新画像へ差し替え（長辺800px・JPEG品質80、各約86〜89KB）。`public/assets/ebi/` と GitHub Pages 用 `docs/assets/ebi/` の両方を更新。コードは変更なし
+  - closed＝微笑み、half＝口半開き、open＝口開き（添付順）
+- `npm run build` 成功。スマホ幅(390×844)で表示確認、3枚とも 533×800 で読込、opacityのみ切替・コンソールエラー0
+- 口パク確認：方式A（テスト用MP3の音量で closed→open→half を循環）、方式B（偽 speechSynthesis で open/half 交互→終了時 closed）とも動作
+- 音声MP3が未生成のため `/audio/...` は404（Web Speechへフォールバックする想定どおり）
+
+### 未確認
+- 実音声でのリップシンクの合い具合（APIキーのある環境で `npm run generate:voices` 後に確認）
+- iOS Safari / Android Chrome 実機
