@@ -1,0 +1,35 @@
+6438,6441d6437
+<     if (!state.claimedDungeonEvents) state.claimedDungeonEvents = {};
+<     state.claimedDungeonEvents[id] = true;
+<     state.pendingDungeonEvents = (state.pendingDungeonEvents || []).filter((x) => x !== id);
+<     saveGame();
+6444a6441,6443
+>       if (!state.claimedDungeonEvents) state.claimedDungeonEvents = {};
+>       state.claimedDungeonEvents[id] = true;
+>       state.pendingDungeonEvents = (state.pendingDungeonEvents || []).filter((x) => x !== id);
+6752c6751
+<       return true; // session memory fallback succeeded
+---
+>       return false; // memory fallback is kept, but report that it was not persisted
+7518c7517,7518
+<   const _savedGfx = localStorage.getItem(GFX_STORAGE_KEY);
+---
+>   let _savedGfx = null;
+>   try { _savedGfx = localStorage.getItem(GFX_STORAGE_KEY); } catch (e) { _savedGfx = null; }
+9389c9389
+<       localStorage.setItem(GFX_STORAGE_KEY, gfxQuality);
+---
+>       try { localStorage.setItem(GFX_STORAGE_KEY, gfxQuality); } catch (e) {}
+13001c13001
+<         const st = getCompanionStats(targetRef);
+---
+>         const st = getCompStats(targetRef);
+13755c13755
+<       const rCol = (typeof RARITY_COLORS !== 'undefined' && RARITY_COLORS[it.rarity]) ? RARITY_COLORS[it.rarity] : '#f8fafc';
+---
+>       const rCol = ({ Common: '#cbd5e1', Uncommon: '#4ade80', Rare: '#60a5fa', Epic: '#c084fc', Legendary: '#fbbf24' })[it.rarity] || '#f8fafc';
+15793,15794d15792
+<     state.claimedDeathRewards[pending.deaths] = true;
+<     saveGame();
+15797a15796
+>       state.claimedDeathRewards[pending.deaths] = true;
