@@ -1,13 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { audioEngine } from '../services/audioEngine';
 import type { Mouth } from '../types/question';
-import { assetUrl } from '../services/assetUrl';
+import closedImg from '../assets/ebi/ebi_mouth_closed.jpg';
+import halfImg from '../assets/ebi/ebi_mouth_half.jpg';
+import openImg from '../assets/ebi/ebi_mouth_open.jpg';
 
-const SRC: Record<Mouth, string> = {
-  closed: assetUrl('/assets/ebi/ebi_mouth_closed.jpg'),
-  half: assetUrl('/assets/ebi/ebi_mouth_half.jpg'),
-  open: assetUrl('/assets/ebi/ebi_mouth_open.jpg'),
-};
+const SRC: Record<Mouth, string> = { closed: closedImg, half: halfImg, open: openImg };
 const ORDER: Mouth[] = ['closed', 'half', 'open'];
 
 /** 3枚を同一コンテナに重ね、opacity のみ切替（src書き換え禁止・ちらつきゼロ） */

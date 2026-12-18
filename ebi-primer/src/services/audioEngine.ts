@@ -90,6 +90,7 @@ class AudioEngine {
     let buf: AudioBuffer | null = null;
     try {
       if (!this.ctx) this.unlock();
+      if (location.protocol === 'file:') { this.buffers.set(url, null); return null; } // 単一HTML(file://)ではfetch不可→Web Speechへ
       const res = await fetch(assetUrl(url));
       const type = res.headers.get('content-type') ?? '';
       if (res.ok && type.startsWith('audio') && this.ctx) buf = await this.ctx.decodeAudioData(await res.arrayBuffer());
