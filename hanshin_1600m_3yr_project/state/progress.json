@@ -3,17 +3,37 @@
   "created": "2026-12-18",
   "current_phase": "Phase0",
   "phases": {
-    "Phase0": {"status": "DONE", "note": "雛形・設定ファイル作成済み。入力ソース(CSV/Web)未確定"},
-    "Phase1": {"status": "PENDING"},
-    "Phase2": {"status": "PENDING"},
-    "Phase3": {"status": "PENDING"},
-    "Phase4": {"status": "PENDING"}
+    "Phase0": {
+      "status": "DONE",
+      "note": "雛形・設定ファイル作成済み。入力ソース=ローカルCSV(data/raw/csv/)に確定"
+    },
+    "Phase1": {
+      "status": "PENDING"
+    },
+    "Phase2": {
+      "status": "PENDING"
+    },
+    "Phase3": {
+      "status": "PENDING"
+    },
+    "Phase4": {
+      "status": "PENDING"
+    }
   },
-  "input_source": null,
+  "input_source": "local_csv",
   "yearly_counts": {
-    "2024": {"processed_races": null, "excluded_kyoto_races": null},
-    "2025": {"processed_races": null, "excluded_kyoto_races": null},
-    "2026": {"processed_races": null, "excluded_kyoto_races": null}
+    "2024": {
+      "processed_races": null,
+      "excluded_kyoto_races": null
+    },
+    "2025": {
+      "processed_races": null,
+      "excluded_kyoto_races": null
+    },
+    "2026": {
+      "processed_races": null,
+      "excluded_kyoto_races": null
+    }
   },
-  "next_action": "入力ソース確定後、Phase1(パイロットETL)へ"
+  "next_action": "data/raw/csv/ にCSV配置後、列構成を確認しPhase1(パイロットETL)へ"
 }
