@@ -1,0 +1,362 @@
+[
+  {
+    "id": "Q-031",
+    "mode": "quiz",
+    "unit": "間接疑問文",
+    "grade": 3,
+    "difficulty": 3,
+    "promptJa": "( )に入る最も適切な語（句）を選びなさい。",
+    "questionText": "I don't know what ( ).",
+    "audioTextEn": "I don't know what he wants.",
+    "audioUrlEn": "/audio/en/Q-031.mp3",
+    "transcriptEn": "I don't know what he wants.",
+    "transcriptJa": "私は彼が何をほしがっているのか知りません。",
+    "choices": [
+      {
+        "id": "c1",
+        "text": "he wants",
+        "isCorrect": true
+      },
+      {
+        "id": "c2",
+        "text": "he want",
+        "isCorrect": false
+      },
+      {
+        "id": "c3",
+        "text": "wants he",
+        "isCorrect": false
+      },
+      {
+        "id": "c4",
+        "text": "is he want",
+        "isCorrect": false
+      }
+    ],
+    "explanationJa": "間接疑問文では what のあとが「主語＋動詞」の語順になり、3単現の s も必要です。"
+  },
+  {
+    "id": "Q-032",
+    "mode": "quiz",
+    "unit": "応答（be動詞）",
+    "grade": 1,
+    "difficulty": 1,
+    "promptJa": "会話が自然につながる返答を選びなさい。",
+    "questionText": "Are you hungry? — ( )",
+    "audioTextEn": "Are you hungry? Yes, I am.",
+    "audioUrlEn": "/audio/en/Q-032.mp3",
+    "transcriptEn": "Are you hungry? Yes, I am.",
+    "transcriptJa": "おなかがすいていますか。― はい、すいています。",
+    "choices": [
+      {
+        "id": "c1",
+        "text": "Yes, I am.",
+        "isCorrect": true
+      },
+      {
+        "id": "c2",
+        "text": "Yes, you are.",
+        "isCorrect": false
+      },
+      {
+        "id": "c3",
+        "text": "No, I do.",
+        "isCorrect": false
+      },
+      {
+        "id": "c4",
+        "text": "Yes, I do.",
+        "isCorrect": false
+      }
+    ],
+    "explanationJa": "Are you ...? には Yes, I am. / No, I am not. で答えます。"
+  },
+  {
+    "id": "Q-033",
+    "mode": "quiz",
+    "unit": "比較（as ～ as）",
+    "grade": 2,
+    "difficulty": 2,
+    "promptJa": "( )に入る最も適切な語（句）を選びなさい。",
+    "questionText": "Ken is as ( ) as his brother.",
+    "audioTextEn": "Ken is as old as his brother.",
+    "audioUrlEn": "/audio/en/Q-033.mp3",
+    "transcriptEn": "Ken is as old as his brother.",
+    "transcriptJa": "ケンは兄と同じ年齢です。",
+    "choices": [
+      {
+        "id": "c1",
+        "text": "old",
+        "isCorrect": true
+      },
+      {
+        "id": "c2",
+        "text": "older",
+        "isCorrect": false
+      },
+      {
+        "id": "c3",
+        "text": "oldest",
+        "isCorrect": false
+      },
+      {
+        "id": "c4",
+        "text": "elder",
+        "isCorrect": false
+      }
+    ],
+    "explanationJa": "as ～ as の間には形容詞の原級を入れます。"
+  },
+  {
+    "id": "Q-034",
+    "mode": "quiz",
+    "unit": "不定詞（too ～ to ...）",
+    "grade": 3,
+    "difficulty": 3,
+    "promptJa": "( )に入る最も適切な語（句）を選びなさい。",
+    "questionText": "I was too tired ( ) walk any more.",
+    "audioTextEn": "I was too tired to walk any more.",
+    "audioUrlEn": "/audio/en/Q-034.mp3",
+    "transcriptEn": "I was too tired to walk any more.",
+    "transcriptJa": "私は疲れすぎてもう歩けませんでした。",
+    "choices": [
+      {
+        "id": "c1",
+        "text": "to",
+        "isCorrect": true
+      },
+      {
+        "id": "c2",
+        "text": "for",
+        "isCorrect": false
+      },
+      {
+        "id": "c3",
+        "text": "so",
+        "isCorrect": false
+      },
+      {
+        "id": "c4",
+        "text": "that",
+        "isCorrect": false
+      }
+    ],
+    "explanationJa": "too ～ to ... で「あまりに～で…できない」を表します。"
+  },
+  {
+    "id": "Q-035",
+    "mode": "quiz",
+    "unit": "前置詞",
+    "grade": 2,
+    "difficulty": 1,
+    "promptJa": "( )に入る最も適切な語（句）を選びなさい。",
+    "questionText": "I'll meet you ( ) the station at five.",
+    "audioTextEn": "I'll meet you at the station at five.",
+    "audioUrlEn": "/audio/en/Q-035.mp3",
+    "transcriptEn": "I'll meet you at the station at five.",
+    "transcriptJa": "5時に駅であなたに会います。",
+    "choices": [
+      {
+        "id": "c1",
+        "text": "at",
+        "isCorrect": true
+      },
+      {
+        "id": "c2",
+        "text": "on",
+        "isCorrect": false
+      },
+      {
+        "id": "c3",
+        "text": "in",
+        "isCorrect": false
+      },
+      {
+        "id": "c4",
+        "text": "to",
+        "isCorrect": false
+      }
+    ],
+    "explanationJa": "場所の一点を表すときは at を使います。"
+  },
+  {
+    "id": "Q-036",
+    "mode": "quiz",
+    "unit": "語彙",
+    "grade": 3,
+    "difficulty": 2,
+    "promptJa": "に当たる英単語を選びなさい。",
+    "questionText": "「環境」",
+    "audioTextEn": "environment",
+    "audioUrlEn": "/audio/en/Q-036.mp3",
+    "transcriptEn": "environment",
+    "transcriptJa": "環境",
+    "choices": [
+      {
+        "id": "c1",
+        "text": "environment",
+        "isCorrect": true
+      },
+      {
+        "id": "c2",
+        "text": "entrance",
+        "isCorrect": false
+      },
+      {
+        "id": "c3",
+        "text": "equipment",
+        "isCorrect": false
+      },
+      {
+        "id": "c4",
+        "text": "experience",
+        "isCorrect": false
+      }
+    ],
+    "explanationJa": "environment は「環境」。entrance（入口）、equipment（設備）、experience（経験）と区別しましょう。"
+  },
+  {
+    "id": "Q-037",
+    "mode": "quiz",
+    "unit": "疑問詞",
+    "grade": 2,
+    "difficulty": 2,
+    "promptJa": "( )に入る最も適切な語（句）を選びなさい。",
+    "questionText": "( ) bike is this? — It's Ken's.",
+    "audioTextEn": "Whose bike is this? It's Ken's.",
+    "audioUrlEn": "/audio/en/Q-037.mp3",
+    "transcriptEn": "Whose bike is this? It's Ken's.",
+    "transcriptJa": "これは誰の自転車ですか。― ケンのです。",
+    "choices": [
+      {
+        "id": "c1",
+        "text": "Whose",
+        "isCorrect": true
+      },
+      {
+        "id": "c2",
+        "text": "Who",
+        "isCorrect": false
+      },
+      {
+        "id": "c3",
+        "text": "What",
+        "isCorrect": false
+      },
+      {
+        "id": "c4",
+        "text": "Which",
+        "isCorrect": false
+      }
+    ],
+    "explanationJa": "持ち主を尋ねるときは Whose を使います。答えの Ken's は「ケンのもの」です。"
+  },
+  {
+    "id": "Q-038",
+    "mode": "quiz",
+    "unit": "動名詞（前置詞の後）",
+    "grade": 3,
+    "difficulty": 2,
+    "promptJa": "( )に入る最も適切な語（句）を選びなさい。",
+    "questionText": "I'm looking forward to ( ) you.",
+    "audioTextEn": "I'm looking forward to seeing you.",
+    "audioUrlEn": "/audio/en/Q-038.mp3",
+    "transcriptEn": "I'm looking forward to seeing you.",
+    "transcriptJa": "あなたに会えるのを楽しみにしています。",
+    "choices": [
+      {
+        "id": "c1",
+        "text": "seeing",
+        "isCorrect": true
+      },
+      {
+        "id": "c2",
+        "text": "see",
+        "isCorrect": false
+      },
+      {
+        "id": "c3",
+        "text": "saw",
+        "isCorrect": false
+      },
+      {
+        "id": "c4",
+        "text": "seen",
+        "isCorrect": false
+      }
+    ],
+    "explanationJa": "look forward to の to は前置詞なので、後ろは動名詞（ing形）です。"
+  },
+  {
+    "id": "Q-039",
+    "mode": "quiz",
+    "unit": "受け身（過去）",
+    "grade": 2,
+    "difficulty": 2,
+    "promptJa": "( )に入る最も適切な語（句）を選びなさい。",
+    "questionText": "This picture was ( ) by my father.",
+    "audioTextEn": "This picture was painted by my father.",
+    "audioUrlEn": "/audio/en/Q-039.mp3",
+    "transcriptEn": "This picture was painted by my father.",
+    "transcriptJa": "この絵は私の父によってかかれました。",
+    "choices": [
+      {
+        "id": "c1",
+        "text": "painted",
+        "isCorrect": true
+      },
+      {
+        "id": "c2",
+        "text": "paint",
+        "isCorrect": false
+      },
+      {
+        "id": "c3",
+        "text": "paints",
+        "isCorrect": false
+      },
+      {
+        "id": "c4",
+        "text": "painting",
+        "isCorrect": false
+      }
+    ],
+    "explanationJa": "was + 過去分詞で「〜された」。paint は規則動詞なので painted です。"
+  },
+  {
+    "id": "Q-040",
+    "mode": "quiz",
+    "unit": "動名詞（主語）",
+    "grade": 2,
+    "difficulty": 2,
+    "promptJa": "( )に入る最も適切な語（句）を選びなさい。",
+    "questionText": "( ) English is fun.",
+    "audioTextEn": "Studying English is fun.",
+    "audioUrlEn": "/audio/en/Q-040.mp3",
+    "transcriptEn": "Studying English is fun.",
+    "transcriptJa": "英語を勉強することは楽しいです。",
+    "choices": [
+      {
+        "id": "c1",
+        "text": "Studying",
+        "isCorrect": true
+      },
+      {
+        "id": "c2",
+        "text": "Study",
+        "isCorrect": false
+      },
+      {
+        "id": "c3",
+        "text": "Studied",
+        "isCorrect": false
+      },
+      {
+        "id": "c4",
+        "text": "Studies",
+        "isCorrect": false
+      }
+    ],
+    "explanationJa": "「〜すること」を主語にするときは動名詞（ing形）を使います。"
+  }
+]

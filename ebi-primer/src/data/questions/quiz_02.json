@@ -1,0 +1,362 @@
+[
+  {
+    "id": "Q-011",
+    "mode": "quiz",
+    "unit": "現在進行形",
+    "grade": 1,
+    "difficulty": 2,
+    "promptJa": "( )に入る最も適切な語（句）を選びなさい。",
+    "questionText": "Look! The boy ( ) in the park.",
+    "audioTextEn": "Look! The boy is running in the park.",
+    "audioUrlEn": "/audio/en/Q-011.mp3",
+    "transcriptEn": "Look! The boy is running in the park.",
+    "transcriptJa": "見て！その男の子は公園で走っています。",
+    "choices": [
+      {
+        "id": "c1",
+        "text": "is running",
+        "isCorrect": true
+      },
+      {
+        "id": "c2",
+        "text": "are running",
+        "isCorrect": false
+      },
+      {
+        "id": "c3",
+        "text": "was running",
+        "isCorrect": false
+      },
+      {
+        "id": "c4",
+        "text": "be running",
+        "isCorrect": false
+      }
+    ],
+    "explanationJa": "今まさに起きていることは現在進行形（is + ing）で表します。"
+  },
+  {
+    "id": "Q-012",
+    "mode": "quiz",
+    "unit": "不定詞（名詞的用法）",
+    "grade": 2,
+    "difficulty": 2,
+    "promptJa": "( )に入る最も適切な語（句）を選びなさい。",
+    "questionText": "I want ( ) a doctor.",
+    "audioTextEn": "I want to be a doctor.",
+    "audioUrlEn": "/audio/en/Q-012.mp3",
+    "transcriptEn": "I want to be a doctor.",
+    "transcriptJa": "私は医者になりたいです。",
+    "choices": [
+      {
+        "id": "c1",
+        "text": "to be",
+        "isCorrect": true
+      },
+      {
+        "id": "c2",
+        "text": "be",
+        "isCorrect": false
+      },
+      {
+        "id": "c3",
+        "text": "being",
+        "isCorrect": false
+      },
+      {
+        "id": "c4",
+        "text": "been",
+        "isCorrect": false
+      }
+    ],
+    "explanationJa": "want to + 動詞の原形で「〜したい」。"
+  },
+  {
+    "id": "Q-013",
+    "mode": "quiz",
+    "unit": "現在完了（経験）",
+    "grade": 3,
+    "difficulty": 2,
+    "promptJa": "( )に入る最も適切な語（句）を選びなさい。",
+    "questionText": "I have never ( ) such a big dog.",
+    "audioTextEn": "I have never seen such a big dog.",
+    "audioUrlEn": "/audio/en/Q-013.mp3",
+    "transcriptEn": "I have never seen such a big dog.",
+    "transcriptJa": "私はそんなに大きな犬を見たことがありません。",
+    "choices": [
+      {
+        "id": "c1",
+        "text": "seen",
+        "isCorrect": true
+      },
+      {
+        "id": "c2",
+        "text": "see",
+        "isCorrect": false
+      },
+      {
+        "id": "c3",
+        "text": "saw",
+        "isCorrect": false
+      },
+      {
+        "id": "c4",
+        "text": "seeing",
+        "isCorrect": false
+      }
+    ],
+    "explanationJa": "have + 過去分詞の現在完了。see の過去分詞は seen です。"
+  },
+  {
+    "id": "Q-014",
+    "mode": "quiz",
+    "unit": "canの文",
+    "grade": 1,
+    "difficulty": 1,
+    "promptJa": "( )に入る最も適切な語（句）を選びなさい。",
+    "questionText": "Tom can ( ) the piano.",
+    "audioTextEn": "Tom can play the piano.",
+    "audioUrlEn": "/audio/en/Q-014.mp3",
+    "transcriptEn": "Tom can play the piano.",
+    "transcriptJa": "トムはピアノが弾けます。",
+    "choices": [
+      {
+        "id": "c1",
+        "text": "play",
+        "isCorrect": true
+      },
+      {
+        "id": "c2",
+        "text": "plays",
+        "isCorrect": false
+      },
+      {
+        "id": "c3",
+        "text": "playing",
+        "isCorrect": false
+      },
+      {
+        "id": "c4",
+        "text": "played",
+        "isCorrect": false
+      }
+    ],
+    "explanationJa": "can の後ろの動詞は常に原形です。主語が Tom でも s はつきません。"
+  },
+  {
+    "id": "Q-015",
+    "mode": "quiz",
+    "unit": "動名詞",
+    "grade": 2,
+    "difficulty": 2,
+    "promptJa": "( )に入る最も適切な語（句）を選びなさい。",
+    "questionText": "He enjoys ( ) soccer after school.",
+    "audioTextEn": "He enjoys playing soccer after school.",
+    "audioUrlEn": "/audio/en/Q-015.mp3",
+    "transcriptEn": "He enjoys playing soccer after school.",
+    "transcriptJa": "彼は放課後にサッカーをして楽しみます。",
+    "choices": [
+      {
+        "id": "c1",
+        "text": "playing",
+        "isCorrect": true
+      },
+      {
+        "id": "c2",
+        "text": "play",
+        "isCorrect": false
+      },
+      {
+        "id": "c3",
+        "text": "to play",
+        "isCorrect": false
+      },
+      {
+        "id": "c4",
+        "text": "played",
+        "isCorrect": false
+      }
+    ],
+    "explanationJa": "enjoy は動名詞（ing形）を目的語にとります。"
+  },
+  {
+    "id": "Q-016",
+    "mode": "quiz",
+    "unit": "現在完了（経験）",
+    "grade": 3,
+    "difficulty": 2,
+    "promptJa": "( )に入る最も適切な語（句）を選びなさい。",
+    "questionText": "Have you ever ( ) to Kyoto?",
+    "audioTextEn": "Have you ever been to Kyoto?",
+    "audioUrlEn": "/audio/en/Q-016.mp3",
+    "transcriptEn": "Have you ever been to Kyoto?",
+    "transcriptJa": "京都に行ったことはありますか。",
+    "choices": [
+      {
+        "id": "c1",
+        "text": "been",
+        "isCorrect": true
+      },
+      {
+        "id": "c2",
+        "text": "go",
+        "isCorrect": false
+      },
+      {
+        "id": "c3",
+        "text": "gone",
+        "isCorrect": false
+      },
+      {
+        "id": "c4",
+        "text": "went",
+        "isCorrect": false
+      }
+    ],
+    "explanationJa": "「行ったことがある」は have been to。gone は「行ってしまった」で意味が異なります。"
+  },
+  {
+    "id": "Q-017",
+    "mode": "quiz",
+    "unit": "語彙",
+    "grade": 1,
+    "difficulty": 1,
+    "promptJa": "に当たる英単語を選びなさい。",
+    "questionText": "「牛乳」",
+    "audioTextEn": "milk",
+    "audioUrlEn": "/audio/en/Q-017.mp3",
+    "transcriptEn": "milk",
+    "transcriptJa": "牛乳",
+    "choices": [
+      {
+        "id": "c1",
+        "text": "milk",
+        "isCorrect": true
+      },
+      {
+        "id": "c2",
+        "text": "mild",
+        "isCorrect": false
+      },
+      {
+        "id": "c3",
+        "text": "mill",
+        "isCorrect": false
+      },
+      {
+        "id": "c4",
+        "text": "silk",
+        "isCorrect": false
+      }
+    ],
+    "explanationJa": "milk は「牛乳」。mild（穏やかな）や silk（絹）と綴りが似ているので注意しましょう。"
+  },
+  {
+    "id": "Q-018",
+    "mode": "quiz",
+    "unit": "接続詞",
+    "grade": 2,
+    "difficulty": 2,
+    "promptJa": "( )に入る最も適切な語（句）を選びなさい。",
+    "questionText": "You must study hard, ( ) you will fail the test.",
+    "audioTextEn": "You must study hard, or you will fail the test.",
+    "audioUrlEn": "/audio/en/Q-018.mp3",
+    "transcriptEn": "You must study hard, or you will fail the test.",
+    "transcriptJa": "一生けんめい勉強しなさい。そうしないとテストに落ちますよ。",
+    "choices": [
+      {
+        "id": "c1",
+        "text": "or",
+        "isCorrect": true
+      },
+      {
+        "id": "c2",
+        "text": "and",
+        "isCorrect": false
+      },
+      {
+        "id": "c3",
+        "text": "but",
+        "isCorrect": false
+      },
+      {
+        "id": "c4",
+        "text": "so",
+        "isCorrect": false
+      }
+    ],
+    "explanationJa": "「そうしないと〜」は命令文, or ... で表します。"
+  },
+  {
+    "id": "Q-019",
+    "mode": "quiz",
+    "unit": "分詞（現在分詞の後置修飾）",
+    "grade": 3,
+    "difficulty": 2,
+    "promptJa": "( )に入る最も適切な語（句）を選びなさい。",
+    "questionText": "The boy ( ) over there is my brother.",
+    "audioTextEn": "The boy standing over there is my brother.",
+    "audioUrlEn": "/audio/en/Q-019.mp3",
+    "transcriptEn": "The boy standing over there is my brother.",
+    "transcriptJa": "あそこに立っている男の子は私の弟です。",
+    "choices": [
+      {
+        "id": "c1",
+        "text": "standing",
+        "isCorrect": true
+      },
+      {
+        "id": "c2",
+        "text": "stands",
+        "isCorrect": false
+      },
+      {
+        "id": "c3",
+        "text": "stood",
+        "isCorrect": false
+      },
+      {
+        "id": "c4",
+        "text": "stand",
+        "isCorrect": false
+      }
+    ],
+    "explanationJa": "名詞のあとに「〜している」と説明を加えるときは現在分詞（ing形）を使います。"
+  },
+  {
+    "id": "Q-020",
+    "mode": "quiz",
+    "unit": "冠詞",
+    "grade": 1,
+    "difficulty": 1,
+    "promptJa": "( )に入る最も適切な語（句）を選びなさい。",
+    "questionText": "This is ( ) apple.",
+    "audioTextEn": "This is an apple.",
+    "audioUrlEn": "/audio/en/Q-020.mp3",
+    "transcriptEn": "This is an apple.",
+    "transcriptJa": "これはリンゴです。",
+    "choices": [
+      {
+        "id": "c1",
+        "text": "an",
+        "isCorrect": true
+      },
+      {
+        "id": "c2",
+        "text": "a",
+        "isCorrect": false
+      },
+      {
+        "id": "c3",
+        "text": "the",
+        "isCorrect": false
+      },
+      {
+        "id": "c4",
+        "text": "some",
+        "isCorrect": false
+      }
+    ],
+    "explanationJa": "apple は母音で始まる音なので、a ではなく an を使います。"
+  }
+]

@@ -1,0 +1,362 @@
+[
+  {
+    "id": "L-001",
+    "mode": "listening",
+    "unit": "日常会話・時刻",
+    "grade": 1,
+    "difficulty": 1,
+    "promptJa": "エビ先生の英語を聞いて、最も自然な返答を選んでください。",
+    "questionText": null,
+    "audioTextEn": "What time do you get up every morning?",
+    "audioUrlEn": "/audio/en/L-001.mp3",
+    "transcriptEn": "What time do you get up every morning?",
+    "transcriptJa": "毎朝、何時に起きますか？",
+    "choices": [
+      {
+        "id": "c1",
+        "text": "I usually get up at six.",
+        "isCorrect": true
+      },
+      {
+        "id": "c2",
+        "text": "I usually go to bed late.",
+        "isCorrect": false
+      },
+      {
+        "id": "c3",
+        "text": "I usually have some bread.",
+        "isCorrect": false
+      },
+      {
+        "id": "c4",
+        "text": "I usually walk to school.",
+        "isCorrect": false
+      }
+    ],
+    "explanationJa": "What time ... get up? は起床時刻を尋ねています。時刻で答えている選択肢が正解です。"
+  },
+  {
+    "id": "L-002",
+    "mode": "listening",
+    "unit": "日常会話・すすめる",
+    "grade": 2,
+    "difficulty": 2,
+    "promptJa": "エビ先生の英語を聞いて、最も自然な返答を選んでください。",
+    "questionText": null,
+    "audioTextEn": "Would you like some more tea?",
+    "audioUrlEn": "/audio/en/L-002.mp3",
+    "transcriptEn": "Would you like some more tea?",
+    "transcriptJa": "お茶をもう少しいかがですか？",
+    "choices": [
+      {
+        "id": "c1",
+        "text": "Yes, please. It is delicious.",
+        "isCorrect": true
+      },
+      {
+        "id": "c2",
+        "text": "No, I did not make it today.",
+        "isCorrect": false
+      },
+      {
+        "id": "c3",
+        "text": "Yes, I was at home then.",
+        "isCorrect": false
+      },
+      {
+        "id": "c4",
+        "text": "No, it is on the table.",
+        "isCorrect": false
+      }
+    ],
+    "explanationJa": "Would you like ...? は申し出。Yes, please. で受けるのが自然な応答です。"
+  },
+  {
+    "id": "L-003",
+    "mode": "listening",
+    "unit": "日常会話・あいさつ",
+    "grade": 1,
+    "difficulty": 1,
+    "promptJa": "エビ先生の英語を聞いて、最も自然な返答を選んでください。",
+    "questionText": null,
+    "audioTextEn": "How are you today?",
+    "audioUrlEn": "/audio/en/L-003.mp3",
+    "transcriptEn": "How are you today?",
+    "transcriptJa": "今日の調子はどうですか？",
+    "choices": [
+      {
+        "id": "c1",
+        "text": "I am fine, thank you.",
+        "isCorrect": true
+      },
+      {
+        "id": "c2",
+        "text": "I am eleven years old.",
+        "isCorrect": false
+      },
+      {
+        "id": "c3",
+        "text": "It is Monday today.",
+        "isCorrect": false
+      },
+      {
+        "id": "c4",
+        "text": "I am from Canada.",
+        "isCorrect": false
+      }
+    ],
+    "explanationJa": "How are you? は調子を尋ねるあいさつ。fine で答えます。年齢や曜日に引っ張られないようにしましょう。"
+  },
+  {
+    "id": "L-004",
+    "mode": "listening",
+    "unit": "理由を尋ねる",
+    "grade": 2,
+    "difficulty": 2,
+    "promptJa": "エビ先生の英語を聞いて、最も自然な返答を選んでください。",
+    "questionText": null,
+    "audioTextEn": "Why were you late this morning?",
+    "audioUrlEn": "/audio/en/L-004.mp3",
+    "transcriptEn": "Why were you late this morning?",
+    "transcriptJa": "今朝はどうして遅れたのですか？",
+    "choices": [
+      {
+        "id": "c1",
+        "text": "Because I missed the bus.",
+        "isCorrect": true
+      },
+      {
+        "id": "c2",
+        "text": "I was at school at eight.",
+        "isCorrect": false
+      },
+      {
+        "id": "c3",
+        "text": "I will be there very soon.",
+        "isCorrect": false
+      },
+      {
+        "id": "c4",
+        "text": "You were late yesterday.",
+        "isCorrect": false
+      }
+    ],
+    "explanationJa": "Why ...? には Because ... で理由を答えます。"
+  },
+  {
+    "id": "L-005",
+    "mode": "listening",
+    "unit": "日常会話・住所",
+    "grade": 1,
+    "difficulty": 1,
+    "promptJa": "エビ先生の英語を聞いて、最も自然な返答を選んでください。",
+    "questionText": null,
+    "audioTextEn": "Where do you live?",
+    "audioUrlEn": "/audio/en/L-005.mp3",
+    "transcriptEn": "Where do you live?",
+    "transcriptJa": "あなたはどこに住んでいますか？",
+    "choices": [
+      {
+        "id": "c1",
+        "text": "I live in Nagoya.",
+        "isCorrect": true
+      },
+      {
+        "id": "c2",
+        "text": "I like soccer a lot.",
+        "isCorrect": false
+      },
+      {
+        "id": "c3",
+        "text": "I get up at six.",
+        "isCorrect": false
+      },
+      {
+        "id": "c4",
+        "text": "I have two sisters.",
+        "isCorrect": false
+      }
+    ],
+    "explanationJa": "Where は場所を尋ねる疑問詞。「住んでいる場所」を答えている選択肢が正解です。"
+  },
+  {
+    "id": "L-006",
+    "mode": "listening",
+    "unit": "期間を尋ねる",
+    "grade": 2,
+    "difficulty": 2,
+    "promptJa": "エビ先生の英語を聞いて、最も自然な返答を選んでください。",
+    "questionText": null,
+    "audioTextEn": "How long will you stay in Kyoto?",
+    "audioUrlEn": "/audio/en/L-006.mp3",
+    "transcriptEn": "How long will you stay in Kyoto?",
+    "transcriptJa": "京都にはどれくらい滞在しますか？",
+    "choices": [
+      {
+        "id": "c1",
+        "text": "For about three days.",
+        "isCorrect": true
+      },
+      {
+        "id": "c2",
+        "text": "By train, I think.",
+        "isCorrect": false
+      },
+      {
+        "id": "c3",
+        "text": "With my family, maybe.",
+        "isCorrect": false
+      },
+      {
+        "id": "c4",
+        "text": "On the second floor.",
+        "isCorrect": false
+      }
+    ],
+    "explanationJa": "How long は「どれくらいの期間」。for + 期間で答えます。"
+  },
+  {
+    "id": "L-007",
+    "mode": "listening",
+    "unit": "日常会話・食事",
+    "grade": 1,
+    "difficulty": 1,
+    "promptJa": "エビ先生の英語を聞いて、最も自然な返答を選んでください。",
+    "questionText": null,
+    "audioTextEn": "What do you want for lunch?",
+    "audioUrlEn": "/audio/en/L-007.mp3",
+    "transcriptEn": "What do you want for lunch?",
+    "transcriptJa": "昼食に何が食べたいですか？",
+    "choices": [
+      {
+        "id": "c1",
+        "text": "I want some curry rice.",
+        "isCorrect": true
+      },
+      {
+        "id": "c2",
+        "text": "I went to the park.",
+        "isCorrect": false
+      },
+      {
+        "id": "c3",
+        "text": "I have lunch at noon.",
+        "isCorrect": false
+      },
+      {
+        "id": "c4",
+        "text": "I make lunch myself.",
+        "isCorrect": false
+      }
+    ],
+    "explanationJa": "What ... want? は「何がほしいか」。食べたいものを答えている選択肢が正解です。"
+  },
+  {
+    "id": "L-008",
+    "mode": "listening",
+    "unit": "現在完了（完了）",
+    "grade": 3,
+    "difficulty": 2,
+    "promptJa": "エビ先生の英語を聞いて、最も自然な返答を選んでください。",
+    "questionText": null,
+    "audioTextEn": "Have you finished your homework yet?",
+    "audioUrlEn": "/audio/en/L-008.mp3",
+    "transcriptEn": "Have you finished your homework yet?",
+    "transcriptJa": "もう宿題は終わりましたか？",
+    "choices": [
+      {
+        "id": "c1",
+        "text": "Yes, I have just finished it.",
+        "isCorrect": true
+      },
+      {
+        "id": "c2",
+        "text": "Yes, I will do it tomorrow.",
+        "isCorrect": false
+      },
+      {
+        "id": "c3",
+        "text": "No, it is in my bag now.",
+        "isCorrect": false
+      },
+      {
+        "id": "c4",
+        "text": "No, I have lived here long.",
+        "isCorrect": false
+      }
+    ],
+    "explanationJa": "Have you ... yet? には Yes, I have. / No, I have not. 系で答えます。"
+  },
+  {
+    "id": "L-009",
+    "mode": "listening",
+    "unit": "間接疑問文",
+    "grade": 3,
+    "difficulty": 3,
+    "promptJa": "エビ先生の英語を聞いて、最も自然な返答を選んでください。",
+    "questionText": null,
+    "audioTextEn": "Do you know who that man is?",
+    "audioUrlEn": "/audio/en/L-009.mp3",
+    "transcriptEn": "Do you know who that man is?",
+    "transcriptJa": "あの男の人が誰か知っていますか？",
+    "choices": [
+      {
+        "id": "c1",
+        "text": "Yes, he is our new teacher.",
+        "isCorrect": true
+      },
+      {
+        "id": "c2",
+        "text": "Yes, it is on the table.",
+        "isCorrect": false
+      },
+      {
+        "id": "c3",
+        "text": "Yes, I do. It was Monday.",
+        "isCorrect": false
+      },
+      {
+        "id": "c4",
+        "text": "He lives near the station.",
+        "isCorrect": false
+      }
+    ],
+    "explanationJa": "who ... is? は「誰か」を尋ねています。人物を説明している選択肢が正解です。"
+  },
+  {
+    "id": "L-010",
+    "mode": "listening",
+    "unit": "仮定法（基礎）",
+    "grade": 3,
+    "difficulty": 3,
+    "promptJa": "エビ先生の英語を聞いて、最も自然な返答を選んでください。",
+    "questionText": null,
+    "audioTextEn": "If you had more time, what would you do?",
+    "audioUrlEn": "/audio/en/L-010.mp3",
+    "transcriptEn": "If you had more time, what would you do?",
+    "transcriptJa": "もっと時間があったら、何をしますか？",
+    "choices": [
+      {
+        "id": "c1",
+        "text": "I would travel around the world.",
+        "isCorrect": true
+      },
+      {
+        "id": "c2",
+        "text": "I will go to the shop now.",
+        "isCorrect": false
+      },
+      {
+        "id": "c3",
+        "text": "I went to school by bike.",
+        "isCorrect": false
+      },
+      {
+        "id": "c4",
+        "text": "I do my homework at night.",
+        "isCorrect": false
+      }
+    ],
+    "explanationJa": "If you had ... は仮定の質問。would を使って答えるのが自然です。"
+  }
+]
