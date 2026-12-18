@@ -1,0 +1,74 @@
+[
+  {
+    "id": "L-001",
+    "mode": "listening",
+    "unit": "日常会話・時刻",
+    "grade": 1,
+    "difficulty": 1,
+    "promptJa": "エビ先生の英語を聞いて、最も自然な返答を選んでください。",
+    "questionText": null,
+    "audioTextEn": "What time do you get up every morning?",
+    "audioUrlEn": "/audio/en/L-001.mp3",
+    "transcriptEn": "What time do you get up every morning?",
+    "transcriptJa": "毎朝、何時に起きますか？",
+    "choices": [
+      {
+        "id": "c1",
+        "text": "I usually get up at six.",
+        "isCorrect": true
+      },
+      {
+        "id": "c2",
+        "text": "I usually go to bed late.",
+        "isCorrect": false
+      },
+      {
+        "id": "c3",
+        "text": "I usually have some bread.",
+        "isCorrect": false
+      },
+      {
+        "id": "c4",
+        "text": "I usually walk to school.",
+        "isCorrect": false
+      }
+    ],
+    "explanationJa": "What time ... get up? は起床時刻を尋ねています。時刻で答えている選択肢が正解です。"
+  },
+  {
+    "id": "L-002",
+    "mode": "listening",
+    "unit": "日常会話・すすめる",
+    "grade": 2,
+    "difficulty": 2,
+    "promptJa": "エビ先生の英語を聞いて、最も自然な返答を選んでください。",
+    "questionText": null,
+    "audioTextEn": "Would you like some more tea?",
+    "audioUrlEn": "/audio/en/L-002.mp3",
+    "transcriptEn": "Would you like some more tea?",
+    "transcriptJa": "お茶をもう少しいかがですか？",
+    "choices": [
+      {
+        "id": "c1",
+        "text": "Yes, please. It is delicious.",
+        "isCorrect": true
+      },
+      {
+        "id": "c2",
+        "text": "No, I did not make it today.",
+        "isCorrect": false
+      },
+      {
+        "id": "c3",
+        "text": "Yes, I was at home then.",
+        "isCorrect": false
+      },
+      {
+        "id": "c4",
+        "text": "No, it is on the table.",
+        "isCorrect": false
+      }
+    ],
+    "explanationJa": "Would you like ...? は申し出。Yes, please. で受けるのが自然な応答です。"
+  }
+]

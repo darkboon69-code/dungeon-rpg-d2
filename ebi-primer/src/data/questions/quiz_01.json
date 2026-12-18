@@ -1,0 +1,290 @@
+[
+  {
+    "id": "Q-001",
+    "mode": "quiz",
+    "unit": "be動詞",
+    "grade": 1,
+    "difficulty": 1,
+    "promptJa": "( )に入る最も適切な語を選びなさい。",
+    "questionText": "She ( ) a student at this school.",
+    "audioTextEn": "She is a student at this school.",
+    "audioUrlEn": "/audio/en/Q-001.mp3",
+    "transcriptEn": "She is a student at this school.",
+    "transcriptJa": "彼女はこの学校の生徒です。",
+    "choices": [
+      {
+        "id": "c1",
+        "text": "is",
+        "isCorrect": true
+      },
+      {
+        "id": "c2",
+        "text": "am",
+        "isCorrect": false
+      },
+      {
+        "id": "c3",
+        "text": "are",
+        "isCorrect": false
+      },
+      {
+        "id": "c4",
+        "text": "be",
+        "isCorrect": false
+      }
+    ],
+    "explanationJa": "主語 She（3人称単数）の be動詞は is です。"
+  },
+  {
+    "id": "Q-002",
+    "mode": "quiz",
+    "unit": "一般動詞（3単現）",
+    "grade": 1,
+    "difficulty": 1,
+    "promptJa": "( )に入る最も適切な語を選びなさい。",
+    "questionText": "Tom ( ) tennis every Sunday.",
+    "audioTextEn": "Tom plays tennis every Sunday.",
+    "audioUrlEn": "/audio/en/Q-002.mp3",
+    "transcriptEn": "Tom plays tennis every Sunday.",
+    "transcriptJa": "トムは毎週日曜日にテニスをします。",
+    "choices": [
+      {
+        "id": "c1",
+        "text": "plays",
+        "isCorrect": true
+      },
+      {
+        "id": "c2",
+        "text": "play",
+        "isCorrect": false
+      },
+      {
+        "id": "c3",
+        "text": "playing",
+        "isCorrect": false
+      },
+      {
+        "id": "c4",
+        "text": "to play",
+        "isCorrect": false
+      }
+    ],
+    "explanationJa": "主語が Tom（3人称単数）で現在の習慣なので、動詞に s をつけた plays です。"
+  },
+  {
+    "id": "Q-003",
+    "mode": "quiz",
+    "unit": "語彙",
+    "grade": 1,
+    "difficulty": 1,
+    "promptJa": "「図書館」を表す英単語を選びなさい。",
+    "questionText": "library",
+    "audioTextEn": "library",
+    "audioUrlEn": "/audio/en/Q-003.mp3",
+    "transcriptEn": "library",
+    "transcriptJa": "図書館",
+    "choices": [
+      {
+        "id": "c1",
+        "text": "library",
+        "isCorrect": true
+      },
+      {
+        "id": "c2",
+        "text": "liberty",
+        "isCorrect": false
+      },
+      {
+        "id": "c3",
+        "text": "lawyer",
+        "isCorrect": false
+      },
+      {
+        "id": "c4",
+        "text": "laundry",
+        "isCorrect": false
+      }
+    ],
+    "explanationJa": "library は「図書館」。liberty（自由）や lawyer（弁護士）と綴りが似ているので注意しましょう。"
+  },
+  {
+    "id": "Q-004",
+    "mode": "quiz",
+    "unit": "未来表現",
+    "grade": 2,
+    "difficulty": 2,
+    "promptJa": "( )に入る最も適切な語を選びなさい。",
+    "questionText": "I am going to ( ) my grandmother tomorrow.",
+    "audioTextEn": "I am going to visit my grandmother tomorrow.",
+    "audioUrlEn": "/audio/en/Q-004.mp3",
+    "transcriptEn": "I am going to visit my grandmother tomorrow.",
+    "transcriptJa": "私は明日、祖母を訪ねるつもりです。",
+    "choices": [
+      {
+        "id": "c1",
+        "text": "visit",
+        "isCorrect": true
+      },
+      {
+        "id": "c2",
+        "text": "visited",
+        "isCorrect": false
+      },
+      {
+        "id": "c3",
+        "text": "visiting",
+        "isCorrect": false
+      },
+      {
+        "id": "c4",
+        "text": "visits",
+        "isCorrect": false
+      }
+    ],
+    "explanationJa": "be going to の後ろは動詞の原形です。"
+  },
+  {
+    "id": "Q-005",
+    "mode": "quiz",
+    "unit": "比較",
+    "grade": 2,
+    "difficulty": 2,
+    "promptJa": "( )に入る最も適切な語を選びなさい。",
+    "questionText": "My sister is ( ) than I.",
+    "audioTextEn": "My sister is older than I.",
+    "audioUrlEn": "/audio/en/Q-005.mp3",
+    "transcriptEn": "My sister is older than I.",
+    "transcriptJa": "私の姉は私より年上です。",
+    "choices": [
+      {
+        "id": "c1",
+        "text": "older",
+        "isCorrect": true
+      },
+      {
+        "id": "c2",
+        "text": "oldest",
+        "isCorrect": false
+      },
+      {
+        "id": "c3",
+        "text": "old",
+        "isCorrect": false
+      },
+      {
+        "id": "c4",
+        "text": "elder",
+        "isCorrect": false
+      }
+    ],
+    "explanationJa": "than があるので比較級 older を使います。elder は than とは使いません。"
+  },
+  {
+    "id": "Q-006",
+    "mode": "quiz",
+    "unit": "現在完了",
+    "grade": 3,
+    "difficulty": 2,
+    "promptJa": "( )に入る最も適切な語を選びなさい。",
+    "questionText": "I have ( ) in Osaka since 2020.",
+    "audioTextEn": "I have lived in Osaka since 2020.",
+    "audioUrlEn": "/audio/en/Q-006.mp3",
+    "transcriptEn": "I have lived in Osaka since 2020.",
+    "transcriptJa": "私は2020年から大阪に住んでいます。",
+    "choices": [
+      {
+        "id": "c1",
+        "text": "lived",
+        "isCorrect": true
+      },
+      {
+        "id": "c2",
+        "text": "live",
+        "isCorrect": false
+      },
+      {
+        "id": "c3",
+        "text": "living",
+        "isCorrect": false
+      },
+      {
+        "id": "c4",
+        "text": "lives",
+        "isCorrect": false
+      }
+    ],
+    "explanationJa": "have + 過去分詞で現在完了（継続）。since 2020 が継続のヒントです。"
+  },
+  {
+    "id": "Q-007",
+    "mode": "quiz",
+    "unit": "関係代名詞",
+    "grade": 3,
+    "difficulty": 2,
+    "promptJa": "( )に入る最も適切な語を選びなさい。",
+    "questionText": "The girl ( ) is singing is my sister.",
+    "audioTextEn": "The girl who is singing is my sister.",
+    "audioUrlEn": "/audio/en/Q-007.mp3",
+    "transcriptEn": "The girl who is singing is my sister.",
+    "transcriptJa": "歌っている女の子は私の妹です。",
+    "choices": [
+      {
+        "id": "c1",
+        "text": "who",
+        "isCorrect": true
+      },
+      {
+        "id": "c2",
+        "text": "which",
+        "isCorrect": false
+      },
+      {
+        "id": "c3",
+        "text": "whose",
+        "isCorrect": false
+      },
+      {
+        "id": "c4",
+        "text": "whom",
+        "isCorrect": false
+      }
+    ],
+    "explanationJa": "先行詞が人（The girl）で主語の働きをするので who です。"
+  },
+  {
+    "id": "Q-008",
+    "mode": "quiz",
+    "unit": "間接疑問文",
+    "grade": 3,
+    "difficulty": 3,
+    "promptJa": "( )に入る最も適切な語句を選びなさい。",
+    "questionText": "Could you tell me where ( )?",
+    "audioTextEn": "Could you tell me where the station is?",
+    "audioUrlEn": "/audio/en/Q-008.mp3",
+    "transcriptEn": "Could you tell me where the station is?",
+    "transcriptJa": "駅がどこにあるか教えていただけますか。",
+    "choices": [
+      {
+        "id": "c1",
+        "text": "the station is",
+        "isCorrect": true
+      },
+      {
+        "id": "c2",
+        "text": "is the station",
+        "isCorrect": false
+      },
+      {
+        "id": "c3",
+        "text": "does the station",
+        "isCorrect": false
+      },
+      {
+        "id": "c4",
+        "text": "the station does",
+        "isCorrect": false
+      }
+    ],
+    "explanationJa": "間接疑問文は where のあとが「主語＋動詞」の語順になります。"
+  }
+]
