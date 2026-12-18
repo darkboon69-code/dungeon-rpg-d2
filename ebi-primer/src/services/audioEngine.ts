@@ -1,4 +1,5 @@
 import type { Mouth } from '../types/question';
+import { assetUrl } from './assetUrl';
 
 type MouthListener = (m: Mouth) => void;
 interface SpeakOpts { lang: 'ja' | 'en'; url?: string; rate?: number }
@@ -12,7 +13,7 @@ export async function jaAudioUrl(text: string): Promise<string | undefined> {
   try {
     const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
     const hex = [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('');
-    return `/audio/ja/${hex.slice(0, 12)}.mp3`;
+    return `/audio/ja/${hex.slice(0, 12)}.mp3`; // ルート相対。load() で assetUrl 変換
   } catch { return undefined; }
 }
 
@@ -89,7 +90,7 @@ class AudioEngine {
     let buf: AudioBuffer | null = null;
     try {
       if (!this.ctx) this.unlock();
-      const res = await fetch(url);
+      const res = await fetch(assetUrl(url));
       const type = res.headers.get('content-type') ?? '';
       if (res.ok && type.startsWith('audio') && this.ctx) buf = await this.ctx.decodeAudioData(await res.arrayBuffer());
     } catch { buf = null; }

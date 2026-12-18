@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { audioEngine } from '../services/audioEngine';
 import type { Mouth } from '../types/question';
+import { assetUrl } from '../services/assetUrl';
 
 const SRC: Record<Mouth, string> = {
-  closed: '/assets/ebi/ebi_mouth_closed.jpg',
-  half: '/assets/ebi/ebi_mouth_half.jpg',
-  open: '/assets/ebi/ebi_mouth_open.jpg',
+  closed: assetUrl('/assets/ebi/ebi_mouth_closed.jpg'),
+  half: assetUrl('/assets/ebi/ebi_mouth_half.jpg'),
+  open: assetUrl('/assets/ebi/ebi_mouth_open.jpg'),
 };
 const ORDER: Mouth[] = ['closed', 'half', 'open'];
 
