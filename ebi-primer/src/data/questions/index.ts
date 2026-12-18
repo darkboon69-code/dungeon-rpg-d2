@@ -1,5 +1,8 @@
 import type { Question } from '../../types/question';
-// Phase 1: 仮データ（quiz 8 + listening 2）。Phase 3 で quiz_02〜04 を追加して全50問にする。
 import quiz01 from './quiz_01.json';
+import quiz02 from './quiz_02.json';
+import quiz03 from './quiz_03.json';
+import quiz04 from './quiz_04.json';
 import listen01 from './listen_01.json';
-export const allQuestions: Question[] = [...quiz01, ...listen01] as Question[];
+/** 全50問（4択40 + リスニング10） */
+export const allQuestions: Question[] = [...quiz01, ...quiz02, ...quiz03, ...quiz04, ...listen01] as Question[];

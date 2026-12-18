@@ -1,0 +1,362 @@
+[
+  {
+    "id": "Q-021",
+    "mode": "quiz",
+    "unit": "受け身",
+    "grade": 2,
+    "difficulty": 2,
+    "promptJa": "( )に入る最も適切な語（句）を選びなさい。",
+    "questionText": "English is ( ) in many countries.",
+    "audioTextEn": "English is spoken in many countries.",
+    "audioUrlEn": "/audio/en/Q-021.mp3",
+    "transcriptEn": "English is spoken in many countries.",
+    "transcriptJa": "英語は多くの国で話されています。",
+    "choices": [
+      {
+        "id": "c1",
+        "text": "spoken",
+        "isCorrect": true
+      },
+      {
+        "id": "c2",
+        "text": "speak",
+        "isCorrect": false
+      },
+      {
+        "id": "c3",
+        "text": "speaking",
+        "isCorrect": false
+      },
+      {
+        "id": "c4",
+        "text": "spoke",
+        "isCorrect": false
+      }
+    ],
+    "explanationJa": "「〜される」は be動詞 + 過去分詞。speak の過去分詞は spoken です。"
+  },
+  {
+    "id": "Q-022",
+    "mode": "quiz",
+    "unit": "分詞（過去分詞の後置修飾）",
+    "grade": 3,
+    "difficulty": 2,
+    "promptJa": "( )に入る最も適切な語（句）を選びなさい。",
+    "questionText": "This is a book ( ) by a famous writer.",
+    "audioTextEn": "This is a book written by a famous writer.",
+    "audioUrlEn": "/audio/en/Q-022.mp3",
+    "transcriptEn": "This is a book written by a famous writer.",
+    "transcriptJa": "これは有名な作家によって書かれた本です。",
+    "choices": [
+      {
+        "id": "c1",
+        "text": "written",
+        "isCorrect": true
+      },
+      {
+        "id": "c2",
+        "text": "writing",
+        "isCorrect": false
+      },
+      {
+        "id": "c3",
+        "text": "wrote",
+        "isCorrect": false
+      },
+      {
+        "id": "c4",
+        "text": "write",
+        "isCorrect": false
+      }
+    ],
+    "explanationJa": "「〜された」と名詞を後ろから説明するときは過去分詞を使います。"
+  },
+  {
+    "id": "Q-023",
+    "mode": "quiz",
+    "unit": "一般動詞（3単現）",
+    "grade": 1,
+    "difficulty": 1,
+    "promptJa": "( )に入る最も適切な語（句）を選びなさい。",
+    "questionText": "My brother ( ) up at seven every day.",
+    "audioTextEn": "My brother gets up at seven every day.",
+    "audioUrlEn": "/audio/en/Q-023.mp3",
+    "transcriptEn": "My brother gets up at seven every day.",
+    "transcriptJa": "兄は毎日7時に起きます。",
+    "choices": [
+      {
+        "id": "c1",
+        "text": "gets",
+        "isCorrect": true
+      },
+      {
+        "id": "c2",
+        "text": "get",
+        "isCorrect": false
+      },
+      {
+        "id": "c3",
+        "text": "getting",
+        "isCorrect": false
+      },
+      {
+        "id": "c4",
+        "text": "got",
+        "isCorrect": false
+      }
+    ],
+    "explanationJa": "主語が3人称単数で現在の習慣なので s をつけた gets です。"
+  },
+  {
+    "id": "Q-024",
+    "mode": "quiz",
+    "unit": "助動詞（have to）",
+    "grade": 2,
+    "difficulty": 2,
+    "promptJa": "( )に入る最も適切な語（句）を選びなさい。",
+    "questionText": "You ( ) wear a uniform at this school.",
+    "audioTextEn": "You have to wear a uniform at this school.",
+    "audioUrlEn": "/audio/en/Q-024.mp3",
+    "transcriptEn": "You have to wear a uniform at this school.",
+    "transcriptJa": "この学校では制服を着なければなりません。",
+    "choices": [
+      {
+        "id": "c1",
+        "text": "have to",
+        "isCorrect": true
+      },
+      {
+        "id": "c2",
+        "text": "has to",
+        "isCorrect": false
+      },
+      {
+        "id": "c3",
+        "text": "must to",
+        "isCorrect": false
+      },
+      {
+        "id": "c4",
+        "text": "having to",
+        "isCorrect": false
+      }
+    ],
+    "explanationJa": "主語が You なので have to「〜しなければならない」。must の後ろに to は不要です。"
+  },
+  {
+    "id": "Q-025",
+    "mode": "quiz",
+    "unit": "関係代名詞（which）",
+    "grade": 3,
+    "difficulty": 2,
+    "promptJa": "( )に入る最も適切な語（句）を選びなさい。",
+    "questionText": "This is the cake ( ) my mother made.",
+    "audioTextEn": "This is the cake which my mother made.",
+    "audioUrlEn": "/audio/en/Q-025.mp3",
+    "transcriptEn": "This is the cake which my mother made.",
+    "transcriptJa": "これは母が作ったケーキです。",
+    "choices": [
+      {
+        "id": "c1",
+        "text": "which",
+        "isCorrect": true
+      },
+      {
+        "id": "c2",
+        "text": "who",
+        "isCorrect": false
+      },
+      {
+        "id": "c3",
+        "text": "where",
+        "isCorrect": false
+      },
+      {
+        "id": "c4",
+        "text": "whose",
+        "isCorrect": false
+      }
+    ],
+    "explanationJa": "先行詞が物（the cake）で目的語の働きなので which です。"
+  },
+  {
+    "id": "Q-026",
+    "mode": "quiz",
+    "unit": "疑問詞",
+    "grade": 1,
+    "difficulty": 1,
+    "promptJa": "( )に入る最も適切な語（句）を選びなさい。",
+    "questionText": "( ) old are you?",
+    "audioTextEn": "How old are you?",
+    "audioUrlEn": "/audio/en/Q-026.mp3",
+    "transcriptEn": "How old are you?",
+    "transcriptJa": "あなたは何歳ですか。",
+    "choices": [
+      {
+        "id": "c1",
+        "text": "How",
+        "isCorrect": true
+      },
+      {
+        "id": "c2",
+        "text": "What",
+        "isCorrect": false
+      },
+      {
+        "id": "c3",
+        "text": "Who",
+        "isCorrect": false
+      },
+      {
+        "id": "c4",
+        "text": "Which",
+        "isCorrect": false
+      }
+    ],
+    "explanationJa": "年齢は How old ...? で尋ねます。"
+  },
+  {
+    "id": "Q-027",
+    "mode": "quiz",
+    "unit": "比較（最上級）",
+    "grade": 2,
+    "difficulty": 2,
+    "promptJa": "( )に入る最も適切な語（句）を選びなさい。",
+    "questionText": "Tom runs ( ) of the three boys.",
+    "audioTextEn": "Tom runs fastest of the three boys.",
+    "audioUrlEn": "/audio/en/Q-027.mp3",
+    "transcriptEn": "Tom runs fastest of the three boys.",
+    "transcriptJa": "トムは3人の男の子の中でいちばん速く走ります。",
+    "choices": [
+      {
+        "id": "c1",
+        "text": "fastest",
+        "isCorrect": true
+      },
+      {
+        "id": "c2",
+        "text": "faster",
+        "isCorrect": false
+      },
+      {
+        "id": "c3",
+        "text": "fast",
+        "isCorrect": false
+      },
+      {
+        "id": "c4",
+        "text": "fastly",
+        "isCorrect": false
+      }
+    ],
+    "explanationJa": "3人以上の中で「いちばん」は最上級 fastest。fast は形容詞・副詞で -ly はつけません。"
+  },
+  {
+    "id": "Q-028",
+    "mode": "quiz",
+    "unit": "仮定法（基礎）",
+    "grade": 3,
+    "difficulty": 3,
+    "promptJa": "( )に入る最も適切な語（句）を選びなさい。",
+    "questionText": "If I ( ) a bird, I would fly to you.",
+    "audioTextEn": "If I were a bird, I would fly to you.",
+    "audioUrlEn": "/audio/en/Q-028.mp3",
+    "transcriptEn": "If I were a bird, I would fly to you.",
+    "transcriptJa": "もし私が鳥なら、あなたのところへ飛んでいくのに。",
+    "choices": [
+      {
+        "id": "c1",
+        "text": "were",
+        "isCorrect": true
+      },
+      {
+        "id": "c2",
+        "text": "am",
+        "isCorrect": false
+      },
+      {
+        "id": "c3",
+        "text": "are",
+        "isCorrect": false
+      },
+      {
+        "id": "c4",
+        "text": "be",
+        "isCorrect": false
+      }
+    ],
+    "explanationJa": "実際にはありえないことを仮定するときは、if の文で were を使います。"
+  },
+  {
+    "id": "Q-029",
+    "mode": "quiz",
+    "unit": "一般動詞（過去形）",
+    "grade": 1,
+    "difficulty": 2,
+    "promptJa": "( )に入る最も適切な語（句）を選びなさい。",
+    "questionText": "I ( ) to the zoo yesterday.",
+    "audioTextEn": "I went to the zoo yesterday.",
+    "audioUrlEn": "/audio/en/Q-029.mp3",
+    "transcriptEn": "I went to the zoo yesterday.",
+    "transcriptJa": "私は昨日、動物園に行きました。",
+    "choices": [
+      {
+        "id": "c1",
+        "text": "went",
+        "isCorrect": true
+      },
+      {
+        "id": "c2",
+        "text": "go",
+        "isCorrect": false
+      },
+      {
+        "id": "c3",
+        "text": "goes",
+        "isCorrect": false
+      },
+      {
+        "id": "c4",
+        "text": "going",
+        "isCorrect": false
+      }
+    ],
+    "explanationJa": "yesterday があるので過去形です。go の過去形は went。"
+  },
+  {
+    "id": "Q-030",
+    "mode": "quiz",
+    "unit": "未来表現（will）",
+    "grade": 2,
+    "difficulty": 1,
+    "promptJa": "( )に入る最も適切な語（句）を選びなさい。",
+    "questionText": "It ( ) be sunny tomorrow.",
+    "audioTextEn": "It will be sunny tomorrow.",
+    "audioUrlEn": "/audio/en/Q-030.mp3",
+    "transcriptEn": "It will be sunny tomorrow.",
+    "transcriptJa": "明日は晴れるでしょう。",
+    "choices": [
+      {
+        "id": "c1",
+        "text": "will",
+        "isCorrect": true
+      },
+      {
+        "id": "c2",
+        "text": "is",
+        "isCorrect": false
+      },
+      {
+        "id": "c3",
+        "text": "was",
+        "isCorrect": false
+      },
+      {
+        "id": "c4",
+        "text": "does",
+        "isCorrect": false
+      }
+    ],
+    "explanationJa": "tomorrow があるので未来を表す will + 原形です。"
+  }
+]
