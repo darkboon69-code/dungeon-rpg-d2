@@ -1,5 +1,37 @@
 # PROGRESS
 
+## Phase 3 完了（d2 10階層・敵・障壁ブレイク・石碑/氷床・寒波・3Dテーマ）
+変更した関数・定数（dev.html 最新行番号）
+- 敵: `D2_BANDS` L4932（層帯別ステータス目安）/ `D2_ROSTER` L4941（各階の雑魚2・中ボス・フロアボス・裏ボス）→ `ENEMY_TEMPLATES.d2_*` を生成（スプライトは既存アセットを `ASSET_URLS/IMAGES` へエイリアス＋CSS `tint`。Base64追加なし）。`D2_BOSS_LISTS`、`D2_ENCOUNTER_WEIGHTS` L5014、ミミック `d2_mimic_a/b`（mimicTier 4/5流用）。B5F `d2_valkyrie_silver` / B10F `d2_absolute_zero`（`isD2Master`）/ `d2_chronos`（`isD2Final`）は `phase2: true`。
+- d2 の敵HPは仕様の絶対値（`getDepthHpMult` L5649 が d2 では1、d1 のみ 1+idx×0.14。B2の×1.15補正も d1 限定）。
+- 障壁ブレイク: `applyBarrierDamageMod` L10604 / `processBarrierHit` L10610。`startBattle` で `barrier/brokenTurns/phase2Triggered` 初期化、`applyElemAttackToEnemy` で弱点/クリティカル時に障壁-1、BREAKカットイン、`enemyTurn` でブレイク中の敵は行動スキップ＆解除、ターン末にフェーズ2（障壁 `max(2, barrierMax-1)` 再展開）。AoE/アイテム攻撃にも被ダメ補正（0.75/1.5倍）を適用。バッジ `#bBarrierBadge`。
+- 寒波レベル: `COLD_TABLE` L10577 / `advanceColdStep` L10591（18歩Lv2・36歩Lv3）/ `resetCold`。敵ATK・獲得EXP・装備ドロップ率（+10/+20pt）・結晶ドロップ（雑魚35%+15/30pt）に反映。HUDバッジ `#uiCold`。出撃・階移動・回復の泉・石碑でリセット。
+- セル9（魔力石碑）/10（極寒の氷床）: 生成は `generateRandomFloorDef` の「8b」L5917（d2のみ。石碑は各階1、氷床はB6F以降3〜5マス・金/呪い宝箱の手前優先・BFS到達性は従来検証を維持）。`useMagicStele` L10267（初回のみ3コマ会話＋恩恵：階%3で SP30%回復/宝箱開示(`fl.chestsRevealed`)/ボス弱点開示）、`applyIceFloorDamage` L9901（最大HP5%・最低1・HP1未満にならない）。ミニマップ(S/氷青)、3D/2Dスプライト(SVG)・ライト対応済み。
+- 3Dテーマ: `D2_THEME_VIS` L4355（d2_ice/lib/crystal/star/abyss）、`getD2Theme` / `getStyleFloorIdx`（d2ではd1の階層別見た目分岐を無効化）/ `getIceFloorTex` / `getFloorTex`(d2はテーマ別キャッシュ)。WebGL(PS4/PS3)の壁テクスチャ・霧・環境光・粒子色・松明色と、PS2(2D)の壁/床/天井・霧に反映。BGMは仕様表どおり（`playExploreBgm`）。
+- d2 マスター撃破: `dungeonProgress.d2.masterBossDefeated=true`、`clearedDungeonTiers[2]=true`、超裏ボス（全10層100%＋マスター撃破）出現判定は `checkSecretBossSpawn` 経由で動作。
+- 蒼氷の結晶ドロップ（雑魚35%/中ボス・ボス2〜4/裏ボス5）を実装済み（`addMaterial`）。
+
+## 次Phaseへの引き継ぎ（Phase 4）
+- 未実装: 酒場「🔨 鍛冶強化」「装備分解」UI、節目イベント6本（`D2_EVENTS` へ d2_f1/f3/f5/f7/f9/f10 を追加し `queueDungeonEvent` で積む。フロア踏破は `doInteract` の階段処理、B5F中間ボス撃破は戦闘勝利処理、B10Fマスター撃破は `beatD2Master` 付近でキュー）、`d2_f10` の報酬（`crystal_seal_key`キーアイテム・称号『蒼氷の制覇者』・Epic/Legendaryアクセサリ『蒼氷神殿の星冠』・accompany×2・超裏ボスの噂）。
+- 宝箱（`openChest`）での蒼氷の結晶ドロップは未実装（仕様4.4の「難易度2の宝箱」）。
+- 現状の d2 装備名は d1 のテーブル流用（`generateEquipment` の `BASE_EQUIPS_BY_FLOOR` は level 5 で頭打ち）。必要なら後半装備名を追加。
+- 2D(PS2)描画のテーマは壁/床/天井/霧のみ（粒子なし）。
+
+## 確認済みテスト（Phase 3）
+- `verify` OK / pack後JS構文OK / コンソールエラー0件（Playwright、WebGL(swiftshader)・PS4/PS3/PS2切替含む）
+- d2を5回生成：全10階で石碑=1、氷床はB1〜B5で0・B6〜B10で3〜5、d1にはセル9/10なし
+- 障壁：弱点で障壁-1、0枚でBREAK→被ダメ1.5倍→敵ターンスキップ→解除、HP50%以下でフェーズ2再展開（B5F）を実戦闘フローで確認
+- 寒波：18/36歩でLv2/3、リセット、d1では倍率1.0。石碑（初回イベント→SP回復→探索復帰、2回目は寒波リセットのみ）、氷床ダメージ（HP1維持）を確認
+- d2全10階のテーマ切替描画（エラーなし）
+
+## 未確認（ブラウザ手動確認推奨）
+- d1 の実プレイ回帰（敵HP・ボス・BGM・描画が従来どおりか）
+- 実機でのPS4画質の見た目・d2 床テクスチャ色味（ヘッドレス環境では床が黄色寄りに見えるが d1 B2F も同様で既存挙動）
+- d2 の戦闘バランス（仕様の目安値どおり。難易度NORMAL でHP×1.25等の既存倍率が掛かる）
+- iPhone Safari 操作性（Phase 5）
+
+---
+
 ## Phase 2 完了（酒場の2ダンジョン化・封印解除モーダル・d2_unlock）
 変更した関数・定数（dev.html 最新行番号）
 - 新設: `D2_EVENTS`（現状 `d2_unlock` のみ）L6086 / `addMaterial` L6118 / `queueDungeonEvent` / `triggerDungeonEvent(id, onDone)` L6129 / `playPendingDungeonEvents` L6146
