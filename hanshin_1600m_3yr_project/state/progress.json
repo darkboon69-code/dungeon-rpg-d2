@@ -1,14 +1,15 @@
 {
   "project": "hanshin_turf1600_2024_2026",
   "created": "2026-12-18",
-  "current_phase": "Phase0",
+  "current_phase": "Phase1",
   "phases": {
     "Phase0": {
       "status": "DONE",
       "note": "雛形・設定ファイル作成済み。入力ソース=ローカルCSV(data/raw/csv/)に確定"
     },
     "Phase1": {
-      "status": "PENDING"
+      "status": "IMPLEMENTED_BLOCKED_ON_DATA",
+      "note": "etl_hanshin1600.py/validate_data.py/csv_adapter実装・合成データで動作確認済み。実CSV未着のためパイロット実行は未実施(qa_report.json未生成)"
     },
     "Phase2": {
       "status": "PENDING"
@@ -35,5 +36,10 @@
       "excluded_kyoto_races": null
     }
   },
-  "next_action": "data/raw/csv/ にCSV配置後、列構成を確認しPhase1(パイロットETL)へ"
+  "next_action": "data/raw/csv/ に実CSV配置→見出しをconfig/csv_column_map.jsonへ反映→python3 scripts/etl_hanshin1600.py --pilot && python3 scripts/validate_data.py --sample 3",
+  "open_items": [
+    "pace_thresholds(diff_H_max/diff_S_min)未設定: pace_typeはソース列のみ",
+    "breeder_group: 名称に国名括弧/生産国列で外国産、未掲載の国内はその他国内と判定(要確認)",
+    "bloodline_master.csv未整備: 父系統・母父系統は不明になる"
+  ]
 }
