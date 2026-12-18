@@ -8,6 +8,10 @@ FIGS = [("fig1_odds_comparison.png", "独自オッズ vs 現実オッズ"), ("fi
         ("fig5_consensus_vs_chaos.png", "総合スコア vs 意見分裂度"), ("fig6_scenario_comparison.png", "シナリオ比較（良馬場/道悪・確定前/確定後）")]
 
 
+_meta = DATA / "real_odds_meta.txt"
+ODDS_NOTE = _meta.read_text(encoding="utf-8").strip() if _meta.exists() else "手動入力値"
+
+
 def md_table(df, fmt=None):
     fmt = fmt or {}
     cols = list(df.columns)
@@ -18,6 +22,7 @@ def md_table(df, fmt=None):
 
 
 def main():
+    odds_note = ODDS_NOTE
     t = pd.read_csv(OUT / "summary_table.csv")
     gm = pd.read_csv(OUT / "global_metrics.csv")
     t["馬"] = [hname(n) for n in t["horse_no"]]
@@ -49,6 +54,12 @@ def main():
     scf = {"良馬場勝率": pc, "道悪勝率": pc, "道悪オッズ": f1, "道悪EV": f2, "良馬場順位": ri, "道悪順位": ri, "確定前平均": f2, "確定後平均": f2, "後-前": lambda v: f"{v:+.2f}", "確定前順位": ri, "確定後順位": ri}
     gtbl = gm.copy(); gf = {"mode": ri, "overround_R": f3, "KL": f3, "JS": f3, "spearman_rho": f3, "kendall_tau": f3, "top_P": pc, "sum_P_custom": lambda v: f"{v:.4f}", "sum_P_real": lambda v: f"{v:.4f}"}
 
+    tp = t.sort_values("custom_rank").head(3)
+    top3 = "・".join(tp["馬"]); top3p = tp["P_custom"].sum() * 100
+    fv = t.sort_values("real_rank").iloc[0]; ws_ = t.sort_values("EV").iloc[0]; bs = t[t["n_pos"] >= 3].sort_values("EV", ascending=False).iloc[0]
+    cheap = "・".join(tp[tp["EV"] > 1]["馬"]) or "なし"
+    fav, fav_rank, fav_ev, worst, worst_ev = fv["馬"], int(fv["custom_rank"]), fv["EV"], ws_["馬"], ws_["EV"]
+    best, best_pop, best_odds, best_rank, best_ev = bs["馬"], int(bs["real_rank"]), bs["O_real"], int(bs["custom_rank"]), bs["EV"]
     # 3カテゴリ
     c1 = t[t["EV"] > 1].sort_values("D_log", ascending=False).head(6)
     c2 = t[t["EV"] < 1].sort_values("D_log").head(5)
@@ -63,7 +74,7 @@ def main():
 
 - 対象：2026-12-20 阪神11R 第78回朝日杯フューチュリティS（芝1600m・18頭）
 - 入力：YouTube10チャンネル・全22名の予想評価（`data/12:18(金)10件予想.md`）。評価は同ファイルに明記された事実のみから採点、言及なしは `NaN`
-- 現実オッズ：`data/real_odds.csv`（**現在は指示書記載の暫定値＝12/18 20:35想定。最新値へ差し替えて再実行すること**）。独自オッズ側の計算に現実オッズは未使用
+- 現実オッズ：`data/real_odds.csv`（{odds_note}）。独自オッズ側の計算に現実オッズは未使用
 
 ## 1. 主要結果（Mode1=全22名均等 / τ=1.0）
 {md_table(main_tbl, mf)}
@@ -107,15 +118,15 @@ Mode1=全22名均等 / Mode2=チャンネル均等（各ch合計1.0） / Mode3=�
 ### ③ 意見分裂カオス馬（σ上位、言及2名以上）
 {cat(c3, lambda df: [f"最高{int(sc_max[h])}/最低{int(sc_min[h])}" for h in df['horse_no']])}
 
-## 9. 考察（暫定オッズ時点・数値は上表参照）
-- 予想家の支持は⑬シェフザーデ・④サトノハクマイ・⑭ボーデコールの3頭に集中（独自勝率の合計約66%）。現実の1番人気⑪ブラッドバローズは独自7位・EV≈0.09と最大の過剰人気、②③⑩も市場が予想家評価より高く見ている。
-- ⑬は現実5番人気（12.0倍）に対し独自1位でEV最大。④は市場2番人気でも独自2位のためEVは1.3程度に留まる。⑭は独自3位に対し市場6番人気で、EV>1の中では評価根拠も厚い。
+## 9. 考察（現行の real_odds.csv 時点・数値は上表参照）
+- 予想家の支持は独自上位3頭（{top3}）に集中（独自勝率の合計{top3p:.0f}%）。現実1番人気の{fav}は独自{fav_rank}位・EV={fav_ev:.2f}。EVが最も低い（過剰人気の最大）のは{worst}（EV={worst_ev:.2f}）。
+- EV最大（肯定言及3名以上の馬）は{best}（現実{best_pop}番人気・{best_odds:.1f}倍に対し独自{best_rank}位、EV={best_ev:.2f}）。独自上位3頭のうち市場が割安に見ているのは{cheap}。
 - Mode2（チャンネル均等）にするとうまログ6名の影響が薄まり、⑭が1位・⑰が3位に上昇、⑬④は低下する。上位3頭の顔ぶれは同じだが、**順位は人数バイアスに敏感**。
 - 道悪シナリオでは④が上昇、⑬⑭⑰が低下。確定前→確定後では⑬④が大きく上昇し②⑪⑰が低下（内枠・外枠の影響と、確定後収録の競馬ゆっくり・うまログ・細江等の評価が反映）。
 - 意見分裂は⑤ブレイクソロ（銭丸◎・板津②番手 vs 競馬ゆっくり『Z』・新井/綿越の軽視）が最大、次いで②⑪。⑪は『買いたくない』派（競馬ゆっくり・銭丸・板津）と推奨派（ざきお・新井A）が割れる。
 
 ## 10. 注意点・限界
-- **現実オッズは暫定値**。最新値で再実行すると EV・D_log・順位差はすべて変わる。
+- **現実オッズは取得時点の途中オッズ**（販売中は変動する）。更新して再実行すると EV・D_log・順位差はすべて変わる。
 - 22名のうち全18頭を評価しているのは4名（競馬ゆっくり/新井/綿越/板津）のみ。他は一部の馬のみ言及のため、**言及が少ない馬は『無印』の人気薄ほどスコアが低くEVが高く出やすい**（①の備考参照）。独自勝率は「予想家の注目の集まり具合」であり、勝率の実測予測ではない。
 - ⑬の独自勝率は softmax(Z/τ) の性質上、上位に集中しやすい（τ感度分析参照）。
 - 判断を伴った採点（根拠は `data/evaluator_notes.csv`）：細江⑰=+3（調教良好だが不安材料多数）、ヤマ②=+7（『軸候補として検討中』）、新井のB評価6頭は一律+5、銭丸②⑪は−1（『買いたくない』だが強い否定ではない）。**カンテレ進行MCは『軸はサトノハクマイに傾いている』のみを根拠に④=+10だけ採点**（設計書の『軸候補2頭』のもう1頭は動画内に名前の記載がないため未採点）。
@@ -159,7 +170,7 @@ if __name__ == "__main__":
     # Markdownレポートを簡易表示用に<pre>で同梱
     page = (f"<!doctype html><html lang='ja'><meta charset='utf-8'><title>朝日杯FS2026 独自オッズ分析</title><style>{css}</style>"
             f"<h1>朝日杯FS2026 予想家コンセンサス独自オッズ＆市場歪み分析</h1>"
-            f"<p class='note'>現実オッズは data/real_odds.csv の値（現在は暫定値）。最新値に差し替え <code>python3 asahi_hai_2026_analysis/src/run_all.py</code> で再生成。</p>"
+            f"<p class='note'>現実オッズは data/real_odds.csv の値（{ODDS_NOTE}）。最新値に差し替え <code>python3 asahi_hai_2026_analysis/src/run_all.py</code> で再生成。</p>"
             f"<h2>サマリー（独自人気順）</h2>{tbl}<h2>図</h2>{''.join(body)}"
             f"<h2>詳細レポート（Markdown）</h2><details><summary>final_report.md を表示</summary><pre style='white-space:pre-wrap'>{html.escape(rep)}</pre></details></html>")
     (OUT / "dashboard.html").write_text(page, encoding="utf-8")
