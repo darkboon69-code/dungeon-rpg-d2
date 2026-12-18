@@ -22,7 +22,7 @@ def nudge_labels(ax, xs, ys, labels, nums):
     """ラベル向きを左右に振り分け、同側で近接する点は縦にずらす（重なり回避）"""
     side = {}
     for x, y, n in zip(xs, ys, nums):
-        left = (y > x and x > 8) or n == 2
+        left = (y > x and x > 8)
         side[n] = "L" if left else "R"
     for sd in ("L", "R"):
         idx = sorted([k for k, n in enumerate(nums) if side[n] == sd], key=lambda k: ys[k])
@@ -40,6 +40,7 @@ def nudge_labels(ax, xs, ys, labels, nums):
 def main():
     t = pd.read_csv(OUT / "summary_table.csv").set_index("horse_no")
     t["lab"] = [hname(n) for n in t.index]
+    t["labo"] = [f"{hname(n)} {o:.1f}倍({r}人気)" for n, o, r in zip(t.index, t["O_real"], t["real_rank"])]
     p, sc = load_scores()
 
     # fig1 並列棒（独自人気順）
@@ -48,7 +49,7 @@ def main():
     ax.bar(x - w/2, d["O_custom"], w, color=BLUE, label="独自オッズ（予想家評価のみ・払戻率80%）")
     ax.bar(x + w/2, d["O_real"], w, color=GREY, label="現実オッズ（単勝）")
     ax.set_yscale("log"); ax.set_ylabel("単勝オッズ（倍・対数軸）")
-    ax.set_xticks(x); ax.set_xticklabels([f"独自{r}位 {l}" for r, l in zip(d["custom_rank"], d["lab"])], fontsize=9, rotation=50, ha="right", rotation_mode="anchor")
+    ax.set_xticks(x); ax.set_xticklabels([f"{l}（独自{r}位/現実{q}人気）" for r, l, q in zip(d["custom_rank"], d["lab"], d["real_rank"])], fontsize=9, rotation=50, ha="right", rotation_mode="anchor")
     for xi, a, b in zip(x, d["O_custom"], d["O_real"]):
         ax.text(xi - w/2, a * 1.08, f"{a:.1f}", ha="center", fontsize=7, color=BLUE)
         ax.text(xi + w/2, b * 1.08, f"{b:.1f}", ha="center", fontsize=7, color="#555")
@@ -66,7 +67,7 @@ def main():
     ax.text(60, 1.95, "過剰人気ゾーン（危険）\n現実オッズ < 独自オッズ", color=ORANGE, fontsize=10)
     col = np.where(t["O_real"] >= t["O_custom"], BLUE, ORANGE)
     ax.scatter(t["O_custom"], t["O_real"], c=col, s=55, edgecolor="white", lw=0.8, zorder=3)
-    nudge_labels(ax, t["O_custom"].values, t["O_real"].values, t["lab"].tolist(), t.index.tolist())
+    nudge_labels(ax, t["O_custom"].values, t["O_real"].values, t["labo"].tolist(), t.index.tolist())
     ax.set_xlabel("独自オッズ（対数軸）"); ax.set_ylabel("現実オッズ（対数軸）")
     ax.set_title("対数オッズ比較散布図（45度線より上=過小評価）", loc="left", fontsize=13)
     ax.legend(frameon=False, loc="lower left"); ax.grid(True, which="major"); save(fig, "fig2_distortion_scatter.png")
@@ -76,7 +77,7 @@ def main():
     for ax, key, base, ttl in ((axs[0], "EV", 1.0, "期待値 EV（独自勝率×現実オッズ）"), (axs[1], "D_log", 0.0, "対数オッズ比 D_log = ln(P独自/P市場)")):
         s = t.sort_values(key); y = np.arange(len(s))
         ax.barh(y, s[key] - base, left=base, color=np.where(s[key] >= base, BLUE, ORANGE), height=0.7)
-        ax.axvline(base, color="#555", lw=1); ax.set_yticks(y); ax.set_yticklabels(s["lab"], fontsize=9)
+        ax.axvline(base, color="#555", lw=1); ax.set_yticks(y); ax.set_yticklabels(s["labo"], fontsize=9)
         for yi, v in zip(y, s[key]):
             ax.text(v + (0.06 if v >= base else -0.06) * (4 if key == "EV" else 1) * (0.25 if key == "EV" else 0.3),
                     yi, f"{v:.2f}", va="center", ha="left" if v >= base else "right", fontsize=8)
@@ -95,10 +96,10 @@ def main():
         for j in range(M.shape[1]):
             v = M[i, j]
             if not np.isnan(v): ax.text(j, i, f"{v:+.0f}", ha="center", va="center", fontsize=8, color="white" if abs(v) >= 7 else INK)
-    ax.set_xticks(range(18)); ax.set_xticklabels([hname(n) for n in order], rotation=60, ha="left", fontsize=9)
+    ax.set_xticks(range(18)); ax.set_xticklabels([t.loc[n, "labo"] for n in order], rotation=60, ha="left", fontsize=9)
     ax.xaxis.tick_top()
     ax.set_yticks(range(22)); ax.set_yticklabels([f"{r.person_id} {r['name']}（{r.channel}）" for _, r in p.iterrows()], fontsize=9)
-    ax.set_title("評価ヒートマップ 22名×18頭（列=独自人気順／灰=言及なし）", loc="left", fontsize=13, pad=70)
+    ax.set_title("評価ヒートマップ 22名×18頭（列=独自人気順・ラベルに現実オッズ/人気を併記／灰=言及なし）", loc="left", fontsize=13, pad=70)
     cb = fig.colorbar(im, ax=ax, fraction=0.025, pad=0.01); cb.set_label("統一スコア（-3〜+10）")
     for s_ in ax.spines.values(): s_.set_visible(False)
     save(fig, "fig4_consensus_matrix.png")
@@ -112,7 +113,7 @@ def main():
     for n, r in t.sort_values(["std_score", "S"]).iterrows():
         k = sum(1 for (px, py) in placed if abs(px - r["S"]) < 12 and abs(py - r["std_score"]) < 0.16)
         placed.append((r["S"], r["std_score"]))
-        ax.annotate(r["lab"], (r["S"], r["std_score"]), (6, 4 + 11 * k), textcoords="offset points", fontsize=8.5)
+        ax.annotate(r["labo"], (r["S"], r["std_score"]), (6, 4 + 11 * k), textcoords="offset points", fontsize=8.5)
     xl, yl = ax.get_xlim(), ax.get_ylim()
     ax.text(xl[1], yl[1], "高評価×割れる（賛否カオス）", ha="right", va="top", color=ORANGE, fontsize=10)
     ax.text(xl[1], yl[0], "高評価×一致（鉄板コンセンサス）", ha="right", va="bottom", color=BLUE, fontsize=10)
@@ -123,15 +124,16 @@ def main():
 
     # fig6 シナリオ比較
     d = t.sort_values("custom_rank"); y = np.arange(18)
-    fig, axs = plt.subplots(1, 2, figsize=(14, 7), sharey=True)
+    fig, axs = plt.subplots(1, 2, figsize=(15, 7.5), sharey=True)
     for ax, (a, b, la, lb, ttl) in zip(axs, [("P_custom", "wet_P_custom", "良馬場想定", "道悪（雨）想定", "良馬場 vs 道悪シナリオ"),
                                               ("pre_P_custom", "post_P_custom", "枠順確定前（10名）", "枠順確定後（12名）", "枠順確定前 vs 確定後")]):
         ax.barh(y - 0.2, d[a] * 100, 0.4, color=BLUE, label=la); ax.barh(y + 0.2, d[b] * 100, 0.4, color=ORANGE, label=lb)
-        ax.set_yticks(y); ax.set_yticklabels(d["lab"], fontsize=9)
+        ax.scatter(d["P_real"] * 100, y, marker="D", s=38, color="#111", zorder=5, label="現実オッズの市場黙示勝率")
+        ax.set_yticks(y); ax.set_yticklabels(d["labo"], fontsize=9)
         ax.set_xlabel("独自勝率（%）"); ax.set_title(ttl, loc="left", fontsize=12); ax.xaxis.grid(True); ax.set_axisbelow(True)
-        ax.legend(frameon=False, loc="lower right")
+        ax.legend(frameon=False, loc="lower right", fontsize=9)
     axs[0].invert_yaxis()
-    fig.suptitle("シナリオ別 独自勝率の比較（τ=1.0・各シナリオ内でsoftmax再計算）", x=0.01, ha="left", fontsize=14)
+    fig.suptitle("シナリオ別 独自勝率 と 現実オッズの市場黙示勝率（◆）の比較（τ=1.0）", x=0.01, ha="left", fontsize=14)
     fig.tight_layout(); save(fig, "fig6_scenario_comparison.png")
     print("6図を output/figures/ に出力")
 

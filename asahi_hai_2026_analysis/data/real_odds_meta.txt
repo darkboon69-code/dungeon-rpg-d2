@@ -1,1 +1,1 @@
-netkeiba(race.netkeiba.com odds API) 単勝・公式時刻 2026-12-19 07:35 時点の販売中オッズ（race_id=202609050611）
+netkeiba(race.netkeiba.com odds API) 単勝・公式時刻 2026-12-19 07:44 時点のオッズ（race_id=202609050611、status=middle）
