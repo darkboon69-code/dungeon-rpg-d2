@@ -3,7 +3,7 @@ data/real_odds.csv を最新値に差し替えた後に実行すると、全成�
 import subprocess, sys
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
-for s in ("build_scores.py", "calc_odds_and_distortion.py", "plot_charts.py", "build_report.py"):
+for s in ("build_scores.py", "calc_odds_and_distortion.py", "plot_charts.py", "build_report.py", "export_excel.py"):
     print(f"==> {s}", flush=True)
     subprocess.run([sys.executable, str(HERE / s)], check=True, cwd=HERE)
 print("完了: output/final_report.md, summary_table.tsv, dashboard.html, figures/")
