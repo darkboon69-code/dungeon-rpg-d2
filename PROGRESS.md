@@ -1,5 +1,25 @@
 # PROGRESS
 
+## Phase 4 完了（鍛冶強化・装備分解・節目イベント6本）
+変更した関数・定数（dev.html 行番号は symbols.txt 参照）
+- 節目イベント: `buildD2Scenes`＋`D2_EVENTS.push(d2_f1/f3/f5/f7/f9/f10)`（`addMaterial` 直前）。積み込み: B1/B3/B7/B9 は `doInteract` の階段処理（d2のみ `queueDungeonEvent`）、B5 は中ボス（`isD2Mid`、`mk` extras）撃破時、B10 は `beatD2Master` 内。帰還時に `playPendingDungeonEvents` が再生、records タブから回想可（Phase 2 の `#dungeonEventGrid` が `D2_EVENTS` を走査）。
+- `d2_f10` grant: `crystal_seal_key` キーアイテム・称号『蒼氷の制覇者』(`state.titles`)・『蒼氷神殿の星冠』(Legendary acc, `addEquipmentOrPrompt`)・accompany×2。超裏ボスの噂は台詞で解禁（フラグ無し）。
+- 鍛冶強化: `FORGE_COST` / `DISMANTLE_YIELD` / `getEquipBaseName` / `enhanceEquipment` / `getForgeEnhanceTargets`（`getEquipSellPrice` 直前）。酒場ショップに `data-stab="forge"` サブタブ（`unlockedDungeons.d2` 時のみ表示）。強化は atk/def/hp/sp(≥1)を+10%（最低+1）、`enhanceLv`(0〜5)・`baseName` を装備オブジェクトに保持、名前に `(+n)`。分解はバッグ内のみ（Rare以上・強化済みは確認モーダル、Common/Uncommon一括分解あり）。
+- `getEquipSellPrice` は強化段階×20%加算。
+
+## 次Phaseへの引き継ぎ（Phase 5）
+- 回帰テスト（d1 全般・旧セーブ/`DRPG1:`コード）、iPhone Safari 操作性、コンソールエラー0確認。
+- 未実装: 宝箱（`openChest`）での蒼氷の結晶ドロップ（仕様4.4②）。称号の表示UIは無し（`state.titles` に保持のみ）。`crystal_seal_key` の使い道は未定義（キーアイテム欄に表示のみ）。
+- 強化済み装備は `enhanceLv/baseName` を持つ（セーブはオブジェクトごと保存。旧装備は未定義=0扱い）。
+
+## 確認済みテスト（Phase 4）
+- `verify` OK / pack後ロードでコンソールエラー0件（Playwright）
+- 鍛冶強化: +1でステータス上昇・名称 `(+1)`・結晶消費、売却額加算、分解で結晶加算、D2_EVENTS 7本のシーン生成を確認
+## 未確認
+- 各節目イベントの実プレイ発火（実際にB1/3/7/9階段・B5中ボス・B10マスター撃破→帰還再生）、星冠のバッグ満杯時の入替UI、+5までの連続強化の見た目
+
+---
+
 ## Phase 3 完了（d2 10階層・敵・障壁ブレイク・石碑/氷床・寒波・3Dテーマ）
 変更した関数・定数（dev.html 最新行番号）
 - 敵: `D2_BANDS` L4932（層帯別ステータス目安）/ `D2_ROSTER` L4941（各階の雑魚2・中ボス・フロアボス・裏ボス）→ `ENEMY_TEMPLATES.d2_*` を生成（スプライトは既存アセットを `ASSET_URLS/IMAGES` へエイリアス＋CSS `tint`。Base64追加なし）。`D2_BOSS_LISTS`、`D2_ENCOUNTER_WEIGHTS` L5014、ミミック `d2_mimic_a/b`（mimicTier 4/5流用）。B5F `d2_valkyrie_silver` / B10F `d2_absolute_zero`（`isD2Master`）/ `d2_chronos`（`isD2Final`）は `phase2: true`。

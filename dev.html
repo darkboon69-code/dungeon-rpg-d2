@@ -4995,7 +4995,7 @@
         mk(r.m, r.tint, { hp: lt(band.m[0]), atk: lt(band.m[1]), def: Math.max(1, bossDef - 3) }, 'm', band.bar);
         const isMaster = f === 9, isMidFinal = f === 4;
         mk(r.b, r.tint, { hp: lt(band.b[0]), atk: lt(band.b[1]), def: bossDef }, 'b', band.bar,
-          Object.assign({ phase2: isMaster || isMidFinal }, isMaster ? { isD2Master: true } : {}));
+          Object.assign({ phase2: isMaster || isMidFinal }, isMaster ? { isD2Master: true } : {}, isMidFinal ? { isD2Mid: true } : {}));
         // 裏ボス（B10F は仕様値 2900/105/44・障壁4枚、それ以外はフロアボス比で強化）
         if (f === 9) mk(r.s, r.tint, { hp: 2900, atk: 105, def: 44 }, 's', 4, { phase2: true, isD2Final: true });
         else mk(r.s, r.tint, { hp: Math.round(lt(band.b[0]) * 1.25), atk: lt(band.b[1]) + 4, def: bossDef + 2 }, 's', band.bar);
@@ -6303,6 +6303,119 @@
       }
     }
   ];
+
+
+  // ===== Phase 4：d2 節目イベント6本（d2_f1/f3/f5/f7/f9/f10）=====
+  function buildD2Scenes(hName, hKey, act, bgm, bgmLbl, lines, rewardTxt) {
+    const tv = { bg: 'bg_isekai_tavern', bgm: 'tavern_home', bgmLbl: '♪ 拠点「黒猫亭」の日常' };
+    const hero = (active, anim) => ({ key: hKey, role: hName, active, anim });
+    const mst = (active, anim) => ({ key: 'tavern_master', role: 'マスター', active, anim });
+    const dwf = (active, anim) => ({ key: 'comp_dwarf_m1', role: '常連ドワーフ', active, anim });
+    const sc = lines.map(([w, text, sfx], i) => {
+      const a = i === 0 ? 'pop' : undefined;
+      const o = { act, ...tv, text };
+      if (sfx) { o.sfx = sfx; o.sfxCls = 'heal'; }
+      if (w === 'n') { Object.assign(o, { bg: 'bg_dungeon_entrance', bgm, bgmLbl, speaker: 'ナレーション', spCls: 'narr', cast: [hero(true, a)] }); }
+      else if (w === 'h') { Object.assign(o, { speaker: hName, spCls: '', cast: [hero(true, a), mst(false)] }); }
+      else if (w === 'd') { Object.assign(o, { speaker: '酒場の常連客', spCls: 'patron', cast: [dwf(true, 'pop'), hero(false)] }); }
+      else { Object.assign(o, { speaker: '酒場のマスター', spCls: 'master', cast: [hero(false), mst(true, a)] }); }
+      return o;
+    });
+    sc.push({ act: act + '・報酬獲得', bg: 'bg_dungeon_entrance', bgm, bgmLbl, speaker: 'ナレーション', spCls: 'narr', sfx: 'GET!!', sfxCls: 'heal', cast: [hero(true, 'pop')], text: rewardTxt });
+    return sc;
+  }
+  D2_EVENTS.push(
+    {
+      id: 'd2_f1', title: '氷結の洗礼と蒼氷の結晶',
+      rewardSummary: '蒼氷の結晶 ×3 ＋ 黒猫特製エナジー酒 ×2',
+      grant() { addMaterial('ice_crystal', 3); addConsumableItem('energy_sake', 2); },
+      buildScenes(hName, hKey) {
+        return buildD2Scenes(hName, hKey, 'B1F踏破・氷結の洗礼', 'dungeon_b34', '♪ 蒼氷の予感', [
+          ['n', `${hName}は蒼氷の古代神殿B1Fを踏破し、凍える体を引きずって黒猫亭へ戻った。\n手の中では、拾い集めた青い欠片が淡く光っている。`],
+          ['m', `「無事だったか！……それが『蒼氷の結晶』だな。神殿の敵や宝箱から手に入る、特別な素材だ。」`],
+          ['d', `「ひっく……そいつをワシに預けな。ショップの『🔨 鍛冶強化』で、装備を+1〜+5まで鍛えてやる。不要な装備を分解しても結晶になるぞ。」`],
+          ['m', `「結晶と金が要る。強化するほど次の段階は高くつくぜ。計画的にな！」`, 'ドンッ！']
+        ], `【B1F踏破報酬】『蒼氷の結晶 ×3』『黒猫特製エナジー酒 ×2』を獲得！\nショップに「🔨 鍛冶強化」が使えることを思い出した。`);
+      }
+    },
+    {
+      id: 'd2_f3', title: '障壁を砕く一撃',
+      rewardSummary: '雷神の封札 ×2 ＋ 紅蓮の魔導爆弾 ×2',
+      grant() { addConsumableItem('thunder_seal', 2); addConsumableItem('crimson_bomb', 2); },
+      buildScenes(hName, hKey) {
+        return buildD2Scenes(hName, hKey, 'B3F踏破・障壁を砕く一撃', 'dungeon_b34', '♪ 蒼氷の予感', [
+          ['n', `B3F氷柱の回廊を抜けた${hName}。ボスの周囲に浮かぶ氷の障壁は、ただの攻撃ではびくともしなかった。`],
+          ['h', `「障壁が硬くて、普通に殴っても削れないんです……」`],
+          ['m', `「いいか、障壁は弱点属性かクリティカルでしか削れねえ。全部剥がせば『BREAK』だ。敵は1ターン動けず、ダメージは1.5倍になる！」`, 'ガハハッ！'],
+          ['m', `「雷と炎の道具を持っていけ。弱点を突くんだ。BREAK中に畳み掛けろ！」`]
+        ], `【B3F踏破報酬】『雷神の封札 ×2』『紅蓮の魔導爆弾 ×2』を獲得！`);
+      }
+    },
+    {
+      id: 'd2_f5', title: '凍れる大聖堂を越えて',
+      rewardSummary: '帰還の魔石 ×2 ＋ 奇跡の秘薬 ×2 ＋ 蒼氷の結晶 ×5',
+      grant() { addConsumableItem('return_stone', 2); addConsumableItem('elixir_miracle', 2); addMaterial('ice_crystal', 5); },
+      buildScenes(hName, hKey) {
+        return buildD2Scenes(hName, hKey, 'B5F中間踏破・凍れる大聖堂', 'dungeon_b34', '♪ 蒼氷の予感', [
+          ['n', `白銀の聖騎士ヴァルキリーは膝をつき、凍れる大聖堂に静寂が戻った。\n「……見事だ。この先は、さらなる極寒が待つ。」──そう言い残して、彼女は光となって消えた。`],
+          ['m', `「ヴァルキリーを破ったか！そこが神殿の中間関門だ。B6F以降は極寒の氷床がある、足元には気をつけろよ。」`],
+          ['h', `「後半は寒波も強くなるんですよね。覚悟しておきます。」`],
+          ['m', `「ああ。これは前祝いだ。帰還の魔石は必ず持っていけ！」`, 'ドンッ！']
+        ], `【B5F中間踏破報酬】『帰還の魔石 ×2』『奇跡の秘薬 ×2』『蒼氷の結晶 ×5』を獲得！\n神殿の後半階層（B6F〜）が待ち受けている。`);
+      }
+    },
+    {
+      id: 'd2_f7', title: '星辰の観測塔に遺された記録',
+      rewardSummary: 'アカンパニー ×1 ＋ 奇跡の秘薬 ×2',
+      grant() { addConsumableItem('accompany', 1); addConsumableItem('elixir_miracle', 2); },
+      buildScenes(hName, hKey) {
+        return buildD2Scenes(hName, hKey, 'B7F踏破・神殿の真実', 'dungeon_b5', '♪ 星辰の記録', [
+          ['n', `星屑が舞うB7F観測塔の最上階で、${hName}は古い石板を見つけた。\n「この神殿は、永劫の氷に時を封じる装置だった」──刻まれた文字はそう語っていた。`],
+          ['m', `「時を封じる氷……だから最深部の連中は、ああも時間を弄ぶのか。厄介な話だな。」`],
+          ['d', `「ひっく……星喰いの魔眼は、そこの星を餌にしておったと聞く。次は祭壇、それから玉座じゃ。」`],
+          ['m', `「ここまで来たなら、あとひと踏ん張りだ。ほら、持っていけ！」`]
+        ], `【B7F踏破報酬】『アカンパニー ×1』『奇跡の秘薬 ×2』を獲得！`);
+      }
+    },
+    {
+      id: 'd2_f9', title: '永劫の玉座・決戦前夜',
+      rewardSummary: 'アカンパニー ×1 ＋ 奇跡の秘薬 ×3 ＋ 蒼氷の結晶 ×8',
+      grant() { addConsumableItem('accompany', 1); addConsumableItem('elixir_miracle', 3); addMaterial('ice_crystal', 8); },
+      buildScenes(hName, hKey) {
+        return buildD2Scenes(hName, hKey, 'B9F踏破・決戦前夜', 'dungeon_b5', '♪ 決戦の前に', [
+          ['n', `漆黒と氷青が入り混じるB9F永劫の回廊を抜け、${hName}は黒猫亭に戻った。\n明日は、ついに『永劫の玉座』へ挑む。`],
+          ['m', `「いよいよ最後の階層だ。マスターボスは氷帝アブソリュートゼロ。障壁も厚い、フェーズ2もある。」`, 'ゴゴゴ…'],
+          ['h', `「準備は整えました。装備も、鍛冶で強化しておきます。」`],
+          ['d', `「ひっく……結晶が余ったら+5まで鍛えておけ。ワシの腕を信じな。」`],
+          ['m', `「必ず生きて戻れ。待ってるぜ！」`, 'ドンッ！']
+        ], `【B9F踏破報酬】『アカンパニー ×1』『奇跡の秘薬 ×3』『蒼氷の結晶 ×8』を獲得！`);
+      }
+    },
+    {
+      id: 'd2_f10', title: '蒼氷の制覇者、新たな星鍵を手に',
+      rewardSummary: '永劫氷域の星鍵 ＋ 称号『蒼氷の制覇者』 ＋ 蒼氷神殿の星冠（Legendary）＋ アカンパニー ×2',
+      grant() {
+        addConsumableItem('accompany', 2);
+        if (!Array.isArray(state.player.keyItems)) state.player.keyItems = [];
+        if (!state.player.keyItems.some((k) => k.id === 'crystal_seal_key')) {
+          state.player.keyItems.push({ id: 'crystal_seal_key', name: '永劫氷域の星鍵', desc: '氷帝アブソリュートゼロを討ち取った証。星界の古龍クロノスの眠る永劫氷域への扉を開くという。' });
+        }
+        if (!Array.isArray(state.titles)) state.titles = [];
+        if (!state.titles.includes('蒼氷の制覇者')) state.titles.push('蒼氷の制覇者');
+        const crown = { id: 'd2crown_' + (++itemUid), slot: 'acc', name: '蒼氷神殿の星冠', rarity: 'Legendary', ilv: 30, atk: 24, def: 22, hp: 100, sp: 28, crit: 10, eva: 6, elem: null, lifesteal: 0, desc: '蒼氷の神殿を制した者に贈られる星の冠。' };
+        addEquipmentOrPrompt(crown, 'B10F制覇報酬');
+      },
+      buildScenes(hName, hKey) {
+        return buildD2Scenes(hName, hKey, 'B10F制覇・蒼氷の制覇者', 'dungeon_b5', '♪ 永劫の果てに', [
+          ['n', `氷帝アブソリュートゼロが砕け散り、永劫の玉座に静かな光が射した。\n${hName}の手には、蒼く輝く星の形をした鍵が握られている。`, 'ピキィィン！'],
+          ['m', `「やりやがった……！あの氷帝を倒すとはな。お前は今日から『蒼氷の制覇者』だ！」`, 'ガハハッ！'],
+          ['d', `「ひっく……その星鍵は『永劫氷域の星鍵』。星界の古龍クロノスが眠る場所へ続く鍵と聞く。」`],
+          ['m', `「全10階層を100%踏破したやつの前にだけ、古龍クロノスが現れるって噂だ。……行くかどうかは、お前次第だぜ。」`],
+          ['h', `「いつか、必ず。」`]
+        ], `【制覇報酬】重要キーアイテム『永劫氷域の星鍵』、称号『蒼氷の制覇者』、『蒼氷神殿の星冠』、『アカンパニー ×2』を獲得！`);
+      }
+    }
+  );
 
   function addMaterial(id, qty = 1) {
     if (!state.materials || typeof state.materials !== 'object') state.materials = { ice_crystal: 0 };
@@ -10081,8 +10194,37 @@ ${hName}はすっかり慣れた手つきで担架から転がり落ちた。` }
     return hasMasterSkill('ms_appraisal') ? Math.round(base * 1.2) : base;
   }
 
+  // ===== Phase 4：鍛冶強化（+1〜+5）＆装備分解 =====
+  const FORGE_COST = [null, { c: 1, g: 150 }, { c: 2, g: 300 }, { c: 3, g: 500 }, { c: 5, g: 800 }, { c: 8, g: 1200 }];
+  const DISMANTLE_YIELD = { Common: 1, Uncommon: 1, Rare: 2, Epic: 3, Legendary: 5 };
+  function getEquipBaseName(it) { return it.baseName || String(it.name).replace(/\s?\(\+\d\)$/, ''); }
+  function enhanceEquipment(it) {
+    const lv = Math.max(0, Math.min(5, Number(it.enhanceLv) || 0));
+    if (lv >= 5) return false;
+    ['atk', 'def', 'hp', 'sp'].forEach((k) => {
+      if ((it[k] || 0) >= 1) it[k] += Math.max(1, Math.round(it[k] * 0.1));
+    });
+    it.baseName = getEquipBaseName(it);
+    it.enhanceLv = lv + 1;
+    it.name = `${it.baseName} (+${it.enhanceLv})`;
+    return true;
+  }
+  function getForgeEnhanceTargets() {
+    const p = state.player;
+    const rows = [];
+    const add = (arr, key, owner, where) => { const it = key === null ? arr : arr[key]; if (it && it.slot !== 'bag') rows.push({ it, owner, where }); };
+    ['weapon', 'armor', 'acc'].forEach((s) => add(p.equips, s, (p.profile.name || '主人公') + '・装備中', 'equip'));
+    p.bag.forEach((it) => add(it, null, (p.profile.name || '主人公') + '・バッグ', 'bag'));
+    (state.party || []).forEach((c) => {
+      ['weapon', 'armor', 'acc'].forEach((s) => add(c.equips || {}, s, c.name + '・装備中', 'equip'));
+      (c.bag || []).forEach((it) => add(it, null, c.name + '・バッグ', 'bag'));
+    });
+    return rows;
+  }
+
   function getEquipSellPrice(it) {
-    const base = Math.max(12, (it.ilv || 1) * 15);
+    const enh = Math.max(0, Math.min(5, Number(it.enhanceLv) || 0));
+    const base = Math.round(Math.max(12, (it.ilv || 1) * 15) * (1 + enh * 0.2));
     return hasMasterSkill('ms_appraisal') ? Math.round(base * 1.2) : base;
   }
 
@@ -10320,7 +10462,13 @@ ${hName}はすっかり慣れた手つきで担架から転がり落ちた。` }
       addLog(`石段を降りて ${nextFl.def.subtitle} へ到達した！（ファストトラベル解放）`, 'gold');
       saveGame();
       updateHUD();
-      // 難易度1の踏破イベント（d2 の節目イベントは Phase 4 で pendingDungeonEvents に実装）
+      // d2 の節目踏破イベント（B1/B3/B7/B9。B5は中ボス撃破、B10はマスター撃破で積む）
+      if (getActiveDungeonId() === 'd2' && [1, 3, 7, 9].includes(clearedFloorNum) && !(state.claimedDungeonEvents || {})['d2_f' + clearedFloorNum]) {
+        queueDungeonEvent('d2_f' + clearedFloorNum);
+        addLog(`★ B${clearedFloorNum}F踏破！ 拠点「黒猫亭」へ戻るとマスターとの踏破イベントが発生します。`, 'gold');
+        saveGame();
+      }
+      // 難易度1の踏破イベント
       if (getActiveDungeonId() === 'd1' && !state.claimedFloorClearEvents[clearedFloorNum]) {
         queueFloorClearEvent(clearedFloorNum);
         addLog(`★ B${clearedFloorNum}F踏破！ 拠点「黒猫亭」へ戻るとマスターとの踏破イベントが発生します。`, 'gold');
@@ -12203,12 +12351,18 @@ ${hName}はすっかり慣れた手つきで担架から転がり落ちた。` }
     const beatMaster = b.enemies.some((en) => ENEMY_TEMPLATES[en.type] && ENEMY_TEMPLATES[en.type].isMasterBoss);
     const beatGrand  = b.enemies.some((en) => ENEMY_TEMPLATES[en.type] && ENEMY_TEMPLATES[en.type].isGrandMaster);
     const beatD2Master = b.enemies.some((en) => ENEMY_TEMPLATES[en.type] && ENEMY_TEMPLATES[en.type].isD2Master);
+    if (b.enemies.some((en) => ENEMY_TEMPLATES[en.type] && ENEMY_TEMPLATES[en.type].isD2Mid) && getActiveDungeonId() === 'd2') {
+      queueDungeonEvent('d2_f5');
+      addLog('★ B5F中間大ボス撃破！ 拠点「黒猫亭」へ戻るとイベントが発生します。', 'gold');
+    }
     if (beatD2Master) {
       // 蒼氷の制覇（星鍵・称号・イベントは Phase 4 の d2_f10 で付与）
       state.dungeonProgress.d2.masterBossDefeated = true;
       if (!state.clearedDungeonTiers) state.clearedDungeonTiers = {};
       state.clearedDungeonTiers[2] = true;
       specialWinTxt += ' ❄【蒼氷の制覇】氷帝アブソリュートゼロを撃破！';
+      queueDungeonEvent('d2_f10');
+      addLog('★ B10Fマスター撃破！ 拠点「黒猫亭」へ戻ると制覇イベントが発生します。', 'gold');
       checkSecretBossSpawn(getFloor());
     }
 
@@ -14055,6 +14209,7 @@ ${hName}はすっかり慣れた手つきで担架から転がり落ちた。` }
           <button type="button" class="shop-subtab ${state.shopSubTab === 'buy' ? 'active' : ''}" data-stab="buy">🛒 買う</button>
           <button type="button" class="shop-subtab ${state.shopSubTab === 'sell_eq' ? 'active' : ''}" data-stab="sell_eq">💰 装備を売る<span class="cnt-b">${sellList.length}</span></button>
           <button type="button" class="shop-subtab ${state.shopSubTab === 'sell_cons' ? 'active' : ''}" data-stab="sell_cons">🧪 アイテム売却<span class="cnt-b">${ownedCons.length}</span></button>
+          ${(state.unlockedDungeons && state.unlockedDungeons.d2) ? `<button type="button" class="shop-subtab ${state.shopSubTab === 'forge' ? 'active' : ''}" data-stab="forge">🔨 鍛冶強化</button>` : ''}
         </div>
       `;
       body.appendChild(stickyBar);
@@ -14407,6 +14562,93 @@ ${hName}はすっかり慣れた手つきで担架から転がり落ちた。` }
             applyEquipSellReward([item], getEquipSellPrice(item));
           }));
         }
+
+      } else if (state.shopSubTab === 'forge' && state.unlockedDungeons && state.unlockedDungeons.d2) {
+        // ⑤ 鍛冶強化（+1〜+5）＆装備分解
+        const crystals = (state.materials && state.materials.ice_crystal) || 0;
+        const targets = getForgeEnhanceTargets();
+        const bagRows = sellList;
+        const secF = document.createElement('div');
+        secF.className = 't-sec';
+        secF.innerHTML = `
+          <div class="t-sec-title"><span>🔨 鍛冶強化（常連ドワーフの工房）</span><span class="t-pill gold">❄ 蒼氷の結晶 ${crystals} 個</span></div>
+          <div class="t-muted" style="margin-bottom:6px">1段階ごとに ATK/DEF/HP/SP が約+10%（最低+1）。+1:結晶1/150G・+2:2/300G・+3:3/500G・+4:5/800G・+5:8/1200G</div>
+          <div class="t-grid" id="forgeGrid"></div>`;
+        body.appendChild(secF);
+        const fgrid = secF.querySelector('#forgeGrid');
+        if (!targets.length) fgrid.innerHTML = '<div class="t-muted">強化できる装備がありません。</div>';
+        targets.forEach((row, idx) => {
+          const lv = Math.max(0, Math.min(5, Number(row.it.enhanceLv) || 0));
+          const cost = FORGE_COST[lv + 1];
+          const can = cost && crystals >= cost.c && p.gold >= cost.g;
+          const card = document.createElement('div');
+          card.className = `t-card shop-card-slim r-${row.it.rarity}`;
+          card.innerHTML = `
+            <div class="t-row"><b>[${row.it.rarity}] ${row.it.name}</b><span class="t-badge">${row.owner}</span></div>
+            ${renderEquipStatChips(row.it)}
+            ${cost
+              ? `<button type="button" class="t-btn ${can ? '' : 'disabled'}" data-enh="${idx}" ${can ? '' : 'disabled'}>強化 +${lv} → +${lv + 1}（結晶${cost.c}・${cost.g} G）</button>`
+              : '<div class="t-muted">最大強化（+5）</div>'}`;
+          fgrid.appendChild(card);
+        });
+        fgrid.querySelectorAll('[data-enh]').forEach((b) => b.addEventListener('click', () => {
+          const row = targets[Number(b.dataset.enh)];
+          if (!row) return;
+          const lv = Math.max(0, Math.min(5, Number(row.it.enhanceLv) || 0));
+          const cost = FORGE_COST[lv + 1];
+          if (!cost || (state.materials.ice_crystal || 0) < cost.c || p.gold < cost.g) return;
+          state.materials.ice_crystal -= cost.c;
+          p.gold -= cost.g;
+          enhanceEquipment(row.it);
+          sound.seChest();
+          setMasterSpeech(`「${row.it.name} の出来上がりだ！いい鍛え上がりだぜ。」`);
+          saveGame();
+          renderTavern();
+        }));
+
+        const secD = document.createElement('div');
+        secD.className = 't-sec';
+        const lowRows = bagRows.filter((r) => r.it.rarity === 'Common' || r.it.rarity === 'Uncommon');
+        secD.innerHTML = `
+          <div class="t-sec-title"><span>🧊 装備分解（バッグ内の不要装備 → 蒼氷の結晶）</span></div>
+          <div class="t-muted" style="margin-bottom:6px">Common/Uncommon:1・Rare:2・Epic:3・Legendary:5 個</div>
+          <div class="bulk-bar" style="${lowRows.length ? '' : 'display:none;'}"><button type="button" class="t-btn bulk-exec-btn" id="btnDismLow" style="width:100%">🧊 Common/Uncommon を全て分解（${lowRows.length}点 / +${lowRows.reduce((a, r) => a + (DISMANTLE_YIELD[r.it.rarity] || 1), 0)}個）</button></div>
+          <div class="t-grid" id="dismGrid"></div>`;
+        body.appendChild(secD);
+        const dgrid = secD.querySelector('#dismGrid');
+        const doDismantle = (rows) => {
+          let got = 0;
+          rows.forEach((r) => {
+            const pos = r.arr.indexOf(r.it);
+            if (pos >= 0) { r.arr.splice(pos, 1); got += DISMANTLE_YIELD[r.it.rarity] || 1; }
+          });
+          if (got > 0) {
+            addMaterial('ice_crystal', got);
+            sound.seChest();
+            setMasterSpeech(`「分解して『蒼氷の結晶』を ${got} 個手に入れたな。」`);
+            saveGame();
+          }
+          renderTavern();
+        };
+        if (!bagRows.length) dgrid.innerHTML = '<div class="t-muted">分解できる未装備品がありません。</div>';
+        bagRows.forEach((row, idx) => {
+          const card = document.createElement('div');
+          card.className = `t-card shop-card-slim r-${row.it.rarity}`;
+          card.innerHTML = `
+            <div class="t-row"><b>[${row.it.rarity}] ${row.it.name}</b><span class="t-badge">${row.owner}</span></div>
+            ${renderEquipStatChips(row.it)}
+            <button type="button" class="t-btn" data-dism="${idx}">分解（結晶 +${DISMANTLE_YIELD[row.it.rarity] || 1}）</button>`;
+          dgrid.appendChild(card);
+        });
+        dgrid.querySelectorAll('[data-dism]').forEach((b) => b.addEventListener('click', () => {
+          const row = bagRows[Number(b.dataset.dism)];
+          if (!row) return;
+          if (row.it.rarity === 'Rare' || row.it.rarity === 'Epic' || row.it.rarity === 'Legendary' || (row.it.enhanceLv || 0) > 0) {
+            showConfirmModal('装備を分解', `『${row.it.name}』（${row.it.rarity}）を分解して結晶 ${DISMANTLE_YIELD[row.it.rarity] || 1} 個にしますか？`, () => doDismantle([row]), '分解する');
+          } else doDismantle([row]);
+        }));
+        const bl = secD.querySelector('#btnDismLow');
+        if (bl) bl.addEventListener('click', () => doDismantle(lowRows));
 
       } else if (state.shopSubTab === 'sell_cons') {
         // ④ 消費アイテム売却（個別売却・全部売る対応）
