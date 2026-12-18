@@ -19,5 +19,5 @@ export interface Question {
   ebiDialogueWrongJa?: string;
 }
 export type Mouth = 'closed' | 'half' | 'open';
-export type PlayMode = 'mix' | 'quiz' | 'listening';
+export type PlayMode = 'mix' | 'quiz' | 'listening' | 'review';
 export interface AnswerRecord { questionId: string; choiceId: string; correct: boolean }

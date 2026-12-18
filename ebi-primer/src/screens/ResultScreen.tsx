@@ -6,8 +6,8 @@ import { ebiLines } from '../data/ebi_lines';
 import { EbiCharacter } from '../components/EbiCharacter';
 import { SpeechBubble } from '../components/SpeechBubble';
 
-interface Props { session: Session; onRetry: () => void; onHome: () => void }
-export function ResultScreen({ session, onRetry, onHome }: Props) {
+interface Props { session: Session; onRetry: () => void; onReview: () => void; onHome: () => void }
+export function ResultScreen({ session, onRetry, onReview, onHome }: Props) {
   const total = session.questions.length;
   const score = session.answers.filter((a) => a.correct).length;
   const rank = rankOf(total === 10 ? score : Math.round((score / total) * 10));
@@ -37,6 +37,7 @@ export function ResultScreen({ session, onRetry, onHome }: Props) {
       )}
       <div className="row">
         <button className="btn primary" onClick={onRetry}>もう一度10問プレイ</button>
+        {wrong.length > 0 && <button className="btn" onClick={onReview}>間違えた問題だけ復習</button>}
         <button className="btn" onClick={onHome}>ホームへ</button>
       </div>
     </main>
