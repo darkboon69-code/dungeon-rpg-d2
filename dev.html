@@ -4863,6 +4863,28 @@
     { name: 'B5F', subtitle: 'B5F 最深封鎖区（混沌）',      level: 5, theme: 'b5',  start: { x: 1, y: 11, dir: 1 }, secretPos: { x: 6, y: 6, type: 'abyss_emperor' },   grid: [], spawns: [] }
   ];
 
+  // 難易度2「蒼氷の古代神殿」全10階層のメタ定義（Phase 3 で敵・ボス・テーマを本実装。Phase 1 は構造のみ）
+  const D2_FLOOR_DEFS = [
+    { name: 'B1F',  subtitle: 'B1F 氷結の玄関回廊',   level: 1, theme: 'd2_ice',     start: { x: 1, y: 11, dir: 1 }, secretPos: { x: 6, y: 6, type: 'goblin_archmage' }, grid: [], spawns: [] },
+    { name: 'B2F',  subtitle: 'B2F 凍結書庫',         level: 2, theme: 'd2_lib',     start: { x: 1, y: 11, dir: 1 }, secretPos: { x: 6, y: 6, type: 'goblin_archmage' }, grid: [], spawns: [] },
+    { name: 'B3F',  subtitle: 'B3F 氷柱の回廊',       level: 3, theme: 'd2_ice',     start: { x: 1, y: 11, dir: 1 }, secretPos: { x: 6, y: 6, type: 'goblin_archmage' }, grid: [], spawns: [] },
+    { name: 'B4F',  subtitle: 'B4F 結晶回廊',         level: 4, theme: 'd2_crystal', start: { x: 1, y: 11, dir: 1 }, secretPos: { x: 6, y: 6, type: 'goblin_archmage' }, grid: [], spawns: [] },
+    { name: 'B5F',  subtitle: 'B5F 凍れる大聖堂',     level: 5, theme: 'd2_crystal', start: { x: 1, y: 11, dir: 1 }, secretPos: { x: 6, y: 6, type: 'goblin_archmage' }, grid: [], spawns: [] },
+    { name: 'B6F',  subtitle: 'B6F 極寒の裂け目',     level: 5, theme: 'd2_ice',     start: { x: 1, y: 11, dir: 1 }, secretPos: { x: 6, y: 6, type: 'goblin_archmage' }, grid: [], spawns: [] },
+    { name: 'B7F',  subtitle: 'B7F 星辰の観測塔',     level: 5, theme: 'd2_star',    start: { x: 1, y: 11, dir: 1 }, secretPos: { x: 6, y: 6, type: 'goblin_archmage' }, grid: [], spawns: [] },
+    { name: 'B8F',  subtitle: 'B8F 蒼炎の祭壇',       level: 5, theme: 'd2_star',    start: { x: 1, y: 11, dir: 1 }, secretPos: { x: 6, y: 6, type: 'goblin_archmage' }, grid: [], spawns: [] },
+    { name: 'B9F',  subtitle: 'B9F 永劫の回廊',       level: 5, theme: 'd2_abyss',   start: { x: 1, y: 11, dir: 1 }, secretPos: { x: 6, y: 6, type: 'goblin_archmage' }, grid: [], spawns: [] },
+    { name: 'B10F', subtitle: 'B10F 永劫の玉座',      level: 5, theme: 'd2_abyss',   start: { x: 1, y: 11, dir: 1 }, secretPos: { x: 6, y: 6, type: 'goblin_archmage' }, grid: [], spawns: [] }
+  ];
+  const DUNGEON_DEFS = {
+    d1: { id: 'd1', name: '古びた地下道',   tier: 1, floors: FLOOR_DEFS },
+    d2: { id: 'd2', name: '蒼氷の古代神殿', tier: 2, floors: D2_FLOOR_DEFS }
+  };
+  function getActiveDungeonId() { return (typeof state !== 'undefined' && state.currentDungeonId === 'd2') ? 'd2' : 'd1'; }
+  function getActiveDungeonDef() { return DUNGEON_DEFS[getActiveDungeonId()]; }
+  function getActiveFloorDefs() { return getActiveDungeonDef().floors; }
+  function getActiveDungeonName() { return getActiveDungeonDef().name; }
+
   // 装備レアリティ定義（generateEquipment で参照）
   const RARITIES = [
     { name: 'Common',    mult: 1.00, prefixChance: 0.12 },
@@ -5300,6 +5322,10 @@
     buildFloorTextures('b34'),
     buildFloorTextures('b5')
   ];
+  // ダンジョン別の2D描画テクスチャ取得（d2 は Phase 3 までは d1 のテクスチャへ安全にフォールバック）
+  function getFloorTex(dungeonId, floorIdx) {
+    return FLOOR_TEX[Math.max(0, Math.min(FLOOR_TEX.length - 1, floorIdx || 0))];
+  }
 
   /* =========================================================
    * 6. ゲーム状態管理＆滑らかなカメラ補間・扉開閉状態
@@ -5312,6 +5338,9 @@
   ];
 
   const SAVE_KEY = 'dungeon_rpg_tavern_v2';
+  function makeDefaultD2Progress() {
+    return { unlockedFloorIdx: 0, selectedStartFloor: 0, masterBossDefeated: false, floor100Cleared: Array(10).fill(false), defeatedBosses: {} };
+  }
   const state = {
     mode: 'charcreate',
     tavernTab: 'depart',
@@ -5351,6 +5380,15 @@
     maxReachedDungeonTier: 1,
     learnedGrandSkill: false,
     floor100Cleared: [false, false, false, false, false],
+    currentDungeonId: 'd1',
+    unlockedDungeons: { d1: true, d2: false },
+    dungeonProgress: { d2: makeDefaultD2Progress() },
+    coldLevel: 1,
+    coldSteps: 0,
+    materials: { ice_crystal: 0 },
+    claimedDungeonEvents: {},
+    pendingDungeonEvents: [],
+    titles: [],
     claimedFloorClearEvents: {},
     pendingFloorClearEvents: [],
     memorial: [],
@@ -5424,8 +5462,14 @@
   ];
   const FLOOR_ENCOUNTER_POOLS = FLOOR_ENCOUNTER_WEIGHTS.map((list) => list.map((x) => x.type));
 
+  // 現在のダンジョンの進行状況（d1 は既存 state フィールド、d2 は state.dungeonProgress.d2 を参照）
+  function getCurrentProgress() {
+    if (getActiveDungeonId() === 'd2') return state.dungeonProgress.d2;
+    return state;
+  }
+
   function rollFloorEnemyType(floorIdx) {
-    const tbl = FLOOR_ENCOUNTER_WEIGHTS[floorIdx] || FLOOR_ENCOUNTER_WEIGHTS[0];
+    const tbl = FLOOR_ENCOUNTER_WEIGHTS[Math.min(floorIdx, FLOOR_ENCOUNTER_WEIGHTS.length - 1)] || FLOOR_ENCOUNTER_WEIGHTS[0];
     const sum = tbl.reduce((acc, r) => acc + r.w, 0);
     let r = Math.random() * sum;
     for (const row of tbl) {
@@ -5453,16 +5497,20 @@
 
   // 13x13 ランダムダンジョン生成（穴掘り法＋ループ＋扉＋BFS到達保証）
   // フロアボス＝次階層へ行く重鉄扉の正面 / 中ボス＝高レア(金)宝箱の正面（一本道）
-  function generateRandomFloorDef(floorIdx) {
-    const baseMeta = FLOOR_DEFS[floorIdx];
+  function generateRandomFloorDef(floorIdx, dungeonId = getActiveDungeonId()) {
+    const dgDef = DUNGEON_DEFS[dungeonId] || DUNGEON_DEFS.d1;
+    const baseMeta = dgDef.floors[floorIdx];
+    const lastFloorIdx = dgDef.floors.length - 1;
     const SIZE = 13;
     const isB1 = floorIdx === 0;
     const FLOOR_BOSS_LIST  = ['goblin_high_shaman', 'toad_lord',     'matango_king',  'lich_lord',       'chaos_behemoth'];
     const MID_BOSS_LIST    = ['skeleton_knight',    'swamp_gator',   'arachne_queen', 'dullahan_knight', 'abyss_executioner'];
     const SECRET_BOSS_LIST = ['goblin_archmage', 'hydra_leviathan', 'beelzebub_lord', 'thanatos_emperor', 'abyss_emperor'];
-    const floorBossType  = FLOOR_BOSS_LIST[floorIdx]  || 'goblin_high_shaman';
-    const midBossType    = MID_BOSS_LIST[floorIdx]    || 'skeleton_knight';
-    const secretBossType = SECRET_BOSS_LIST[floorIdx] || 'goblin_archmage';
+    // d2 の専用ボスは Phase 3 で差し替え。それまでは d1 のボスリストを安全に流用する
+    const bossIdx = dungeonId === 'd1' ? floorIdx : Math.min(4, floorIdx);
+    const floorBossType  = FLOOR_BOSS_LIST[bossIdx]  || 'goblin_high_shaman';
+    const midBossType    = MID_BOSS_LIST[bossIdx]    || 'skeleton_knight';
+    const secretBossType = SECRET_BOSS_LIST[bossIdx] || 'goblin_archmage';
     const keyOf = (x, y) => `${x},${y}`;
 
     const shuffle = (arr) => {
@@ -5575,7 +5623,7 @@
       grid[ironDoorPos.y][ironDoorPos.x] = 6; // 重鉄扉
       let stairsDownPos = null;
       grid[startPos.y][startPos.x] = 8; // 全階層スタート地点に酒場への帰還ポイントを設置
-      if (floorIdx < 4) {
+      if (floorIdx < lastFloorIdx) {
         grid[goalRoom.y][goalRoom.x] = 3; // B1F〜B4F 下り階段（次層へ）
         stairsDownPos = { x: goalRoom.x, y: goalRoom.y };
       } else {
@@ -6176,7 +6224,7 @@ ${hName}はすっかり慣れた手つきで担架から転がり落ちた。` }
   }
 
   function buildSavePayload(includeDungeon = true) {
-    const isInDungeon = includeDungeon && state.mode === 'explore' && Array.isArray(state.floors) && state.floors.length === 5;
+    const isInDungeon = includeDungeon && state.mode === 'explore' && Array.isArray(state.floors) && state.floors.length > 0;
     const payload = {
       v: 2,
       savedAt: Date.now(),
@@ -6199,12 +6247,24 @@ ${hName}はすっかり慣れた手つきで担架から転がり落ちた。` }
       pendingFloorClearEvents: Array.isArray(state.pendingFloorClearEvents) ? state.pendingFloorClearEvents : [],
       clearedDungeonTiers: state.clearedDungeonTiers || {},
       maxReachedDungeonTier: state.maxReachedDungeonTier || 1,
+      currentDungeonId: state.currentDungeonId === 'd2' ? 'd2' : 'd1',
+      unlockedDungeons: JSON.parse(JSON.stringify(state.unlockedDungeons || { d1: true, d2: false })),
+      dungeonProgress: JSON.parse(JSON.stringify(state.dungeonProgress || { d2: makeDefaultD2Progress() })),
+      coldLevel: state.coldLevel || 1,
+      coldSteps: state.coldSteps || 0,
+      materials: JSON.parse(JSON.stringify(state.materials || { ice_crystal: 0 })),
+      claimedDungeonEvents: JSON.parse(JSON.stringify(state.claimedDungeonEvents || {})),
+      pendingDungeonEvents: Array.isArray(state.pendingDungeonEvents) ? state.pendingDungeonEvents.slice() : [],
+      titles: Array.isArray(state.titles) ? state.titles.slice() : [],
       memorial: state.memorial,
       knownAffinities: state.knownAffinities,
       itemUid, compUid
     };
     if (isInDungeon) {
       payload.dungeonState = {
+        dungeonId: state.currentDungeonId === 'd2' ? 'd2' : 'd1',
+        coldLevel: state.coldLevel || 1,
+        coldSteps: state.coldSteps || 0,
         floorIdx: state.floorIdx,
         x: state.x,
         y: state.y,
@@ -6288,6 +6348,30 @@ ${hName}はすっかり慣れた手つきで担架から転がり落ちた。` }
     state.pendingFloorClearEvents = Array.isArray(d.pendingFloorClearEvents) ? d.pendingFloorClearEvents.map(Number).filter((n) => Number.isFinite(n) && !state.claimedFloorClearEvents[n]).sort((a, b) => a - b) : [];
     state.clearedDungeonTiers = (d.clearedDungeonTiers && typeof d.clearedDungeonTiers === 'object') ? JSON.parse(JSON.stringify(d.clearedDungeonTiers)) : {};
     state.maxReachedDungeonTier = Math.max(1, Number(d.maxReachedDungeonTier) || 1);
+    state.currentDungeonId = d.currentDungeonId === 'd2' ? 'd2' : 'd1';
+    state.unlockedDungeons = Object.assign({ d1: true, d2: false }, (d.unlockedDungeons && typeof d.unlockedDungeons === 'object') ? d.unlockedDungeons : {});
+    const d2Raw = (d.dungeonProgress && d.dungeonProgress.d2) ? d.dungeonProgress.d2 : {};
+    state.dungeonProgress = {
+      d2: {
+        unlockedFloorIdx: Math.max(0, Math.min(9, Number(d2Raw.unlockedFloorIdx) || 0)),
+        selectedStartFloor: Math.max(0, Math.min(9, Number(d2Raw.selectedStartFloor) || 0)),
+        masterBossDefeated: !!d2Raw.masterBossDefeated,
+        floor100Cleared: Array.isArray(d2Raw.floor100Cleared) && d2Raw.floor100Cleared.length === 10
+          ? d2Raw.floor100Cleared.map(Boolean)
+          : Array(10).fill(false),
+        defeatedBosses: (d2Raw.defeatedBosses && typeof d2Raw.defeatedBosses === 'object')
+          ? JSON.parse(JSON.stringify(d2Raw.defeatedBosses))
+          : {}
+      }
+    };
+    state.coldLevel = Math.max(1, Math.min(3, Number(d.coldLevel) || 1));
+    state.coldSteps = Math.max(0, Number(d.coldSteps) || 0);
+    state.materials = Object.assign({ ice_crystal: 0 }, (d.materials && typeof d.materials === 'object') ? d.materials : {});
+    state.claimedDungeonEvents = (d.claimedDungeonEvents && typeof d.claimedDungeonEvents === 'object') ? JSON.parse(JSON.stringify(d.claimedDungeonEvents)) : {};
+    state.pendingDungeonEvents = Array.isArray(d.pendingDungeonEvents)
+      ? d.pendingDungeonEvents.filter((id) => typeof id === 'string' && !state.claimedDungeonEvents[id])
+      : [];
+    state.titles = Array.isArray(d.titles) ? d.titles.slice() : [];
     state.memorial = Array.isArray(d.memorial) ? JSON.parse(JSON.stringify(d.memorial)) : [];
     state.knownAffinities = d.knownAffinities ? JSON.parse(JSON.stringify(d.knownAffinities)) : {};
     if (d.itemUid) itemUid = d.itemUid;
@@ -6321,10 +6405,13 @@ ${hName}はすっかり慣れた手つきで担架から転がり落ちた。` }
       const el = document.getElementById(id);
       if (el) el.classList.remove('active');
     });
-    if (d.savedMode === 'explore' && d.dungeonState && Array.isArray(d.dungeonState.floors) && d.dungeonState.floors.length === 5) {
+    if (d.savedMode === 'explore' && d.dungeonState && Array.isArray(d.dungeonState.floors) && d.dungeonState.floors.length > 0) {
       const ds = d.dungeonState;
+      state.currentDungeonId = (ds.dungeonId || d.currentDungeonId) === 'd2' ? 'd2' : 'd1';
+      state.coldLevel = Math.max(1, Math.min(3, Number(ds.coldLevel) || 1));
+      state.coldSteps = Math.max(0, Number(ds.coldSteps) || 0);
       state.floors = JSON.parse(JSON.stringify(ds.floors));
-      state.floorIdx = Math.max(0, Math.min(4, Number(ds.floorIdx) || 0));
+      state.floorIdx = Math.max(0, Math.min(state.floors.length - 1, Number(ds.floorIdx) || 0));
       state.x = Number(ds.x) || 1;
       state.y = Number(ds.y) || 1;
       state.dir = Math.max(0, Math.min(3, Number(ds.dir) || 0));
@@ -6341,7 +6428,7 @@ ${hName}はすっかり慣れた手つきで担架から転がり落ちた。` }
       sound.init();
       playExploreBgm(true);
       updateHUD();
-      addLog(`【ロード完了】${sourceLabel}（古びた地下道 B${state.floorIdx + 1}F）から再開しました！`, 'gold');
+      addLog(`【ロード完了】${sourceLabel}（${getActiveDungeonName()} B${state.floorIdx + 1}F）から再開しました！`, 'gold');
     } else {
       openTavern('depart', `「おう、おかえり！${sourceLabel}をバッチリ読み込んだぜ。」`);
     }
@@ -6401,7 +6488,7 @@ ${hName}はすっかり慣れた手つきで担架から転がり落ちた。` }
       const d = slots[def.id];
       const hasData = !!(d && d.player && d.player.profile && d.player.profile.created);
       const locTxt = hasData
-        ? (d.savedMode === 'explore' && d.dungeonState ? `古びた地下道 B${(d.dungeonState.floorIdx || 0) + 1}F（中断）` : '酒場「黒猫亭」')
+        ? (d.savedMode === 'explore' && d.dungeonState ? `${((d.dungeonState.dungeonId || d.currentDungeonId) === 'd2' ? DUNGEON_DEFS.d2 : DUNGEON_DEFS.d1).name} B${(d.dungeonState.floorIdx || 0) + 1}F（中断）` : '酒場「黒猫亭」')
         : '';
       const metaHtml = hasData
         ? `<div class="save-slot-meta"><strong>${escHtml(d.player.profile.name)}</strong>（Lv.${d.player.lv || 1}）／ ${d.player.gold || 0}G ／ 場所：${locTxt} ／ 解放：B${(d.unlockedFloorIdx || 0) + 1}F</div>`
@@ -6504,10 +6591,12 @@ ${hName}はすっかり慣れた手つきで担架から転がり落ちた。` }
 
     // 拠点帰還時はダンジョンをランダム再生成＆全ボス復活
     state.floorIdx = 0;
+    state.coldLevel = 1;
+    state.coldSteps = 0;
     initFloors(false);
     saveGame();
 
-    let speech = '「おかえり。無事に古びた地下道から生還したようだな。」';
+    let speech = `「おかえり。無事に${getActiveDungeonName()}から生還したようだな。」`;
     if (reason === 'wipeout') {
       speech = `「おいおい、ボロボロじゃねえか！（累計死亡 ${state.heroDeaths} 回目）命からがら担ぎ込まれたぞ…手当ては済ませておいたし、大事な重要アイテムも無事だぜ。」`;
     } else if (reason === 'stone') {
@@ -6529,8 +6618,9 @@ ${hName}はすっかり慣れた手つきで担架から転がり落ちた。` }
     state.encounterSteps = 0;
     const oldExplored = keepExplored ? state.floors.map((f) => f.explored) : null;
     const d = DIFFICULTIES[state.difficulty];
-    state.floors = FLOOR_DEFS.map((_, idx) => {
-      const def = (keepExplored && state.floors[idx]) ? state.floors[idx].def : generateRandomFloorDef(idx);
+    const dungeonIdForInit = getActiveDungeonId();
+    state.floors = getActiveFloorDefs().map((_, idx) => {
+      const def = (keepExplored && state.floors[idx]) ? state.floors[idx].def : generateRandomFloorDef(idx, dungeonIdForInit);
       const explored = oldExplored && oldExplored[idx]
         ? oldExplored[idx]
         : def.grid.map((row) => row.map(() => false));
@@ -6632,7 +6722,7 @@ ${hName}はすっかり慣れた手つきで担架から転がり落ちた。` }
       : (getFloor() && getFloor().def ? getFloor().def.level : 1);
     const tierBonus = (opts && opts.dungeonTierOverride)
       ? Math.max(0, (opts.dungeonTierOverride - 1) * 10)
-      : 0;
+      : Math.max(0, (getActiveDungeonDef().tier - 1) * 10);
     const d = DIFFICULTIES[state.difficulty] || DIFFICULTIES.NORMAL;
     const diffBonus = (opts && opts.ignoreGameDifficulty) ? 0 : d.ilvBonus;
     const ilv = floorLv * 2 - 1 + tierBonus + diffBonus + Math.floor(Math.random() * 2);
@@ -6715,16 +6805,18 @@ ${hName}はすっかり慣れた手つきで担架から転がり落ちた。` }
   function checkSecretBossSpawn(fl) {
     const flIdx = state.floors.indexOf(fl);
     const pct = calcExplorePct(fl);
-    if (pct >= 100 && flIdx >= 0 && flIdx < 5 && !state.floor100Cleared[flIdx]) {
-      state.floor100Cleared[flIdx] = true;
+    const prog = getCurrentProgress();
+    const floorCount = state.floors.length;
+    if (pct >= 100 && flIdx >= 0 && flIdx < floorCount && !prog.floor100Cleared[flIdx]) {
+      prog.floor100Cleared[flIdx] = true;
       saveGame();
-      addLog(`★ ${fl.def.name} の踏破率100%を達成した！（全5層達成状況：${state.floor100Cleared.filter(Boolean).length}/5）`, 'gold');
+      addLog(`★ ${fl.def.name} の踏破率100%を達成した！（全${floorCount}層達成状況：${prog.floor100Cleared.filter(Boolean).length}/${floorCount}）`, 'gold');
     }
     if (fl.secretSpawned) return;
-    // B5Fの超裏ボス（グランドマスターボス）は「マスターボス撃破済み かつ 全5層踏破率100%」で出現
-    if (flIdx === 4) {
-      const all5Done = state.floor100Cleared.every(Boolean);
-      if (!state.masterBossDefeated || !all5Done) return;
+    // 最深層の超裏ボスは「マスターボス撃破済み かつ 全階層の踏破率100%」で出現
+    if (flIdx === floorCount - 1) {
+      const allDone = prog.floor100Cleared.every(Boolean);
+      if (!prog.masterBossDefeated || !allDone) return;
     } else {
       if (pct < 100) return;
     }
@@ -6752,7 +6844,7 @@ ${hName}はすっかり慣れた手つきで担架から転がり落ちた。` }
     state.player.hp = Math.min(state.player.hp, st.maxHp);
     state.player.sp = Math.min(state.player.sp, st.maxSp);
 
-    document.getElementById('uiFloor').textContent = `古びた地下道 ${fl.def.name}`;
+    document.getElementById('uiFloor').textContent = `${getActiveDungeonName()} ${fl.def.name}`;
     document.getElementById('floorBanner').textContent = fl.def.subtitle;
     const diffEl = document.getElementById('uiDiff');
     diffEl.textContent = state.difficulty;
@@ -7910,7 +8002,7 @@ ${hName}はすっかり慣れた手つきで担架から転がり落ちた。` }
     }
 
     getFloorMaterials(floorIdx) {
-      const key = `${floorIdx}_${gfxQuality}`;
+      const key = `${getActiveDungeonId()}_${floorIdx}_${gfxQuality}`;
       if (!this.floorCache[key]) {
         this.floorCache[key] = {
           wall: this.createStonePBR(floorIdx, 'wall'),
@@ -7987,7 +8079,7 @@ ${hName}はすっかり慣れた手つきで担架から転がり落ちた。` }
     buildFloorGeometry(fl, floorIdx) {
       const g = fl.def.grid;
       const rows = g.length, cols = g[0].length;
-      const key = `${floorIdx}_${rows}x${cols}_${gfxQuality}`;
+      const key = `${getActiveDungeonId()}_${floorIdx}_${rows}x${cols}_${gfxQuality}`;
       if (this.builtFloorKey === key && this.builtGridRef === g) return;
       this.builtFloorKey = key;
       this.builtGridRef = g;
@@ -8856,7 +8948,7 @@ ${hName}はすっかり慣れた手つきで担架から転がり落ちた。` }
 
     const buf = offImgData.data;
     const fl = getFloor();
-    const tex = FLOOR_TEX[state.floorIdx];
+    const tex = getFloorTex(state.currentDungeonId, state.floorIdx);
     const isB2 = state.floorIdx === 1;
 
     const flicker = 0.96 + Math.sin(time * 0.008) * 0.025 + Math.sin(time * 0.021) * 0.015;
@@ -9658,7 +9750,8 @@ ${hName}はすっかり慣れた手つきで担架から転がり落ちた。` }
     if (chest.kind === 'mimic') {
       chest.opened = true;
       const mimicByFloor = ['goblin_trap', 'sludge_mimic', 'spore_mimic', 'cursed_coffin_mimic', 'pandora_abyss_mimic'];
-      const mKey = mimicByFloor[Math.max(0, Math.min(4, state.floorIdx || 0))] || 'goblin_trap';
+      // d2 の専用ミミックは Phase 3 で追加。それまでは d1 の最深ミミックまで頭打ちにして流用
+      const mKey = mimicByFloor[Math.max(0, Math.min(mimicByFloor.length - 1, state.floorIdx || 0))] || 'goblin_trap';
       const tpl = ENEMY_TEMPLATES[mKey] || ENEMY_TEMPLATES.goblin_trap;
       const d = DIFFICULTIES[state.difficulty];
       const maxHp = Math.round(tpl.hp * d.hpMult);
@@ -9749,8 +9842,9 @@ ${hName}はすっかり慣れた手つきで担架から転がり落ちた。` }
       const clearedFloorNum = state.floorIdx + 1;
       state.floorIdx += 1;
       state.encounterSteps = 0;
-      if (state.floorIdx > (state.unlockedFloorIdx || 0)) {
-        state.unlockedFloorIdx = state.floorIdx;
+      const progStairs = getCurrentProgress();
+      if (state.floorIdx > (progStairs.unlockedFloorIdx || 0)) {
+        progStairs.unlockedFloorIdx = state.floorIdx;
       }
       const nextFl = state.floors[state.floorIdx];
       const stPos = nextFl.def.start;
@@ -9761,7 +9855,8 @@ ${hName}はすっかり慣れた手つきで担架から転がり落ちた。` }
       addLog(`石段を降りて ${nextFl.def.subtitle} へ到達した！（ファストトラベル解放）`, 'gold');
       saveGame();
       updateHUD();
-      if (!state.claimedFloorClearEvents[clearedFloorNum]) {
+      // 難易度1の踏破イベント（d2 の節目イベントは Phase 4 で pendingDungeonEvents に実装）
+      if (getActiveDungeonId() === 'd1' && !state.claimedFloorClearEvents[clearedFloorNum]) {
         queueFloorClearEvent(clearedFloorNum);
         addLog(`★ B${clearedFloorNum}F踏破！ 拠点「黒猫亭」へ戻るとマスターとの踏破イベントが発生します。`, 'gold');
         saveGame();
@@ -9770,14 +9865,15 @@ ${hName}はすっかり慣れた手つきで担架から転がり落ちた。` }
     }
     if (here === 4) {
       sound.seStairs();
-      state.floorIdx = 0;
+      // 上り階段は直上階へ戻る（B1F で踏んだ場合は従来どおり B1F 内の下り階段位置へ）
+      state.floorIdx = Math.max(0, state.floorIdx - 1);
       state.encounterSteps = 0;
-      const b1Down = state.floors[0].def.stairsDownPos || state.floors[0].def.start;
+      const b1Down = state.floors[state.floorIdx].def.stairsDownPos || state.floors[state.floorIdx].def.start;
       state.x = b1Down.x; state.y = b1Down.y; state.dir = 2;
       snapCamera();
       markExplored(state.floorIdx, state.x, state.y);
       playExploreBgm(true);
-      addLog('石段を上って B1F「石造りの地下迷宮」へ戻った。');
+      addLog(`石段を上って ${state.floors[state.floorIdx].def.subtitle} へ戻った。`);
       updateHUD();
       return;
     }
@@ -12807,7 +12903,10 @@ ${hName}はすっかり慣れた手つきで担架から転がり落ちた。` }
       return;
     }
     state.player.gold -= totalFee;
-    const startFl = Math.max(0, Math.min(state.unlockedFloorIdx || 0, state.selectedStartFloor || 0));
+    state.coldLevel = 1;
+    state.coldSteps = 0;
+    const progD = getCurrentProgress();
+    const startFl = Math.max(0, Math.min(progD.unlockedFloorIdx || 0, progD.selectedStartFloor || 0));
     state.floorIdx = startFl;
     initFloors(false);
     const stP = state.floors[startFl].def.start;
@@ -12820,8 +12919,8 @@ ${hName}はすっかり慣れた手つきで担架から転がり落ちた。` }
     playExploreBgm(true);
     updateHUD();
     addLog(totalFee > 0
-      ? `仲間の依頼料 ${totalFee}G を支払い、「古びた地下道」へ足を踏み入れた！`
-      : `単身で「古びた地下道」へ足を踏み入れた！`, 'gold');
+      ? `仲間の依頼料 ${totalFee}G を支払い、「${getActiveDungeonName()}」へ足を踏み入れた！`
+      : `単身で「${getActiveDungeonName()}」へ足を踏み入れた！`, 'gold');
     saveGame();
   }
 
