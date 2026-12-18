@@ -1,5 +1,38 @@
 # PROGRESS
 
+## Phase 5 完了（仕上げ・回帰点検・iPhone操作性）— 全Phase完了
+- 宝箱（`openChest`）の蒼氷の結晶ドロップ（d2のみ・追加排出。木30%×1／鉄60%×1〜2／金・呪い100%×2〜3。ミミック・d1は対象外）。トースト/ログに表示。
+- iPhone Safari対策: 封印解除モーダルは背景タップで閉じない（キャンセルボタンのみ。キーボード開閉の誤タップ防止）、`.uk-box` に `max-height:92dvh`＋内部スクロール＋`overscroll-behavior: contain`、鍛冶/分解/出撃/チップ等に `touch-action: manipulation`・最小タップ高40px。
+- 最終単一HTML書き出し: `python3 pack_unpack.py pack -o "迷宮探索RPG_蒼氷の古代神殿_完成版.html"`
+
+## 確認済みテスト（Phase 5）
+- `verify` OK / pack後 iPhone13エミュレーションでコンソールエラー0件
+- d2フィールド欠落の旧セーブ復元OK（d1既定・d2未解放・結晶0）/ d1出撃=5層・d2出撃=10層 / d2宝箱で結晶ドロップ・d1宝箱はドロップなし / 全節目イベント報酬（星鍵・称号）付与後のセーブ→ロードOK / 解除モーダル背景タップで閉じない
+## 未確認（実機推奨）
+- iPhone Safari 実機での入力・スクロール感、`DRPG1:` コード実読込、d1の長時間実プレイ、各節目イベントの実戦闘経由の発火、d2戦闘バランス
+
+---
+
+## Phase 4 完了（鍛冶強化・装備分解・節目イベント6本）
+変更した関数・定数（dev.html 行番号は symbols.txt 参照）
+- 節目イベント: `buildD2Scenes`＋`D2_EVENTS.push(d2_f1/f3/f5/f7/f9/f10)`（`addMaterial` 直前）。積み込み: B1/B3/B7/B9 は `doInteract` の階段処理（d2のみ `queueDungeonEvent`）、B5 は中ボス（`isD2Mid`、`mk` extras）撃破時、B10 は `beatD2Master` 内。帰還時に `playPendingDungeonEvents` が再生、records タブから回想可（Phase 2 の `#dungeonEventGrid` が `D2_EVENTS` を走査）。
+- `d2_f10` grant: `crystal_seal_key` キーアイテム・称号『蒼氷の制覇者』(`state.titles`)・『蒼氷神殿の星冠』(Legendary acc, `addEquipmentOrPrompt`)・accompany×2。超裏ボスの噂は台詞で解禁（フラグ無し）。
+- 鍛冶強化: `FORGE_COST` / `DISMANTLE_YIELD` / `getEquipBaseName` / `enhanceEquipment` / `getForgeEnhanceTargets`（`getEquipSellPrice` 直前）。酒場ショップに `data-stab="forge"` サブタブ（`unlockedDungeons.d2` 時のみ表示）。強化は atk/def/hp/sp(≥1)を+10%（最低+1）、`enhanceLv`(0〜5)・`baseName` を装備オブジェクトに保持、名前に `(+n)`。分解はバッグ内のみ（Rare以上・強化済みは確認モーダル、Common/Uncommon一括分解あり）。
+- `getEquipSellPrice` は強化段階×20%加算。
+
+## 次Phaseへの引き継ぎ（Phase 5）
+- 回帰テスト（d1 全般・旧セーブ/`DRPG1:`コード）、iPhone Safari 操作性、コンソールエラー0確認。
+- 未実装: 宝箱（`openChest`）での蒼氷の結晶ドロップ（仕様4.4②）。称号の表示UIは無し（`state.titles` に保持のみ）。`crystal_seal_key` の使い道は未定義（キーアイテム欄に表示のみ）。
+- 強化済み装備は `enhanceLv/baseName` を持つ（セーブはオブジェクトごと保存。旧装備は未定義=0扱い）。
+
+## 確認済みテスト（Phase 4）
+- `verify` OK / pack後ロードでコンソールエラー0件（Playwright）
+- 鍛冶強化: +1でステータス上昇・名称 `(+1)`・結晶消費、売却額加算、分解で結晶加算、D2_EVENTS 7本のシーン生成を確認
+## 未確認
+- 各節目イベントの実プレイ発火（実際にB1/3/7/9階段・B5中ボス・B10マスター撃破→帰還再生）、星冠のバッグ満杯時の入替UI、+5までの連続強化の見た目
+
+---
+
 ## Phase 3 完了（d2 10階層・敵・障壁ブレイク・石碑/氷床・寒波・3Dテーマ）
 変更した関数・定数（dev.html 最新行番号）
 - 敵: `D2_BANDS` L4932（層帯別ステータス目安）/ `D2_ROSTER` L4941（各階の雑魚2・中ボス・フロアボス・裏ボス）→ `ENEMY_TEMPLATES.d2_*` を生成（スプライトは既存アセットを `ASSET_URLS/IMAGES` へエイリアス＋CSS `tint`。Base64追加なし）。`D2_BOSS_LISTS`、`D2_ENCOUNTER_WEIGHTS` L5014、ミミック `d2_mimic_a/b`（mimicTier 4/5流用）。B5F `d2_valkyrie_silver` / B10F `d2_absolute_zero`（`isD2Master`）/ `d2_chronos`（`isD2Final`）は `phase2: true`。
