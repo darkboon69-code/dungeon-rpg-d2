@@ -1,0 +1,45 @@
+{
+  "scope": {
+    "year_min": 2024,
+    "year_max": 2026,
+    "jyo_code": "09",
+    "venue_name": "阪神",
+    "surface": "芝",
+    "distance": 1600,
+    "course_type": "芝外1600m",
+    "exclude_status": ["中止"]
+  },
+  "closure_period": {
+    "start": "2024-04-01",
+    "end": "2025-02-28",
+    "reason": "阪神スタンドリフレッシュ工事による開催休止（0件が正常）"
+  },
+  "era_flag": {
+    "PRE_RENO": {"start": "2024-01-01", "end": "2024-03-31"},
+    "POST_RENO": {"start": "2025-03-01", "end": "2026-12-31"}
+  },
+  "pop_tiers": [
+    {"label": "1番人気", "min": 1, "max": 1},
+    {"label": "2〜4番人気", "min": 2, "max": 4},
+    {"label": "5〜8番人気", "min": 5, "max": 8},
+    {"label": "9番人気以下", "min": 9, "max": null}
+  ],
+  "breeder_groups": {
+    "ノーザンF": ["ノーザンファーム"],
+    "社台F": ["社台ファーム"],
+    "追分F": ["追分ファーム"],
+    "社台C白老F": ["社台コーポレーション白老ファーム"],
+    "その他国内": [],
+    "外国産": []
+  },
+  "missing_value": {"string": "不明", "numeric": ""},
+  "grade_class_values": ["新馬", "未勝利", "1勝", "2勝", "3勝", "OP", "L", "G3", "G2", "G1"],
+  "min_runs_filter_default": 5,
+  "request_interval_sec_min": 2,
+  "files": {
+    "races": "data/processed/races.tsv",
+    "results": "data/processed/results.tsv",
+    "bloodline_master": "config/bloodline_master.csv",
+    "fno_master": "config/fno_master.csv"
+  }
+}
