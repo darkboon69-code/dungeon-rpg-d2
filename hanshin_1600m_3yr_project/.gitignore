@@ -6,3 +6,5 @@ state/pilot_sample.json
 state/unregistered_sires.json
 state/logs/*
 !state/logs/.gitkeep
+data/raw/web_cache/*
+!data/raw/web_cache/.gitkeep
