@@ -1,7 +1,7 @@
 {
   "project": "hanshin_turf1600_2024_2026",
   "created": "2026-12-18",
-  "current_phase": "Phase1",
+  "current_phase": "ABORTED",
   "phases": {
     "Phase0": {
       "status": "DONE",
@@ -42,5 +42,10 @@
     "breeder_group: 国名括弧/生産国列=外国産、未掲載の国内=その他国内で確定",
     "bloodline_master.csv: 主要35頭の仮データ投入済(note=仮データ(要検証))。未掲載は不明",
     "CSV未着: 前回・今回とも見出し行の中身が貼られていない(プレースホルダ文のみ)"
-  ]
+  ],
+  "aborted": {
+    "date": "2026-12-18",
+    "reason": "ユーザー指示によりプロジェクト打ち切り",
+    "state": "収集は途中(開催日一覧の取得段階)で停止。CSV未生成。"
+  }
 }
