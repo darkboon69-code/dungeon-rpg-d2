@@ -1,0 +1,16 @@
+# Claude Code の自動インデックス・検索対象から大容量ファイルを除外する設定
+# ※ プロジェクトフォルダに配置後、ファイル名を「.claudeignore」に変更して使用してください。
+
+# 退避済みBase64ストア（最大コンテキスト消費源）
+assets_store.json
+
+# 元の単一HTMLおよびビルド済み単一HTML（dev.htmlのみを触らせる）
+迷宮探索RPG_*.html
+*_built.html
+*_dungeon2.html
+*.bak.html
+
+# 一時・バックアップファイル
+*.zip
+*.log
+.DS_Store

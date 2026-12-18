@@ -1,0 +1,457 @@
+# Symbol Index for dev.html (total 15,310 lines)
+# Claude Code: 必要な関数・定数の行番号を確認し、Read(offset, limit)で局所読み込みしてください。
+
+L7: [TAG] <style>
+L2652: [TAG] </style>
+L3010: [TAG] <script>
+L3014: /* =========================================================
+L3017: const NOTE_HZ = {
+L3024: const BGM_AUDIO_URLS = {
+L3041: function dataUriToArrayBuffer(uri) {
+L3049: class SoundEngine {
+L3196: const labels = {
+L3238: const targetGain = (kind === 'battle' || kind === 'boss' || kind === 'secret_boss') ? 0.19 : 0.24;
+L3258: const tracks = {
+L3702: /* =========================================================
+L3705: class BattleFxEngine {
+L3726: const parts = [];
+L3727: const addParts = (count, color, speed, size, gravity = 0, dirY = 0, shape = 'circle') => {
+L3826: const bolts = [];
+L3829: const pts = [];
+L3843: const lines = [];
+L3855: const dur = (kind === 'almighty' || kind === 'enemy_heavy' || kind === 'enemy_bomb' || isHeavy) ? 620 : 500;
+L3870: const t = (now - ef.start) / ef.dur;
+L3876: const fa = (1 - t / 0.34) * (ef.isHeavy || ef.kind === 'crit' ? 0.58 : 0.42);
+L3896: const la = (1 - t / 0.65) * 0.72;
+L3912: const drawArc = (x1, y1, x2, y2, col, lw) => {
+L3953: const a = (k * Math.PI) / 4 + t * 0.65;
+L3995: const a = (k * Math.PI) / 3 - Math.PI / 6;
+L4036: const r = (58 + t * 52) * scale;
+L4042: const a = (k * Math.PI) / 3 - Math.PI / 6 + (idx === 1 ? t * 0.4 : 0);
+L4099: const centers = [[ef.cx, ef.cy, 1.0], [ef.cx - w * 0.24, ef.cy + 16, 0.78], [ef.cx + w * 0.24, ef.cy - 12, 0.82]];
+L4101: const r = (36 + t * 155) * sc;
+L4172: /* =========================================================
+L4175: function makeSvgDataUrl(inner, viewBox = '0 0 120 120') {
+L4180: const ASSET_URLS = {
+L4303: const IMAGES = {};
+L4310: /* =========================================================
+L4313: const DIFFICULTIES = {
+L4319: const STATUS_DEFS = {
+L4327: const ELEMENTS = ['phys', 'fire', 'ice', 'elec'];
+L4328: const ELEM_LABEL = { phys: '物理', fire: '火炎', ice: '氷結', elec: '電撃' };
+L4331: const SKILLS = [
+L4341: const EVO_SKILLS = [
+L4352: const CONSUMABLES = {
+L4369: const BACKPACK_SHOP = [
+L4378: const COMPANION_RARITIES = [
+L4387: const GACHA_BANNERS = [
+L4396: const COMPANION_RACES = [
+L4406: const COMPANION_JOBS = [
+L4475: const COMP_NAMES_M = ['レオン','ガレス','カイン','バルド','セドリック','トール','ルーク','エドガー','ヴァル','ジーク','アレン','ロイド','ダリウス','マルコ'];
+L4476: const COMP_NAMES_F = ['エレナ','リリア','セレス','ミラ','フレイア','アイリス','ノア','クレア','ソフィア','ユナ','ヴィオラ','ティナ','シルヴィ','アリア'];
+L4477: const COMP_QUOTES = [
+L4486: const ENEMY_TEMPLATES = {
+L4858: const FLOOR_DEFS = [
+L4867: const RARITIES = [
+L4876: const NORMAL_PREFIXES = [
+L4890: const SECRET_PREFIXES = [
+L4900: const BASE_EQUIPS_BY_FLOOR = [
+L4928: const BASE_EQUIPS = {
+L4934: /* =========================================================
+L4939: function hash2d(x, y, salt = 0) {
+L4946: function makeTex(drawFn) {
+L4954: function fillNoise(ctx, s, baseR, baseG, baseB, amp, salt) {
+L4959: const n = (hash2d(x, y, salt) - 0.5) * amp;
+L4960: const idx = (y * s + x) * 4;
+L4970: function drawStoneBricks(ctx, s, pal, salt) {
+L4981: const offset = (r % 2 === 0) ? 0 : colW * 0.5;
+L4985: const shade = (hash2d(c + 10, r + 10, salt) - 0.5) * 28;
+L5033: function buildFloorTextures(theme) {
+L5140: const shade = (hash2d(x, 1, 301) - 0.5) * 22;
+L5296: const FLOOR_TEX = [
+L5304: /* =========================================================
+L5307: const DIRS = [
+L5315: const state = {
+L5364: const cam = { x: 1.5, y: 11.5, angle: 0, bob: 0 };
+L5367: function snapCamera() {
+L5374: function isDoorCell(c) { return c === 2 || c === 6; }
+L5376: function playExploreBgm(force = false) {
+L5388: const ENCOUNTER_TABLES = {
+L5394: const FLOOR_ENCOUNTER_WEIGHTS = [
+L5427: function rollFloorEnemyType(floorIdx) {
+L5438: function getPartySize() {
+L5444: function rollEnemyCount() {
+L5456: function generateRandomFloorDef(floorIdx) {
+L5460: const FLOOR_BOSS_LIST  = ['goblin_high_shaman', 'toad_lord',     'matango_king',  'lich_lord',       'chaos_behemoth'];
+L5461: const MID_BOSS_LIST    = ['skeleton_knight',    'swamp_gator',   'arachne_queen', 'dullahan_knight', 'abyss_executioner'...
+L5462: const SECRET_BOSS_LIST = ['goblin_archmage', 'hydra_leviathan', 'beelzebub_lord', 'thanatos_emperor', 'abyss_emperor'];
+L5466: const keyOf = (x, y) => `${x},${y}`;
+L5468: const shuffle = (arr) => {
+L5477: const runBfs = (grid, sx, sy) => {
+L5480: const q = [{ x: sx, y: sy }];
+L5498: const corners = [
+L5506: const stack = [startPos];
+L5528: const deadEnds = [];
+L5595: const horiz = (x % 2 === 0 && y % 2 === 1);
+L5596: const vert = (x % 2 === 1 && y % 2 === 0);
+L5608: const doorCands = [];
+L5618: const placedDoors = [];
+L5643: const chests = [
+L5662: const chestCands = [];
+L5671: const sortedCands = [
+L5684: const secretCands = [];
+L5693: const secretPos = { x: secretCands[0].x, y: secretCands[0].y, type: secretBossType };
+L5704: const mustReach = [
+L5733: function resetDungeonEnemies(includeBosses = false) {
+L5770: function getHeroBagCap() {
+L5774: function getCompBagCap() { return 5; }
+L5776: function getCompStats(c) {
+L5795: const MASTER_AFFINITY_SKILLS = [
+L5825: function hasMasterSkill(id) {
+L5829: function getHeroLevelSkills() {
+L5831: const list = [];
+L5841: function getHeroExtraSkills() {
+L5842: const list = [];
+L5858: function getHeroUnlockedSkills() {
+L5862: const FLOOR_CLEAR_EVENTS = [
+L5947: const eq = { id: 'clear5_ring_' + (++itemUid), slot: 'acc', name: '黒猫亭の英雄リング', rarity: 'Epic', ilv: 10, atk: 12, def: 10...
+L5966: function queueFloorClearEvent(floorNum) {
+L5978: function playPendingFloorClearEvents(onAllDone) {
+L5994: function triggerFloorClearEvent(floorNum, onDone) {
+L6010: const DEATH_RELIEF_MILESTONES = [
+L6036: const eq = { id: 'relief_30_' + (++itemUid), slot: 'armor', name: 'ボロボロの頑丈ベスト', rarity: 'Rare', ilv: 4, atk: 0, def: 6, ...
+L6055: const eq = { id: 'relief_50_' + (++itemUid), slot: 'acc', name: '黒猫の身代わりお守り', rarity: 'Rare', ilv: 6, atk: 0, def: 4, hp...
+L6073: const eq = { id: 'relief_80_' + (++itemUid), slot: 'weapon', name: 'マスターの愛蔵鉄フライパン', rarity: 'Epic', ilv: 8, atk: 14, def...
+L6092: const eq = { id: 'relief_120_' + (++itemUid), slot: 'acc', name: '九死に一生の古メダル', rarity: 'Legendary', ilv: 10, atk: 8, def...
+L6107: function getHeroPortraitKey(gender, age) {
+L6115: function getCompPortraitKey(c) {
+L6117: const race = (c && c.raceId) || 'human';
+L6118: const g = (c && c.gender === '女性') ? 'f' : 'm';
+L6122: const v = (h % 2) + 1;
+L6127: function getMemberPortraitUrl(m) {
+L6134: function getPartyMembers() {
+L6136: const heroMember = {
+L6160: let memorySaveSlots = {};
+L6163: function escHtml(str) {
+L6172: function formatSaveTimestamp(ts) {
+L6174: const p2 = (n) => String(n).padStart(2, '0');
+L6178: function buildSavePayload(includeDungeon = true) {
+L6180: const payload = {
+L6220: function readSaveSlots() {
+L6234: function writeSaveSlots(slots) {
+L6246: function saveGame() {
+L6257: function applySaveDataToState(d) {
+L6296: const stripNonWeaponElem = (it) => { if (it && it.slot && it.slot !== 'weapon') it.elem = null; };
+L6297: const stripMemberEquips = (m) => {
+L6308: function loadGame() {
+L6317: function restoreFromSavePayload(d, sourceLabel = 'セーブデータ') {
+L6352: function encodeTransferCode(payload) {
+L6363: function decodeTransferCode(rawText) {
+L6375: function showSaveStatus(msg, isErr = false) {
+L6382: function renderSaveSlotsUI() {
+L6393: const canSaveNow = (state.mode === 'tavern' || state.mode === 'explore') && state.player && state.player.profile && stat...
+L6394: const defs = [
+L6427: function openSaveModal() {
+L6447: function closeSaveModal() {
+L6454: function showConfirmModal(title, msg, onOk, okLabel = '実行する', showCancel = true) {
+L6462: function closeConfirmModal() {
+L6468: function returnToBase(reason = 'device') {
+L6470: const lostNames = [];
+L6527: function initFloors(keepExplored = false) {
+L6533: const def = (keepExplored && state.floors[idx]) ? state.floors[idx].def : generateRandomFloorDef(idx);
+L6549: const doors = {};
+L6567: function getFloor() { return state.floors[state.floorIdx]; }
+L6568: function getDoor(fl, x, y) { return fl.doors[`${x},${y}`] || null; }
+L6570: function getPlayerStats() {
+L6595: function applyStatusBadge(el) {
+L6611: function clearPlayerStatus() {
+L6616: function inflictRandomStatus() {
+L6624: function generateEquipment(rarityName, isSecret = false, opts = null) {
+L6625: const slots = ['weapon', 'armor', 'acc'];
+L6626: const slot = (opts && opts.forcedSlot && slots.includes(opts.forcedSlot))
+L6630: const floorLv = (opts && opts.floorLevelOverride)
+L6633: const tierBonus = (opts && opts.dungeonTierOverride)
+L6637: const diffBonus = (opts && opts.ignoreGameDifficulty) ? 0 : d.ilvBonus;
+L6639: const scale = (1 + ilv * 0.42) * rObj.mult;
+L6647: const isWeaponSlot = (slot === 'weapon');
+L6657: const pool = (BASE_EQUIPS_BY_FLOOR[tierIdx] && BASE_EQUIPS_BY_FLOOR[tierIdx][slot]) || BASE_EQUIPS[slot];
+L6676: /* =========================================================
+L6681: function addLog(msg, cls = '') {
+L6687: function markExplored(fIdx, cx, cy) {
+L6701: function calcExplorePct(fl) {
+L6715: function checkSecretBossSpawn(fl) {
+L6749: function updateHUD() {
+L6806: function renderPartyHudBar() {
+L6839: function getInteractPrompt() {
+L6865: const names = { wood: '木の宝箱', iron: '鉄の宝箱', gold: '金の宝箱', cursed: '呪いの黒宝箱' };
+L6872: /* =========================================================
+L6885: function syncCanvasSize(canvas) {
+L6896: function getCell(fl, x, y) {
+L6902: function wallTypeAt(fl, x, y) {
+L6918: function updateCameraAndDoors(dt) {
+L6936: let diffA = ((targetA - cam.angle + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+L6957: /* =========================================================
+L6968: let gfxQuality = (_savedGfx === 'ps2' || _savedGfx === 'ps3' || _savedGfx === 'ps4') ? _savedGfx : 'ps3';
+L6970: function updateGfxButtonUI() {
+L6992: class PS3DungeonRenderer {
+L7493: const verts = [];
+L7571: const sample = (x, y) => hData[((y & (size - 1)) * size + (x & (size - 1))) * 4] / 255;
+L7577: const dx = (tr + 2 * r + br - (tl + 2 * l + bl)) * strength;
+L7578: const dy = (bl + 2 * b + br - (tl + 2 * t + tr)) * strength;
+L7581: const idx = (y * size + x) * 4;
+L7592: const caveImg = (kind === 'wall')
+L7652: const size = (gfxQuality === 'ps4') ? 1024 : (gfxQuality === 'ps3' ? 512 : 256);
+L7690: let seed = (floorIdx + 1) * 937 + (kind === 'floor' ? 17 : kind === 'ceil' ? 53 : 101);
+L7691: const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+L7694: const offset = (r % 2) * (bw * 0.5);
+L7727: const grainCount = (size >= 1024) ? 1400 : (size === 512 ? 700 : 300);
+L7839: const px = (i >> 2) % size, py = (i >> 2) / size | 0;
+L7937: const pushV = (p, u, v, ao) => {
+L8002: const wallV = [], floorV = [], ceilV = [], waterV = [];
+L8007: const isWall = (x, y) => (y < 0 || y >= rows || x < 0 || x >= cols) ? true : g[y][x] === 1;
+L8021: const addWallFace = (nx, nz, p0, p1, p2, p3, tan, wx, wy) => {
+L8024: const cx = (p0[0] + p1[0]) * 0.5 + nx * 0.032;
+L8025: const cz = (p0[2] + p1[2]) * 0.5 + nz * 0.032;
+L8106: const col = (c === 3) ? [1.0, 0.82, 0.25] : (c === 7 ? [0.22, 0.76, 1.0] : [0.35, 0.92, 1.0]);
+L8132: const makeColorTex = (tw, th) => {
+L8333: const eye = [eyeX, eyeY, eyeZ];
+L8334: const center = [eyeX + dirX, eyeY - 0.012, eyeZ + dirZ];
+L8335: const right = [-dirZ, 0, dirX];
+L8336: const up = [0, 1, 0];
+L8344: const lights = [{
+L8351: const candidates = [];
+L8354: const d2 = (tc.x - eyeX) ** 2 + (tc.z - eyeZ) ** 2;
+L8368: const d2 = (sl.x - eyeX) ** 2 + (sl.z - eyeZ) ** 2;
+L8424: const bindPBR = (m) => {
+L8521: const sprites = [];
+L8525: const sz = (e.isSecret || (tpl && tpl.isBoss)) ? 0.82 : 0.72;
+L8660: const ep = (tSec * 0.78 + tc.phase * 0.23 + em / emberCnt) % 1.0;
+L8694: const ang = (arm / 6) * Math.PI * 2 + Math.sin(tSec * 0.5 + j) * 0.1;
+L8695: const prog = (tSec * 1.05 + (j / jetCount)) % 1.0;
+L8710: const oProg = (tSec * 0.30 + o / orbCount) % 1.0;
+L8732: const py = ((pt.y + tSec * pt.vy * (isChaos ? 1.8 : 0.7)) % 0.92) + 0.04;
+L8733: const alpha = (0.28 + 0.22 * Math.sin(tSec * 2.4 + pt.phase));
+L8837: function draw3D(time = 0) {
+L8844: function draw3DLegacy(time = 0) {
+L8883: const cwImg = (fIdx === 4 ? IMAGES.cave_wall_b5 : IMAGES.cave_wall);
+L8887: const makeCavePS2 = (img, tR, tG, tB) => {
+L8951: const tx = ((floorX - cellX) * TEX_SIZE) & (TEX_SIZE - 1);
+L8952: const ty = ((floorY - cellY) * TEX_SIZE) & (TEX_SIZE - 1);
+L8953: const tIdx = (ty * TEX_SIZE + tx) * 4;
+L8956: const fTex = (cVal === 7) ? tex.floorFountain : ((cVal === 3 || cVal === 4 || cVal === 8) ? tex.floorStairs : tex.floor)...
+L8978: const cameraX = (2 * x) / rw - 1;
+L9063: const t = (mapX + 0.5 - eyeX) / rayDirX;
+L9076: const t = (mapY + 0.5 - eyeY) / rayDirY;
+L9107: let texPos = (drawStart - halfH + lineH / 2) * step;
+L9114: const texY = (texPos | 0) & (TEX_SIZE - 1);
+L9116: const tIdx = (texY * TEX_SIZE + texX) * 4;
+L9117: const pOff = (y * rw + x) * 4;
+L9133: const sprites = [];
+L9149: const bob = (shown === 'cursed' || shown === 'gold') ? Math.sin(time * 0.004 + c.x + c.y) * 0.012 : 0;
+L9202: const segments = [];
+L9217: const drawX = (screenX - spSize / 2) * scaleX;
+L9218: const drawY = (halfH - spSize / 2 + ((rh * wallScale) / transformY) * sp.vShift) * scaleY + Math.round(cam.bob);
+L9260: /* =========================================================
+L9263: function drawMap(time = 0) {
+L9372: /* =========================================================
+L9375: function completeStepTo(nx, ny) {
+L9422: function triggerRandomEncounter() {
+L9429: const randEnemy = {
+L9440: function moveStep(dx, dy) {
+L9476: function stepEnemies() {
+L9502: function addEquipmentToPartyBag(eq) {
+L9516: const bagSwapQueue = [];
+L9519: function addEquipmentOrPrompt(eq, sourceLabel = '戦利品') {
+L9529: function openNextBagSwapModal() {
+L9543: const slotNames = { weapon: '武器', armor: '防具', acc: '装飾品', bag: 'バッグ' };
+L9552: const rows = [
+L9587: function getConsumableSellPrice(it) {
+L9592: function getEquipSellPrice(it) {
+L9597: function addConsumableItem(id, qty = 1) {
+L9606: function showChestToast(msg) {
+L9615: function triggerFountainHealFx() {
+L9639: function grantChestConsumable(preferredId) {
+L9645: const fallbackPool = ['hi_potion', 'potion', 'panacea', 'energy_sake', 'bomb', 'aqua_regia', 'crimson_bomb', 'thunder_se...
+L9655: function openChest(chest) {
+L9660: const mimicByFloor = ['goblin_trap', 'sludge_mimic', 'spore_mimic', 'cursed_coffin_mimic', 'pandora_abyss_mimic'];
+L9665: const trapEnemy = { id: 'trap_now', type: mKey, x: chest.x, y: chest.y, hp: maxHp, maxHp, alive: true, isMimic: true };
+L9742: function doInteract() {
+L9784: const tryUseFountain = () => {
+L9884: /* =========================================================
+L9906: const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+L9908: function triggerShake(heavy = false) {
+L9915: const SFX_WORDS = {
+L9943: const SFX_STYLE_MAP = {
+L9952: function spawnSfxWord(category, isHeavy = false) {
+L9970: function ensureKnown(type) {
+L9977: function renderAffBadges(type) {
+L9980: const lblMap = { weak: 'WEAK', normal: '－', resist: '耐性', strong_resist: '強耐' };
+L9996: function spawnPop(txt, cls = '') {
+L10004: function showCutin(txt, isStrongWarn = false) {
+L10011: function getEnemyScaledStats(tpl) {
+L10021: function getBattleTarget() {
+L10030: function getEnemySpriteEl(idx) {
+L10034: function selectBattleTarget(idx) {
+L10053: function cycleBattleTarget(delta) {
+L10059: const nextPos = (pos + delta + aliveIdxs.length) % aliveIdxs.length;
+L10067: const onStart = (x, y) => {
+L10071: const onEnd = (x, y) => {
+L10101: function renderBattleEnemySlots() {
+L10127: function startBattle(enemy) {
+L10142: const battleEnemies = [{
+L10161: const typeCounts = {};
+L10163: const seen = {};
+L10164: const letters = ['A', 'B', 'C', 'D'];
+L10206: function updateBattleUI() {
+L10214: const isSolo = (stageMode === 'solo_act' || stageMode === 'solo_hit') && focusIdx >= 0 && !!b.enemies[focusIdx];
+L10328: const menuLabels = {
+L10360: function getSkillSpPct(baseSp) {
+L10361: const map = { 3: 0.08, 4: 0.12, 5: 0.16, 6: 0.20, 7: 0.24, 8: 0.28, 9: 0.31 };
+L10366: function getCompanionUnlockedSkills(compRef) {
+L10368: const rarityStars = (compRef.rarityIdx || 0) + 1; // ★1=1 .. ★5=5
+L10374: function getActorSkills(actor, category = 'all') {
+L10387: function renderBattleCmds() {
+L10402: let list = [];
+L10454: const wrapIdx = (i) => ((i % n) + n) % n;
+L10458: const isKnownWeak = (sk) => {
+L10472: const attrIconMap = {
+L10475: const getAttrKey = (s) => s.tagCls || (
+L10487: const makeCard = (skIdx, role) => {
+L10550: const stepCard = (delta) => {
+L10557: const onStart = (x, y) => { sx = x; sy = y; tracking = true; };
+L10558: const onEnd = (x, y) => {
+L10658: function setBattleStageMode(mode = 'normal', focusIdx = -1) {
+L10675: async function playSoloKoIfDefeated(targetIdx) {
+L10691: async function applyElemAttackToEnemy(actor, targetIdx, elem, rawDmg, critRate, label, allowLifesteal = false, extra = {...
+L10703: const effDef = (extra && extra.pierceRatio) ? Math.floor(baseDef * (1 - extra.pierceRatio)) : baseDef;
+L10745: const mult = (extra && typeof extra.mult === 'number') ? extra.mult : 1;
+L10747: const fxToUse = (extra && extra.fxKind) ? extra.fxKind : (isCrit && elem === 'phys' ? 'crit' : elem);
+L10773: const sfxCat = (extra && extra.sfxKey) || (elem === 'phys' ? (mult >= 1.35 ? 'phys_heavy' : 'phys') : elem);
+L10803: async function advanceBattleTurn(earnedOneMore) {
+L10841: async function onBattleCmd(id) {
+L10939: const doCure = (sk.id === 'hero_aid' || sk.cureTarget || sk.elem === 'cure');
+L11083: const yellBoost = (b.yellTurns || 0) > 0 ? 1.25 : 1.0;
+L11163: const targetIdxP = (b.enemies[b.targetIdx] && b.enemies[b.targetIdx].alive) ? b.targetIdx : b.enemies.findIndex((x) => x...
+L11170: const yellBoost = (b.yellTurns || 0) > 0 ? 1.25 : 1.0;
+L11205: const revealed = [];
+L11372: async function checkDefeatedEnemies() {
+L11374: let newlyDefeated = [];
+L11481: const pool = ['hi_potion', 'aqua_regia', 'energy_sake'];
+L11512: const evoNoticeList = [];
+L11570: const hasKey = (state.player.keyItems || []).some((k) => k.id === 'iron_key_sealed');
+L11628: const bonusPool = [
+L11637: const extraDrops = [`★[Legendary]${legEq.name}`];
+L11674: async function enemyTurn() {
+L11738: const guardMult = (cm && cm.cut) ? (1 - cm.cut) : 0.5;
+L11870: function endBattle() {
+L11886: /* =========================================================
+L11892: function openEquipModal(tab = 'equip') {
+L11903: function closeEquipModal() {
+L11909: function renderEquipStatChips(item, curEquip = undefined) {
+L11912: const chips = [];
+L11922: const defs = [
+L11953: function closeEquipGiveModal() {
+L11966: function getEquipGiveRecipients(fromRef, item, includeRoster = false) {
+L11967: const list = [];
+L12002: function openEquipGiveModal({ fromRef, fromName, bagIdx, includeRoster = false, onDone }) {
+L12006: const slotLbl = { weapon: '武器', armor: '防具', acc: '装飾品', bag: 'バッグ' };
+L12091: function scoreEquipForMember(item, isHero, jobId) {
+L12096: const roleWeights = {
+L12104: const w = (!isHero && jobId && roleWeights[jobId])
+L12107: const rarityTie = { Common: 0, Uncommon: 0.2, Rare: 0.4, Epic: 0.6, Legend: 0.8 };
+L12119: function optimizeMemberEquipment(targetRef, isHero) {
+L12120: const slotLbl = { weapon: '武器', armor: '防具', acc: '装飾品', bag: 'バッグ' };
+L12124: const changes = [];
+L12163: function optimizeAllPartyEquipment() {
+L12164: const summary = [];
+L12176: function renderEquipBody() {
+L12254: const slotLbl = { weapon: '武器', armor: '防具', acc: '装飾品', bag: 'バッグ(所持拡張)' };
+L12405: const doDirectEquip = () => {
+L12438: const closeFieldHealModal = () => {
+L12447: const canMemberUseFieldItem = (it, m) => {
+L12456: const applyFieldHealToTarget = (it, target) => {
+L12507: const openFieldHealTargetModal = (it) => {
+L12595: /* =========================================================
+L12598: function openCharCreate() {
+L12604: function rollCompanion(banner) {
+L12651: function playGachaPresentation(comp) {
+L12665: const colorsByRar = [
+L12673: const partCount = [14, 34, 65, 110, 190][comp.rarityIdx];
+L12676: const spd = (1.5 + Math.random() * (2.5 + comp.rarityIdx * 2.2));
+L12687: const drawFx = (now) => {
+L12703: const a = (i * Math.PI) / 3;
+L12712: const a = (1 - elapsed / 380) * (comp.rarityIdx === 4 ? 0.72 : 0.42);
+L12752: const revealDelay = [120, 220, 360, 520, 720][comp.rarityIdx];
+L12761: function syncSoundButtons(on) {
+L12770: function openTavern(tab = 'depart', speech = null) {
+L12798: function setMasterSpeech(txt) {
+L12802: function departToDungeon() {
+L12830: function closeCharStatusModal() {
+L12834: function openCharStatusModal(partyListIdx = 0) {
+L12845: const elemLabelMap = { fire: '🔥火炎', ice: '❄氷結', elec: '⚡電撃', phys: '⚔物理', holy: '✨聖光' };
+L12847: const statusBadge = (m.status && STATUS_DEFS[m.status])
+L12862: const bonusHtml = (v) => v > 0 ? `<span class="cs-bonus">(+${v})</span>` : '';
+L12891: const parts = [];
+L12899: const rCol = (typeof RARITY_COLORS !== 'undefined' && RARITY_COLORS[it.rarity]) ? RARITY_COLORS[it.rarity] : '#f8fafc';
+L12907: const renderSk = (s) => `<div class="cs-sk-item"><div class="cs-sk-top"><b>${escHtml(s.name)}</b><span style="color:#38b...
+L13030: function renderTavern() {
+L13331: const sellList = [
+L13412: const basicTargets = ['potion', 'ether', 'antidote'].map((id) => CONSUMABLES[id]).filter(Boolean);
+L13413: let quickAddPlan = [];
+L13429: let ownedFillPlan = [];
+L13497: const renderConsCard = (it, targetGrid) => {
+L13593: const eq = { id: `eq_${itemUid++}`, slot: 'bag', name: bp.name, rarity: bp.rarity, ilv: 2, bagBonus: bp.bagBonus, atk: 0...
+L13619: const applyEquipSellReward = (soldItems, totalG) => {
+L13630: const quips = [
+L13683: const soldItems = [];
+L13822: const deathComment = (state.heroDeaths || 0) === 0
+L13940: const EQUIP_GACHA_BANNERS = [
+L13947: function getDungeonGachaProgress() {
+L13963: function getEquipGachaRates(clearedCount) {
+L13970: function rollEquipGachaRarity(clearedCount) {
+L13972: const names = ['Common', 'Uncommon', 'Rare', 'Epic', 'Legendary'];
+L13983: function closeEquipGachaModal() {
+L14005: function pullStockEquipGacha(bannerId) {
+L14032: const slotLbl = { weapon: '武器', armor: '防具', acc: '装飾品' };
+L14033: const rarColors = { Common: '#cbd5e1', Uncommon: '#4ade80', Rare: '#60a5fa', Epic: '#c084fc', Legendary: '#fbbf24' };
+L14055: function openTavernEquipManager(partyIdx, fromTab = false) {
+L14067: const slotLbl = { weapon: '武器', armor: '防具', acc: '装飾品', bag: 'バッグ' };
+L14071: const memberBtns = [
+L14229: const doDirectEquip = () => {
+L14265: const cands = [];
+L14314: /* =========================================================
+L14317: function flashBtn(act) {
+L14324: function handleAction(act) {
+L14346: function stopBtnHold() {
+L14358: const stepMs = (act === 'turnL' || act === 'turnR') ? 290 : 210;
+L14410: function updateCharCreatePreview() {
+L14440: let prologueScenes = [];
+L14444: function spawnPrologueSfx(word, styleCls = 'phys', heavy = false) {
+L14458: function buildPrologueScenes() {
+L14686: function renderPrologueScene() {
+L14747: function startPrologue(returnToDepart = true) {
+L14759: function advancePrologue() {
+L14771: function startCustomEvent(scenes, onComplete) {
+L14783: function finishPrologue() {
+L14799: function checkAndTriggerDeathRelief() {
+L14841: const labelMap = { auto: 'オートセーブ', slot1: 'スロット1', slot2: 'スロット2', slot3: 'スロット3' };
+L14845: const doSave = () => {
+L14879: function getExportablePayload() {
+L14993: const unlockTavernAudio = () => {
+L15034: const SWIPE_DIR_LABELS = {
+L15040: function clearSwipeRepeat() {
+L15043: function stopHoldSwipe() {
+L15049: function scheduleSwipeRepeat() {
+L15067: function startSwipeAt(x, y) {
+L15072: function moveSwipeTo(x, y) {
+L15094: const kx = (dx / dist) * clamped;
+L15095: const ky = (dy / dist) * clamped;
+L15115: function endSwipeAt(x, y) {
+L15162: /* =========================================================
+L15194: function updateDungeonAmbience(dt) {
+L15214: const d2 = (fx - cam.x) ** 2 + (fy - cam.y) ** 2;
+L15224: const d2 = (t.x - cam.x) ** 2 + (t.z - cam.y) ** 2;
+L15261: function loop(time) {
+L15273: function startApp() {
+L15297: const scheduleDrop = () => {
+L15308: [TAG] </script>
