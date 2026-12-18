@@ -1856,7 +1856,7 @@
   #confirmModal { z-index: 140; background: rgba(0,0,0,0.82); }
   /* 封印解除（キーアイテム入力）モーダル */
   #unlockKeyOverlay { z-index: 130; background: rgba(6, 5, 10, 0.88); }
-  .uk-box { width: 100%; max-width: 460px; background: linear-gradient(180deg, #14202b, #0c1118); border: 2px solid #5fa8c8; border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,0.9); padding: 14px; color: #e6f3fa; }
+  .uk-box { max-height: 92vh; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; width: 100%; max-width: 460px; background: linear-gradient(180deg, #14202b, #0c1118); border: 2px solid #5fa8c8; border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,0.9); padding: 14px; color: #e6f3fa; }
   .uk-title { font-size: 16px; font-weight: bold; color: #bfe9ff; margin-bottom: 8px; }
   .uk-desc { font-size: 13px; line-height: 1.6; margin-bottom: 10px; color: #cfe3ee; }
   .uk-input { width: 100%; box-sizing: border-box; padding: 10px; font-size: 16px; border-radius: 8px; border: 1px solid #5fa8c8; background: #0a1016; color: #fff; }
@@ -1864,6 +1864,10 @@
   .uk-chip { padding: 8px 12px; border-radius: 16px; border: 1px solid #5fa8c8; background: #16303f; color: #bfe9ff; font-size: 13px; cursor: pointer; }
   .uk-msg { min-height: 20px; font-size: 13px; color: #fca5a5; margin-bottom: 8px; line-height: 1.5; }
   .uk-btns { display: flex; gap: 8px; justify-content: flex-end; }
+  #unlockKeyOverlay, #confirmModal { overscroll-behavior: contain; touch-action: pan-y; }
+  .uk-chip, .uk-btns .t-btn, .shop-subtab, [data-enh], [data-dism], #btnDismLow, [data-depart], [data-replaydg] { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .uk-chip { min-height: 40px; }
+  .uk-btns .t-btn, [data-enh], [data-dism] { min-height: 40px; }
   .ft-row.ft-grid10 { display: grid; grid-template-columns: repeat(5, 1fr); }
   .dg-locked { opacity: 0.92; border-style: dashed; }
   .cm-box {
@@ -10351,13 +10355,25 @@ ${hName}はすっかり慣れた手つきで担架から転がり落ちた。` }
       bonusConsId = 'potion';
     }
 
+    // d2 の宝箱は蒼氷の結晶を追加で排出（仕様4.4②。ミミックは対象外）
+    let crystalTxt = '';
+    if (getActiveDungeonId() === 'd2') {
+      const cr = { wood: [0.3, 1, 1], iron: [0.6, 1, 2], gold: [1, 2, 3], cursed: [1, 2, 3] }[chest.kind];
+      if (cr && Math.random() < cr[0]) {
+        const n = cr[1] + Math.floor(Math.random() * (cr[2] - cr[1] + 1));
+        addMaterial('ice_crystal', n);
+        crystalTxt = ` ＋❄蒼氷の結晶×${n}`;
+        addLog(`【宝箱獲得】素材：蒼氷の結晶×${n}`, 'gold');
+      }
+    }
+
     // 宝箱からは必ず1個のみ排出（装備品1個 または 消費アイテム1個。消費アイテム全満杯時は装備品へフォールバック）
     const rollConsumable = bonusConsId && (Math.random() >= equipChance);
     if (rollConsumable) {
       const cRes = grantChestConsumable(bonusConsId);
       if (cRes.ok) {
         const curCnt = state.player.items[cRes.id] || 1;
-        const toastTxt = `🎁 宝箱獲得：${cRes.name}×1`;
+        const toastTxt = `🎁 宝箱獲得：${cRes.name}×1${crystalTxt}`;
         showChestToast(toastTxt);
         addLog(`【宝箱獲得】アイテム：${cRes.name}×1（所持 ${curCnt}/${CONSUMABLE_MAX}）`, 'gold');
         saveGame();
@@ -10369,7 +10385,7 @@ ${hName}はすっかり慣れた手つきで担架から転がり落ちた。` }
     const eq = generateEquipment(rarity, false);
     const stored = addEquipmentOrPrompt(eq, '宝箱');
     const bagNote = stored.ok ? `（${stored.owner}のバッグへ）` : '（バッグ満杯：入れ替え選択）';
-    const toastTxt = `🎁 宝箱獲得：[${eq.rarity}] ${eq.name}`;
+    const toastTxt = `🎁 宝箱獲得：[${eq.rarity}] ${eq.name}${crystalTxt}`;
     showChestToast(toastTxt);
     addLog(`【宝箱獲得】装備：[${eq.rarity}][Lv.${eq.ilv}] ${eq.name}${bagNote}`, 'gold');
     saveGame();
@@ -15801,9 +15817,7 @@ ${hName}の意識は深い闇へ沈んでいった`
   document.getElementById('btnCloseSaveModal').addEventListener('click', closeSaveModal);
   document.getElementById('unlockKeyOk').addEventListener('click', submitUnlockKey);
   document.getElementById('unlockKeyCancel').addEventListener('click', closeUnlockKeyModal);
-  document.getElementById('unlockKeyOverlay').addEventListener('click', (e) => {
-    if (e.target.id === 'unlockKeyOverlay') closeUnlockKeyModal();
-  });
+  // iPhone：キーボード開閉時の誤タップで閉じないよう、背景タップでは閉じない（キャンセルボタンのみ）
   document.getElementById('unlockKeyInput').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') { e.preventDefault(); submitUnlockKey(); }
   });

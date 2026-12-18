@@ -1,5 +1,18 @@
 # PROGRESS
 
+## Phase 5 完了（仕上げ・回帰点検・iPhone操作性）— 全Phase完了
+- 宝箱（`openChest`）の蒼氷の結晶ドロップ（d2のみ・追加排出。木30%×1／鉄60%×1〜2／金・呪い100%×2〜3。ミミック・d1は対象外）。トースト/ログに表示。
+- iPhone Safari対策: 封印解除モーダルは背景タップで閉じない（キャンセルボタンのみ。キーボード開閉の誤タップ防止）、`.uk-box` に `max-height:92dvh`＋内部スクロール＋`overscroll-behavior: contain`、鍛冶/分解/出撃/チップ等に `touch-action: manipulation`・最小タップ高40px。
+- 最終単一HTML書き出し: `python3 pack_unpack.py pack -o "迷宮探索RPG_蒼氷の古代神殿_完成版.html"`
+
+## 確認済みテスト（Phase 5）
+- `verify` OK / pack後 iPhone13エミュレーションでコンソールエラー0件
+- d2フィールド欠落の旧セーブ復元OK（d1既定・d2未解放・結晶0）/ d1出撃=5層・d2出撃=10層 / d2宝箱で結晶ドロップ・d1宝箱はドロップなし / 全節目イベント報酬（星鍵・称号）付与後のセーブ→ロードOK / 解除モーダル背景タップで閉じない
+## 未確認（実機推奨）
+- iPhone Safari 実機での入力・スクロール感、`DRPG1:` コード実読込、d1の長時間実プレイ、各節目イベントの実戦闘経由の発火、d2戦闘バランス
+
+---
+
 ## Phase 4 完了（鍛冶強化・装備分解・節目イベント6本）
 変更した関数・定数（dev.html 行番号は symbols.txt 参照）
 - 節目イベント: `buildD2Scenes`＋`D2_EVENTS.push(d2_f1/f3/f5/f7/f9/f10)`（`addMaterial` 直前）。積み込み: B1/B3/B7/B9 は `doInteract` の階段処理（d2のみ `queueDungeonEvent`）、B5 は中ボス（`isD2Mid`、`mk` extras）撃破時、B10 は `beatD2Master` 内。帰還時に `playPendingDungeonEvents` が再生、records タブから回想可（Phase 2 の `#dungeonEventGrid` が `D2_EVENTS` を走査）。
