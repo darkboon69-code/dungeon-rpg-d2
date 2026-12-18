@@ -8,8 +8,8 @@
       "note": "雛形・設定ファイル作成済み。入力ソース=ローカルCSV(data/raw/csv/)に確定"
     },
     "Phase1": {
-      "status": "VERIFIED_WITH_DUMMY_DATA",
-      "note": "DUMMY_hanshin_sample.csvで--pilot+QA-01〜07 PASS確認済み。実CSVでのパイロットは未実施"
+      "status": "BLOCKED_ON_REAL_CSV",
+      "note": "スクリプトはダミーで検証済み。実CSV未着のため実データでのパイロット/Phase2は未実施。ダミーCSVと生成物は削除済み"
     },
     "Phase2": {
       "status": "PENDING"
@@ -36,7 +36,7 @@
       "excluded_kyoto_races": null
     }
   },
-  "next_action": "実CSVを data/raw/csv/ に配置(DUMMY_*は既定で無視される)→csv_column_map.json調整→--pilot→validate_data.py --sample 3→原本突合",
+  "next_action": "実CSVを data/raw/csv/ にプッシュ→見出し確認→csv_column_map.json調整→--pilot→QA→突合→Phase2",
   "open_items": [
     "pace_type: CSVに列があれば使用、なければ不明(閾値はschema_configに後日設定)",
     "breeder_group: 国名括弧/生産国列=外国産、未掲載の国内=その他国内で確定",
