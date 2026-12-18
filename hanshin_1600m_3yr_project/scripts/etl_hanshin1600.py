@@ -14,13 +14,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--pilot", action="store_true", help="直近1開催(年+開催回)のみ出力")
     ap.add_argument("--years", default="2024-2026")
-    ap.add_argument("--root"); ap.add_argument("--input-dir")
+    ap.add_argument("--root"); ap.add_argument("--input-dir"); ap.add_argument("--include-dummy", action="store_true", help="DUMMY_*.csv も読む(動作確認用)")
     a = ap.parse_args()
     root = root_dir(a.root)
     cfg = load_json(root / "config/schema_config.json")
     y0, y1 = map(int, a.years.split("-"))
     sc = cfg["scope"]
-    rows, info = read_dir(a.input_dir or root / "data/raw/csv", root / "config/csv_column_map.json")
+    rows, info = read_dir(a.input_dir or root / "data/raw/csv", root / "config/csv_column_map.json", a.include_dummy)
     (root / "state/logs").mkdir(parents=True, exist_ok=True)
     (root / "state/logs/csv_adapter.json").write_text(json.dumps(info, ensure_ascii=False, indent=1), encoding="utf-8")
     if not rows:
@@ -134,7 +134,7 @@ def main():
             "processed_races": len(races), "processed_runners": len(results), "races_by_year": dict(yc),
             "excluded_kyoto_races": len(kyoto), "excluded": {k: len(v) for k, v in excl.items()},
             "unknown_fields_count": dict(unk), "unregistered_sires": len(unreg),
-            "input_files": info["files"], "artifacts": ["data/processed/races.tsv", "data/processed/results.tsv"]}
+            "input_files": info["files"], "dummy_input": any(x.get("dummy") for x in info["files"]), "artifacts": ["data/processed/races.tsv", "data/processed/results.tsv"]}
     (root / "state").mkdir(exist_ok=True)
     (root / "state/etl_summary.json").write_text(json.dumps(summ, ensure_ascii=False, indent=1), encoding="utf-8")
     (root / "state/unregistered_sires.json").write_text(json.dumps(unreg, ensure_ascii=False), encoding="utf-8")

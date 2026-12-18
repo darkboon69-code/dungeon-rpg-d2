@@ -46,11 +46,11 @@ def main():
     orphan = [k for k in n if k not in {r["race_id"] for r in races}]
     add("QA-07", not orphan, {"field_size_diff_races": len(diffs), "diff_head": diffs[:10], "orphan_results": len(orphan),
                               "note": "頭数差分は警告のみ(取消・除外考慮)"})
-    rep = {"status": "PASS" if all(c["pass"] for c in chk) else "FAIL", "races": len(races), "runners": len(res),
+    rep = {"dummy_input": etl.get("dummy_input", False), "status": "PASS" if all(c["pass"] for c in chk) else "FAIL", "races": len(races), "runners": len(res),
            "races_by_year": dict(Counter(r["race_date"][:4] for r in races)), "excluded_kyoto_races": etl.get("excluded_kyoto_races"),
            "checks": chk}
     (root / "state/qa_report.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"QA {rep['status']}  races={len(races)} runners={len(res)} kyoto_excluded={rep['excluded_kyoto_races']}")
+    print(f"QA {rep['status']}{' (DUMMYデータ)' if rep['dummy_input'] else ''}  races={len(races)} runners={len(res)} kyoto_excluded={rep['excluded_kyoto_races']}")
     for c in chk: print(f" {c['id']} {'PASS' if c['pass'] else 'FAIL'} {json.dumps(c['detail'], ensure_ascii=False)[:150]}")
     if a.sample:
         by = {}

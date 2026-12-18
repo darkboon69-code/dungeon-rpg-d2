@@ -1,0 +1,8 @@
+# 生成物（再生成可能）。ダミー実行の結果を実データと取り違えないよう追跡しない
+data/processed/*.tsv
+state/qa_report.json
+state/etl_summary.json
+state/pilot_sample.json
+state/unregistered_sires.json
+state/logs/*
+!state/logs/.gitkeep

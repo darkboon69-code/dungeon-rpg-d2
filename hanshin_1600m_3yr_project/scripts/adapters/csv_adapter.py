@@ -5,7 +5,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from common import nfkc, load_json
 
 
-def read_dir(input_dir, colmap_path):
+def read_dir(input_dir, colmap_path, include_dummy=False):
     cmap = load_json(colmap_path)
     alias = {}
     for internal, cands in cmap.items():
@@ -15,6 +15,8 @@ def read_dir(input_dir, colmap_path):
             alias[nfkc(c).replace(" ", "")] = internal
     rows, info = [], {"files": [], "mapped": {}, "unmapped": []}
     for f in sorted(Path(input_dir).glob("*.csv")):
+        if f.name.startswith("DUMMY_") and not include_dummy:
+            info.setdefault("skipped_dummy", []).append(f.name); continue
         raw = f.read_bytes()
         for enc in ("utf-8-sig", "cp932"):
             try:
@@ -40,5 +42,5 @@ def read_dir(input_dir, colmap_path):
             row = {k: (r[i].strip() if i < len(r) else "") for k, i in idx.items()}
             row["_source"] = f.name
             rows.append(row); n += 1
-        info["files"].append({"file": f.name, "encoding": enc, "rows": n})
+        info["files"].append({"file": f.name, "encoding": enc, "rows": n, "dummy": f.name.startswith("DUMMY_")})
     return rows, info
