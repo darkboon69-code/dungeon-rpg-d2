@@ -1,0 +1,9 @@
+QA report 2026-12-19 15:33:03 UTC
+[PASS] QA-01 除外対象ヒット 0 件 []
+[PASS] QA-02 マスタ不一致 0 / 表記ゆれ残存 0 / 明細行 518=JSON 518
+[PASS] QA-03 動画数 38（{'朝日杯No.1.md': 9, '朝日杯No.2.md': 11, '朝日杯No.3.md': 12, '朝日杯FS No.4.md': 6}）評価者 86 名
+[PASS] QA-04 Σm=1.000000 Σq=1.000000 Σp=1.000000
+[PASS] QA-05 最大誤差 5.12e-13（(1, 'int_odds', 122.588636449, 122.5886364489995)）KPI誤差 3.33e-16 判定不一致 []
+[PASS] QA-06 エラーセル 0 [] / 数式セル総数 6994
+[PASS] QA-07 PNG 4/4 埋込画像 4 ネイティブチャート 2 重なり/文字欠け0=True font=IPAGothic
+[PASS] QA-08 .claudeignore=True progress={'phase_0': 'completed', 'phase_1': 'completed', 'phase_2': 'completed', 'phase_3': 'completed', 'phase_4': 'completed'}

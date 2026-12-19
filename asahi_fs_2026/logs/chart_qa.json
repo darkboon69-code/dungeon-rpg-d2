@@ -1,0 +1,23 @@
+{
+ "font": "IPAGothic",
+ "font_found": true,
+ "charts": {
+  "chart01_odds_scatter.png": {
+   "label_overlaps": 0,
+   "missing_glyph_warnings": 0
+  },
+  "chart02_prob_comparison.png": {
+   "label_overlaps": 0,
+   "missing_glyph_warnings": 0
+  },
+  "chart03_distortion_zscore.png": {
+   "label_overlaps": 0,
+   "missing_glyph_warnings": 0
+  },
+  "chart04_ev_3types.png": {
+   "label_overlaps": 0,
+   "missing_glyph_warnings": 0
+  }
+ },
+ "overlap_pairs": []
+}

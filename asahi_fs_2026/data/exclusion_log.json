@@ -1,0 +1,130 @@
+[
+ {
+  "source_file": "朝日杯No.1.md",
+  "video_no": 0,
+  "kind": "スコープ注記",
+  "target": "競馬ゆっくり（No.1見出しで除外明記）",
+  "detail": "No.1では収録外。No.2側の動画（7.競馬ゆっくり）として集計",
+  "evidence_found": true
+ },
+ {
+  "source_file": "朝日杯No.2.md",
+  "video_no": 10,
+  "kind": "非出走馬除外",
+  "target": "フィリオソラーレ（競馬大学：総合評価B）",
+  "detail": "出走18頭マスタ外のためスコア集計から除外",
+  "evidence_found": true
+ },
+ {
+  "source_file": "朝日杯No.2.md",
+  "video_no": 2,
+  "kind": "表記ゆれ補正",
+  "target": "カレカハウ → 9番 カレンハウ",
+  "detail": "じゃいちゅ〜ぶ 画面出馬表の表記を正規化",
+  "evidence_found": true
+ },
+ {
+  "source_file": "朝日杯No.3.md",
+  "video_no": 1,
+  "kind": "動画内他レース除外",
+  "target": "弥永明郎：ターコイズS（◎ジョイフルニュース・相手マスターソアラ/ミアネーロ・消しタイセイボーグ）",
+  "detail": "朝日杯FSパートのみ抽出",
+  "evidence_found": true
+ },
+ {
+  "source_file": "朝日杯No.3.md",
+  "video_no": 1,
+  "kind": "動画内他レース除外",
+  "target": "弥永明郎：土曜中山2R（ラルコ）",
+  "detail": "朝日杯FSパートのみ抽出",
+  "evidence_found": true
+ },
+ {
+  "source_file": "朝日杯No.3.md",
+  "video_no": 1,
+  "kind": "動画内他レース除外",
+  "target": "弥永明郎：日曜中山12R（イヌボウノウタゴエ）",
+  "detail": "朝日杯FSパートのみ抽出",
+  "evidence_found": true
+ },
+ {
+  "source_file": "朝日杯No.3.md",
+  "video_no": 12,
+  "kind": "動画内他レース除外",
+  "target": "makina185 明日の狙い目：中京6R（マーゴットバディ）",
+  "detail": "朝日杯FSパートのみ抽出",
+  "evidence_found": true
+ },
+ {
+  "source_file": "朝日杯No.3.md",
+  "video_no": 12,
+  "kind": "動画内他レース除外",
+  "target": "makina185 明日の狙い目：中山11R（ミラビリスマジック）",
+  "detail": "朝日杯FSパートのみ抽出",
+  "evidence_found": true
+ },
+ {
+  "source_file": "朝日杯No.3.md",
+  "video_no": 12,
+  "kind": "動画内他レース除外",
+  "target": "makina185 明日の狙い目：阪神ベテルギウスS（マノワール）",
+  "detail": "朝日杯FSパートのみ抽出",
+  "evidence_found": true
+ },
+ {
+  "source_file": "朝日杯No.3.md",
+  "video_no": 12,
+  "kind": "動画内他レース除外",
+  "target": "makina185 明日の狙い目：中京11R コールドムーンS（ピエマンソン）",
+  "detail": "朝日杯FSパートのみ抽出",
+  "evidence_found": true
+ },
+ {
+  "source_file": "朝日杯No.3.md",
+  "video_no": 12,
+  "kind": "非出走馬除外",
+  "target": "フィリオソラーレ（makina185：柊賞4着の言及・評価ではない）",
+  "detail": "評価対象外の参考言及",
+  "evidence_found": true
+ },
+ {
+  "source_file": "朝日杯FS No.4.md",
+  "video_no": 7,
+  "kind": "レース全体除外",
+  "target": "タイパ競馬（阪神JF 2026・血統番外編）",
+  "detail": "朝日杯FSではないため動画丸ごと除外（フェリチタ等の阪神JF出走馬の評価を含む）",
+  "evidence_found": true
+ },
+ {
+  "source_file": "朝日杯FS No.4.md",
+  "video_no": 1,
+  "kind": "過去レース振り返り除外",
+  "target": "マサさん：前週阪神JF振り返り",
+  "detail": "朝日杯FS予想のみ抽出",
+  "evidence_found": true
+ },
+ {
+  "source_file": "朝日杯FS No.4.md",
+  "video_no": 2,
+  "kind": "過去レース振り返り除外",
+  "target": "日刊ゲンダイ：前週阪神JF・香港国際競走振り返り",
+  "detail": "朝日杯FS予想のみ抽出",
+  "evidence_found": true
+ },
+ {
+  "source_file": "朝日杯FS No.4.md",
+  "video_no": 6,
+  "kind": "非出走馬除外",
+  "target": "フィリオソラーレ（テンポイント：消去データ①）",
+  "detail": "出走18頭マスタ外のためスコア集計から除外",
+  "evidence_found": true
+ },
+ {
+  "source_file": "朝日杯FS No.4.md",
+  "video_no": 1,
+  "kind": "表記ゆれ補正",
+  "target": "松山騎手騎乗の想定1番人気馬 → 11番 ブラッドバローズ",
+  "detail": "マサさん：馬名言及なし（騎手名による特定・設計書2.1準拠）",
+  "evidence_found": true
+ }
+]
