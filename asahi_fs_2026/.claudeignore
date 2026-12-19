@@ -1,0 +1,7 @@
+data/*.json
+!data/progress.json
+charts/*.png
+logs/*.log
+output/*.xlsx
+__pycache__/
+*.pyc

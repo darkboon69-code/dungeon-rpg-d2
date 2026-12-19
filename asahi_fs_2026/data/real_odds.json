@@ -1,0 +1,119 @@
+{
+ "meta": {
+  "source": "netkeiba（race.netkeiba.com odds API, race_id=202609050611）単勝",
+  "official_datetime_jst": "2026-12-20 00:17:22",
+  "status": "middle",
+  "fetched_at_utc": "2026-12-19 15:18:37",
+  "note": "前日売り時点の暫定オッズ。締切直前の最新オッズはExcel『01_基本設定・現実オッズ入力』の黄色セルへ上書き入力してください。"
+ },
+ "odds": [
+  {
+   "horse_no": 1,
+   "horse_name": "ニシノフランケン",
+   "real_odds": 86.7,
+   "real_popularity": 14
+  },
+  {
+   "horse_no": 2,
+   "horse_name": "ブルージェイ",
+   "real_odds": 6.2,
+   "real_popularity": 3
+  },
+  {
+   "horse_no": 3,
+   "horse_name": "レゾルーティオ",
+   "real_odds": 150.7,
+   "real_popularity": 17
+  },
+  {
+   "horse_no": 4,
+   "horse_name": "サトノハクマイ",
+   "real_odds": 5.3,
+   "real_popularity": 2
+  },
+  {
+   "horse_no": 5,
+   "horse_name": "ブレイクソロ",
+   "real_odds": 34.5,
+   "real_popularity": 11
+  },
+  {
+   "horse_no": 6,
+   "horse_name": "ロンドンガーズ",
+   "real_odds": 53.2,
+   "real_popularity": 12
+  },
+  {
+   "horse_no": 7,
+   "horse_name": "ティフォシ",
+   "real_odds": 105.6,
+   "real_popularity": 15
+  },
+  {
+   "horse_no": 8,
+   "horse_name": "イッペイ",
+   "real_odds": 19.6,
+   "real_popularity": 9
+  },
+  {
+   "horse_no": 9,
+   "horse_name": "カレンハウ",
+   "real_odds": 31.4,
+   "real_popularity": 10
+  },
+  {
+   "horse_no": 10,
+   "horse_name": "トウシンマジック",
+   "real_odds": 13.0,
+   "real_popularity": 7
+  },
+  {
+   "horse_no": 11,
+   "horse_name": "ブラッドバローズ",
+   "real_odds": 4.2,
+   "real_popularity": 1
+  },
+  {
+   "horse_no": 12,
+   "horse_name": "ラスゲアード",
+   "real_odds": 11.0,
+   "real_popularity": 6
+  },
+  {
+   "horse_no": 13,
+   "horse_name": "シェフザーデ",
+   "real_odds": 6.7,
+   "real_popularity": 4
+  },
+  {
+   "horse_no": 14,
+   "horse_name": "ボーデコール",
+   "real_odds": 15.3,
+   "real_popularity": 8
+  },
+  {
+   "horse_no": 15,
+   "horse_name": "ホウキフジ",
+   "real_odds": 143.2,
+   "real_popularity": 16
+  },
+  {
+   "horse_no": 16,
+   "horse_name": "レッドレヴェリー",
+   "real_odds": 198.9,
+   "real_popularity": 18
+  },
+  {
+   "horse_no": 17,
+   "horse_name": "レッチュベルク",
+   "real_odds": 10.2,
+   "real_popularity": 5
+  },
+  {
+   "horse_no": 18,
+   "horse_name": "ディープリメンバー",
+   "real_odds": 54.8,
+   "real_popularity": 13
+  }
+ ]
+}
