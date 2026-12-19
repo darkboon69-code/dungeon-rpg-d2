@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1724">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>朝日杯FS 期待値シミュレーター</title>
+<style>
+:root{
+  --bg:#0f1724;--card:#182233;--card2:#1f2b40;--line:#2c3a52;--tx:#e8edf5;--sub:#93a1b8;
+  --acc:#4ea1ff;--buy:#22c55e;--hold:#f5b300;--skip:#64748b;--neg:#f87171;--pos:#34d399;
+  --sab:env(safe-area-inset-bottom,0px);--sat:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx)}
+html{overflow-x:hidden}
+body{overflow-x:clip}
+body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;font-size:14px;line-height:1.45;padding-bottom:calc(64px + var(--sab))}
+button,input,select{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums}
+/* header */
+.hdr{position:sticky;top:0;z-index:20;background:rgba(15,23,36,.96);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:calc(6px + var(--sat)) 12px 7px}
+.hdr h1{font-size:15px;margin:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdr .meta{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11.5px;color:var(--sub);margin-top:2px}
+.hdr .meta b{color:var(--tx)}
+.chip{display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;background:var(--card2)}
+.chip.warn{background:#7c2d12;color:#fed7aa}
+.chip.buy{background:var(--buy);color:#04220f}.chip.hold{background:var(--hold);color:#2b1d00}.chip.skip{background:#334155;color:#cbd5e1}
+.chip.lock{background:#4c1d95;color:#e9d5ff}
+main{padding:10px 10px 16px;max-width:640px;margin:0 auto}
+.tab{display:none}.tab.on{display:block}
+/* tabbar */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);background:#0b111c;border-top:1px solid var(--line);padding-bottom:var(--sab)}
+.tabbar button{background:none;border:0;padding:7px 0 8px;display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--sub);font-size:10.5px;min-height:56px}
+.tabbar button .ic{font-size:19px;line-height:1.2}
+.tabbar button.on{color:var(--acc);font-weight:700}
+/* pills */
+.pills{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.pills::-webkit-scrollbar{display:none}
+.pill{flex:0 0 auto;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:12.5px;white-space:nowrap}
+.pill.on{background:var(--acc);border-color:var(--acc);color:#04162c;font-weight:700}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px;margin-bottom:10px}
+.seg button{border:0;background:none;border-radius:8px;padding:8px 4px;font-size:13px;color:var(--sub)}
+.seg button.on{background:var(--card2);color:var(--tx);font-weight:700;box-shadow:0 0 0 1px var(--line)}
+.lbl{font-size:11.5px;color:var(--sub);margin:8px 0 3px}
+/* horse cards */
+.hc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 10px;margin-bottom:7px;display:block;width:100%;text-align:left}
+.hc.buy{border-color:var(--buy);box-shadow:inset 3px 0 0 var(--buy)}
+.hc.hold{border-color:#8a6a00;box-shadow:inset 3px 0 0 var(--hold)}
+.hc .r1{display:flex;align-items:center;gap:8px}
+.hc .nm{font-weight:700;font-size:15px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hc .grid{display:grid;grid-template-columns:1.15fr .8fr 1fr;gap:2px 8px;margin-top:5px;font-size:12px}
+.hc .grid div{min-width:0}
+.hc .k{color:var(--sub);font-size:10.5px;display:block}
+.hc .v{font-weight:700;font-size:13.5px}
+.hc .be{margin-top:4px;font-size:11px;color:var(--sub)}
+.evbar{height:4px;background:#0b111c;border-radius:2px;margin-top:6px;position:relative;overflow:hidden}
+.evbar i{position:absolute;left:0;top:0;bottom:0;border-radius:2px}
+.evbar u{position:absolute;top:-1px;bottom:-1px;width:1px;background:#fff8}
+.badge{flex:0 0 auto;width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:13.5px;border:1.5px solid #8894a8}
+.badge.sm{width:22px;height:22px;font-size:11.5px}
+.f1{background:#fff;color:#111}.f2{background:#111;color:#fff;border-color:#9aa6ba}.f3{background:#e53935;color:#fff}.f4{background:#1e63d6;color:#fff}
+.f5{background:#f6d50f;color:#111}.f6{background:#2e9d4a;color:#fff}.f7{background:#f08a1c;color:#111}.f8{background:#f6a2c4;color:#111}
+.up{color:var(--pos)}.dn{color:var(--neg)}
+.empty{color:var(--sub);text-align:center;padding:24px 0}
+/* generic card */
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.card h3{font-size:13.5px;margin:0 0 6px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.kpi{background:var(--card2);border-radius:8px;padding:6px 7px}
+.kpi .k{font-size:10.5px;color:var(--sub);display:block}
+.kpi .v{font-size:16px;font-weight:800}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:800;background:var(--acc);color:#04162c;margin:6px 0 10px;min-height:54px}
+.btn:active{transform:scale(.985)}
+.btn.sub{background:var(--card2);color:var(--tx);border:1px solid var(--line);font-size:14px;padding:11px;min-height:44px;font-weight:700}
+.btn.sub:disabled{opacity:.45}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+table.t{width:100%;border-collapse:collapse;font-size:11.5px}
+table.t th{color:var(--sub);font-weight:600;text-align:right;padding:4px 3px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.t td{text-align:right;padding:4px 3px;border-bottom:1px solid #223049;white-space:nowrap}
+table.t th:first-child,table.t td:first-child{text-align:left}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.note{font-size:11px;color:var(--sub);margin:4px 0}
+.stale{background:#3b2a07;color:#fde68a;border-radius:8px;padding:6px 8px;font-size:12px;margin-bottom:8px;display:none}
+.order{display:grid;gap:5px}
+.order .o{display:flex;align-items:center;gap:8px;background:var(--card2);border-radius:9px;padding:6px 9px}
+.order .pos{width:30px;font-weight:800;color:var(--sub)}
+.order .o.hit{outline:2px solid var(--buy)}
+.result{font-size:18px;font-weight:800;text-align:center;padding:8px;border-radius:10px;margin-top:8px}
+.result.hit{background:#064e3b;color:#a7f3d0}.result.miss{background:#2a3446;color:#cbd5e1}
+.sel{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:8px;font-size:14px}
+/* stress rows */
+.sr{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 9px;margin-bottom:6px}
+.sr .r1{display:flex;align-items:center;gap:7px}
+.sr .nm{flex:1;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sr .rates{display:flex;gap:10px;font-size:12px}
+.sr .rates b{font-size:14px}
+.sr svg{display:block;width:100%;height:22px;margin-top:3px}
+.sr .ft{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;font-size:11px;color:var(--sub)}
+/* conditions */
+.lockbar{position:sticky;top:var(--hdrh,52px);z-index:10;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#221a3a;border:1px solid #4c1d95;border-radius:12px;padding:9px 12px;margin-bottom:10px}
+.lockbar.off{background:var(--card);border-color:var(--line)}
+.lockbar .t1{font-weight:700;font-size:13.5px}.lockbar .t2{font-size:11px;color:var(--sub)}
+.sw{position:relative;width:52px;height:30px;flex:0 0 auto}
+.sw input{opacity:0;width:0;height:0;position:absolute}
+.sw span{position:absolute;inset:0;background:#3b475d;border-radius:30px;transition:.15s}
+.sw span:before{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.15s}
+.sw input:checked+span{background:var(--acc)}
+.sw input:checked+span:before{transform:translateX(22px)}
+.sw input:disabled+span{opacity:.45}
+.or{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #223049}
+.or:last-child{border-bottom:0}
+.or .nm{flex:1;min-width:0;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.or .nm small{display:block;color:var(--sub);font-size:10.5px}
+.or input{width:84px;text-align:right;background:#0b111c;border:1px solid var(--line);border-radius:8px;padding:7px 8px;font-size:16px}
+.or.chg{background:linear-gradient(90deg,#3b2a0755,transparent)}
+.or.chg input{border-color:var(--hold);color:#fde68a}
+.or input.bad{border-color:var(--neg)}
+.set{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #223049}
+.set:last-child{border-bottom:0}
+.set .l{flex:1;min-width:0;font-size:13px}
+.set .l small{display:block;color:var(--sub);font-size:10.5px}
+.set input[type=range],.rng input[type=range]{width:100%;accent-color:var(--acc);margin:6px 0 2px}
+.set input.n{width:72px;text-align:right;background:#0b111c;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:16px}
+.set .val{min-width:42px;text-align:right;font-weight:700}
+.rng{padding:8px 0;border-bottom:1px solid #223049}
+.rng .top{display:flex;justify-content:space-between;font-size:13px}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+fieldset:disabled{opacity:.5}
+/* checklist */
+.ck{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;margin-bottom:9px;width:100%;text-align:left;font-size:14.5px}
+.ck .box{flex:0 0 auto;width:28px;height:28px;border-radius:8px;border:2px solid var(--sub);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:17px}
+.ck.on{border-color:var(--buy);background:#0d2b1d}
+.ck.on .box{background:var(--buy);border-color:var(--buy);color:#04220f}
+.status{text-align:center;font-size:16px;font-weight:800;padding:12px;border-radius:12px;margin-bottom:10px}
+.status.ok{background:#064e3b;color:#a7f3d0}.status.ng{background:#3a2330;color:#fecdd3}
+/* bottom sheet */
+.bd{position:fixed;inset:0;background:#000a;z-index:40;opacity:0;pointer-events:none;transition:opacity .18s}
+.bd.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;background:#141d2c;border-radius:18px 18px 0 0;max-height:88vh;overflow-y:auto;-webkit-overflow-scrolling:touch;transform:translateY(105%);transition:transform .22s ease;padding:0 12px calc(16px + var(--sab));max-width:640px;margin:0 auto;border-top:1px solid var(--line)}
+.sheet.on{transform:none}
+.sheet .hd{position:sticky;top:0;background:#141d2c;padding:8px 0 8px;display:flex;align-items:center;gap:8px;z-index:2}
+.sheet .grab{position:absolute;top:4px;left:50%;width:40px;height:4px;margin-left:-20px;background:#3b475d;border-radius:2px}
+.sheet .x{margin-left:auto;background:var(--card2);border:0;border-radius:50%;width:34px;height:34px;font-size:16px}
+.tiers{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.tiers div{background:var(--card2);border-radius:8px;padding:5px 0}
+.tiers b{display:block;font-size:16px}
+.tiers span{font-size:10.5px;color:var(--sub)}
+.mx{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.mx div{background:var(--card2);border-radius:8px;padding:5px 7px}
+.mx span{display:block;font-size:10.5px;color:var(--sub)}
+.mx b{font-size:13.5px}
+.rs{border-bottom:1px solid #223049;padding:7px 0;font-size:12.5px}
+.rs .h{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.rs .sy{font-weight:900;font-size:15px;width:18px}
+.rs .who{font-weight:700}
+.rs .cat{font-size:10.5px;color:var(--sub)}
+.rs .why{color:#cbd5e1;margin-top:2px;padding-left:24px}
+.toast{position:fixed;left:50%;bottom:calc(78px + var(--sab));transform:translateX(-50%);background:#e8edf5;color:#0f1724;padding:8px 14px;border-radius:999px;font-weight:700;font-size:13px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header class="hdr" id="hdr">
+  <h1 id="hTitle"></h1>
+  <div class="meta">
+    <span id="hTime"></span>
+    <span>購入候補 <b id="hBuy" class="num"></b>頭</span>
+    <span>D<sub>KL</sub> <b id="hKL" class="num"></b></span>
+    <span id="hBadges"></span>
+  </div>
+</header>
+
+<main>
+<!-- ============ 1. 期待値一覧 ============ -->
+<section class="tab on" id="tab-list">
+  <div class="pills" id="sortPills"></div>
+  <div class="pills" id="filterPills"></div>
+  <div id="list"></div>
+  <p class="note">統合EV＝100×p×現実オッズ（p＝w·m＋(1−w)·q）。判定：統合EV≧購入ライン かつ 乖離率＞1/R → 購入候補。分岐オッズは現在の p のまま購入ライン／100円 となる現実オッズ。</p>
+</section>
+
+<!-- ============ 2. シミュレート ============ -->
+<section class="tab" id="tab-sim">
+  <div class="seg" id="simSeg">
+    <button data-v="mc" class="on">モンテカルロ<br><small>レース反復</small></button>
+    <button data-v="st">オッズ変動テスト<br><small>ロバスト性</small></button>
+  </div>
+  <div class="stale" id="simStale">設定・オッズが変更されました。再実行すると最新状態で計算します。</div>
+
+  <div id="mcPanel">
+    <div class="lbl">試行回数</div>
+    <div class="pills" id="mcN"></div>
+    <div class="lbl">使用確率モデル</div>
+    <div class="pills" id="mcModel"></div>
+    <div class="lbl">収支シミュレーション対象（各100円単勝）</div>
+    <select class="sel" id="mcTarget"></select>
+    <button class="btn" id="mcRun">▶ シミュレーション実行</button>
+    <div id="mcOut"></div>
+  </div>
+
+  <div id="stPanel" style="display:none">
+    <div class="lbl">現実オッズ変動幅</div>
+    <div class="pills" id="stDelta"></div>
+    <div class="lbl">変動分布</div>
+    <div class="pills" id="stNoise"></div>
+    <div class="card" style="padding:4px 12px">
+      <div class="set"><div class="l">信頼度 w の揺らぎ<small>現在の w ±0.1（範囲 0.05〜0.95）</small></div><label class="sw"><input type="checkbox" id="stW"><span></span></label></div>
+      <div class="set"><div class="l">予想家ブートストラップ<small>予想家を復元抽出して S・m を再計算</small></div><label class="sw"><input type="checkbox" id="stBoot"><span></span></label></div>
+    </div>
+    <div class="lbl">試行回数</div>
+    <div class="pills" id="stN"></div>
+    <button class="btn" id="stRun">▶ ストレステスト実行</button>
+    <div id="stOut"></div>
+  </div>
+</section>
+
+<!-- ============ 3. オッズ＆条件 ============ -->
+<section class="tab" id="tab-cond">
+  <div class="lockbar off" id="lockBar">
+    <div><div class="t1" id="lockT1">パラメータロック OFF</div><div class="t2" id="lockT2">ONで w・変換モード・ウェイト類を固定（オッズ入力のみ可）</div></div>
+    <label class="sw"><input type="checkbox" id="lock"><span></span></label>
+  </div>
+
+  <div class="card">
+    <h3>締切直前オッズ入力</h3>
+    <div class="note" id="sumQ"></div>
+    <div id="oddsList"></div>
+    <button class="btn sub" id="oddsReset">↺ 前日オッズに戻す</button>
+  </div>
+
+  <div class="card">
+    <h3>モデル設定 <span id="lockedChip"></span></h3>
+    <fieldset id="modelFs">
+      <div class="rng"><div class="top"><span>信頼度 w（メイン）</span><b class="num" id="wV"></b></div><input type="range" id="w" min="0" max="1" step="0.05"></div>
+      <div class="rng"><div class="top"><span>信頼度 w₂（比較用）</span><b class="num" id="w2V"></b></div><input type="range" id="w2" min="0" max="1" step="0.05"></div>
+      <div class="set"><div class="l">変換モード</div><div class="seg" id="modeSeg" style="margin:0;min-width:170px"><button data-v="1">比例配分</button><button data-v="2">Softmax</button></div></div>
+      <div class="set"><div class="l">ε（比例配分の下限）</div><input class="n" id="eps" inputmode="decimal"></div>
+      <div class="set"><div class="l">τ（Softmax温度）<small>小さいほど上位集中</small></div><input class="n" id="tau" inputmode="decimal"></div>
+      <div class="set"><div class="l">マイナス評価の反映<small>Tier5・Tier6 の負点</small></div><label class="sw"><input type="checkbox" id="neg"><span></span></label></div>
+      <div class="set"><div class="l">重複出演の除外<small>重複フラグ=1 の行を除外</small></div><label class="sw"><input type="checkbox" id="dedup"><span></span></label></div>
+      <div class="rng"><div class="top"><span>雨・道悪ブースト（アプリ拡張）</span><b class="num" id="rainV"></b></div><input type="range" id="rain" min="0" max="3" step="0.5"><div class="note">雨プラス言及に＋、マイナス言及に−を加点。0 で Excel と完全一致。</div></div>
+      <div class="set"><div class="l">購入候補ライン（円）</div><input class="n" id="buyTh" inputmode="decimal"></div>
+      <div class="set"><div class="l">原則見送り下限（円）</div><input class="n" id="holdTh" inputmode="decimal"></div>
+      <div class="set"><div class="l">高歪み Zスコア閾値</div><input class="n" id="zTh" inputmode="decimal"></div>
+      <div class="lbl" style="margin-top:12px">予想家属性ウェイト</div>
+      <div id="catW"></div>
+      <div class="lbl" style="margin-top:12px">スタンス（鮮度）ウェイト</div>
+      <div id="stanceW"></div>
+      <button class="btn sub" id="setReset" style="margin-top:10px">↺ モデル設定をExcel初期値に戻す</button>
+    </fieldset>
+  </div>
+</section>
+
+<!-- ============ 4. 買う前チェック ============ -->
+<section class="tab" id="tab-check">
+  <div class="status ng" id="ckStatus"></div>
+  <div id="ckList"></div>
+  <button class="btn sub" id="ckReset">チェックをすべて外す</button>
+  <div class="card" style="margin-top:12px">
+    <h3>現在の状態をエクスポート</h3>
+    <p class="note">オッズ・設定・購入候補・直近のシミュレーション結果を JSON で保存します。</p>
+    <div class="row2">
+      <button class="btn sub" id="expCopy">📋 コピー</button>
+      <button class="btn sub" id="expDl">⬇ ダウンロード</button>
+    </div>
+  </div>
+  <p class="note" id="srcNote"></p>
+</section>
+</main>
+
+<nav class="tabbar" id="tabbar">
+  <button data-t="list" class="on"><span class="ic">📊</span>期待値一覧</button>
+  <button data-t="sim"><span class="ic">🎲</span>シミュレート</button>
+  <button data-t="cond"><span class="ic">⚙️</span>オッズ＆条件</button>
+  <button data-t="check"><span class="ic">✅</span>買う前チェック</button>
+</nav>
+
+<div class="bd" id="bd"></div>
+<div class="sheet" id="sheet"><div class="grab"></div><div id="sheetBody"></div></div>
+<div class="toast" id="toast"></div>
+
+<script id="race-data" type="application/json">{"meta":{"title":"第78回 朝日杯FS（2026/12/20 阪神11R 芝1600m外）","source":"出典：netkeiba（race.netkeiba.com odds API, race_id=202609050611）単勝","officialTime":"公式時刻（JST）：2026-12-20 00:17:22（取得 UTC 2026-12-19 15:18:37）","note":"前日売り時点の暫定オッズ。締切直前の最新オッズはExcel『01_基本設定・現実オッズ入力』の黄色セルへ上書き入力してください。","oddsTime":"2026-12-20 00:17:22"},"params":{"payoutRate":0.8,"weightMain":0.3,"weightCompare":0.5,"convMode":1,"epsilon":0.5,"tau":30,"useNegative":1,"excludeDuplicate":0,"buyThreshold":110,"holdThreshold":100,"zThreshold":1.5},"tierOrder":["Tier1","Tier2","Tier3","Tier4","Tier5","Tier6","Tier0"],"tierPoints":{"Tier1":10,"Tier2":6,"Tier3":4,"Tier4":2,"Tier5":-1,"Tier6":-3,"Tier0":0},"tierSymbols":{"Tier1":"◎","Tier2":"○","Tier3":"▲","Tier4":"△","Tier5":"軽","Tier6":"消","Tier0":"・"},"tierDefs":{"Tier1":"本命・最上位","Tier2":"対抗・2番手","Tier3":"単穴・3番手","Tier4":"連下・穴・押さえ","Tier5":"軽視・割引","Tier6":"明確な消し","Tier0":"無言及・中立"},"categoryWeights":{"プロ・記者":1,"YouTuber・分析系":1,"AI・データ系":1,"エンタメ・サイン・動物":1,"テロップ紹介のみ":1},"stanceWeights":{"最終結論":1,"事前考察（枠順後）":1,"事前考察（枠順前）":1},"horses":[{"horseNo":1,"frameNo":1,"horseName":"ニシノフランケン","initialOdds":86.7},{"horseNo":2,"frameNo":1,"horseName":"ブルージェイ","initialOdds":6.2},{"horseNo":3,"frameNo":2,"horseName":"レゾルーティオ","initialOdds":150.7},{"horseNo":4,"frameNo":2,"horseName":"サトノハクマイ","initialOdds":5.3},{"horseNo":5,"frameNo":3,"horseName":"ブレイクソロ","initialOdds":34.5},{"horseNo":6,"frameNo":3,"horseName":"ロンドンガーズ","initialOdds":53.2},{"horseNo":7,"frameNo":4,"horseName":"ティフォシ","initialOdds":105.6},{"horseNo":8,"frameNo":4,"horseName":"イッペイ","initialOdds":19.6},{"horseNo":9,"frameNo":5,"horseName":"カレンハウ","initialOdds":31.4},{"horseNo":10,"frameNo":5,"horseName":"トウシンマジック","initialOdds":13},{"horseNo":11,"frameNo":6,"horseName":"ブラッドバローズ","initialOdds":4.2},{"horseNo":12,"frameNo":6,"horseName":"ラスゲアード","initialOdds":11},{"horseNo":13,"frameNo":7,"horseName":"シェフザーデ","initialOdds":6.7},{"horseNo":14,"frameNo":7,"horseName":"ボーデコール","initialOdds":15.3},{"horseNo":15,"frameNo":8,"horseName":"ホウキフジ","initialOdds":143.2},{"horseNo":16,"frameNo":8,"horseName":"レッドレヴェリー","initialOdds":198.9},{"horseNo":17,"frameNo":8,"horseName":"レッチュベルク","initialOdds":10.2},{"horseNo":18,"frameNo":8,"horseName":"ディープリメンバー","initialOdds":54.8}],"evaluations":[{"evaluatorId":"CH01_01","channel":"★DJ YUDAIの競馬放送★","evaluatorName":"DJ YUDAI（元騎手）","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":14,"rawLabel":"怪物候補①","tier":"Tier1","rainMention":"言及なし","reason":"無傷2連勝・ラップが阪神JF覇者級"},{"evaluatorId":"CH01_01","channel":"★DJ YUDAIの競馬放送★","evaluatorName":"DJ YUDAI（元騎手）","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":17,"rawLabel":"怪物候補②","tier":"Tier1","rainMention":"言及なし","reason":"新潟2歳Sラップ・瞬発力世代上位"},{"evaluatorId":"CH02_01","channel":"情報通のウマ談義","evaluatorName":"ジャック","category":"YouTuber・分析系","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":14,"rawLabel":"◎（本命）","tier":"Tier1","rainMention":"言及なし","reason":"調教抜群・2戦の上昇度"},{"evaluatorId":"CH02_01","channel":"情報通のウマ談義","evaluatorName":"ジャック","category":"YouTuber・分析系","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":17,"rawLabel":"有力馬見解（上位人気3頭の中では良い方）","tier":"Tier4","rainMention":"言及なし","reason":"掛かりながら押し切り・上積み"},{"evaluatorId":"CH02_01","channel":"情報通のウマ談義","evaluatorName":"ジャック","category":"YouTuber・分析系","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":11,"rawLabel":"有力馬見解（紐に入れておくべき）","tier":"Tier4","rainMention":"言及なし","reason":"外伸び馬場を押し切り人気落ち"},{"evaluatorId":"CH02_01","channel":"情報通のウマ談義","evaluatorName":"ジャック","category":"YouTuber・分析系","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":2,"rawLabel":"有力馬見解（買いづらい）","tier":"Tier5","rainMention":"言及なし","reason":"相手強化と1F延長は良くない"},{"evaluatorId":"CH02_02","channel":"情報通のウマ談義","evaluatorName":"銭丸","category":"YouTuber・分析系","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":5,"rawLabel":"◎（本命）","tier":"Tier1","rainMention":"言及なし","reason":"実質上がり最速級・横山武史参戦"},{"evaluatorId":"CH02_02","channel":"情報通のウマ談義","evaluatorName":"銭丸","category":"YouTuber・分析系","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":6,"rawLabel":"注目馬","tier":"Tier2","rainMention":"プラス","reason":"レア好走条件に最も合致"},{"evaluatorId":"CH02_02","channel":"情報通のウマ談義","evaluatorName":"銭丸","category":"YouTuber・分析系","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":17,"rawLabel":"有力馬見解（上がり1位候補として要注意）","tier":"Tier4","rainMention":"言及なし","reason":"同じ脚なら上がり1位候補"},{"evaluatorId":"CH02_02","channel":"情報通のウマ談義","evaluatorName":"銭丸","category":"YouTuber・分析系","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":11,"rawLabel":"有力馬見解（朝日杯では買いたくない）","tier":"Tier5","rainMention":"言及なし","reason":"積極的には買いづらい"},{"evaluatorId":"CH02_02","channel":"情報通のウマ談義","evaluatorName":"銭丸","category":"YouTuber・分析系","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":2,"rawLabel":"有力馬見解（消えてほしい立場）","tier":"Tier5","rainMention":"言及なし","reason":"京王杯先行勝ちはデータ的に×"},{"evaluatorId":"CH03_01","channel":"うまログ","evaluatorName":"けんしろう","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":13,"rawLabel":"◎（本命）","tier":"Tier1","rainMention":"言及なし","reason":"追い切り10点満点"},{"evaluatorId":"CH03_01","channel":"うまログ","evaluatorName":"けんしろう","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":4,"rawLabel":"相手（実質対抗）","tier":"Tier2","rainMention":"言及なし","reason":"追い切りでマークした2頭の1頭"},{"evaluatorId":"CH03_01","channel":"うまログ","evaluatorName":"けんしろう","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":12,"rawLabel":"穴・相手","tier":"Tier4","rainMention":"言及なし","reason":"穴・相手候補"},{"evaluatorId":"CH03_01","channel":"うまログ","evaluatorName":"けんしろう","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":11,"rawLabel":"穴・相手（順調）","tier":"Tier4","rainMention":"言及なし","reason":"順調"},{"evaluatorId":"CH03_02","channel":"うまログ","evaluatorName":"ゆうま","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":14,"rawLabel":"◎（本命）","tier":"Tier1","rainMention":"言及なし","reason":"前走3着馬比較で内容上位"},{"evaluatorId":"CH03_02","channel":"うまログ","evaluatorName":"ゆうま","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":12,"rawLabel":"相手候補","tier":"Tier4","rainMention":"言及なし","reason":"相手候補"},{"evaluatorId":"CH03_02","channel":"うまログ","evaluatorName":"ゆうま","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":13,"rawLabel":"相手候補","tier":"Tier4","rainMention":"言及なし","reason":"相手候補"},{"evaluatorId":"CH03_03","channel":"うまログ","evaluatorName":"タコル","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":4,"rawLabel":"◎（本命）","tier":"Tier1","rainMention":"プラス","reason":"内容最上位・内枠絶好・稍重歓迎"},{"evaluatorId":"CH03_03","channel":"うまログ","evaluatorName":"タコル","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":13,"rawLabel":"ほぼ対抗","tier":"Tier2","rainMention":"言及なし","reason":"ほぼ対抗"},{"evaluatorId":"CH03_04","channel":"うまログ","evaluatorName":"アキラ","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":4,"rawLabel":"◎（本命）","tier":"Tier1","rainMention":"言及なし","reason":"サウジRC同タイム2着・軸向き"},{"evaluatorId":"CH03_04","channel":"うまログ","evaluatorName":"アキラ","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":10,"rawLabel":"相手注目馬","tier":"Tier4","rainMention":"言及なし","reason":"新潟2歳Sは勝ち馬以上の内容"},{"evaluatorId":"CH03_04","channel":"うまログ","evaluatorName":"アキラ","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":9,"rawLabel":"相手注目馬","tier":"Tier4","rainMention":"言及なし","reason":"底を見せていない1400m組の穴"},{"evaluatorId":"CH03_05","channel":"うまログ","evaluatorName":"いいだ。","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":13,"rawLabel":"◎（本命）","tier":"Tier1","rainMention":"言及なし","reason":"新馬戦ラップ優秀・持続力勝負向き"},{"evaluatorId":"CH03_05","channel":"うまログ","evaluatorName":"いいだ。","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":4,"rawLabel":"○（対抗）","tier":"Tier2","rainMention":"言及なし","reason":"持続力型・内枠絶好"},{"evaluatorId":"CH03_05","channel":"うまログ","evaluatorName":"いいだ。","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":17,"rawLabel":"▲（単穴）","tier":"Tier3","rainMention":"言及なし","reason":"新馬戦の時計・ラスト3F重賞級"},{"evaluatorId":"CH03_05","channel":"うまログ","evaluatorName":"いいだ。","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":12,"rawLabel":"相手注目","tier":"Tier4","rainMention":"言及なし","reason":"相手注目"},{"evaluatorId":"CH03_06","channel":"うまログ","evaluatorName":"リョウマ","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":13,"rawLabel":"◎（本命）","tier":"Tier1","rainMention":"言及なし","reason":"デイリー杯外回し0.1秒差・阪神外向き"},{"evaluatorId":"CH03_06","channel":"うまログ","evaluatorName":"リョウマ","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":4,"rawLabel":"○（対抗）","tier":"Tier2","rainMention":"言及なし","reason":"シルバーステート産駒でワンツー期待"},{"evaluatorId":"CH03_06","channel":"うまログ","evaluatorName":"リョウマ","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":14,"rawLabel":"▲（単穴）","tier":"Tier3","rainMention":"言及なし","reason":"▲"},{"evaluatorId":"CH04_01","channel":"プロ馬券師集団桜花の競馬ちゃんねる","evaluatorName":"桜花（プロ馬券師集団）","category":"YouTuber・分析系","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":4,"rawLabel":"好材料","tier":"Tier4","rainMention":"プラス","reason":"スタート良・泥被りOK"},{"evaluatorId":"CH04_01","channel":"プロ馬券師集団桜花の競馬ちゃんねる","evaluatorName":"桜花（プロ馬券師集団）","category":"YouTuber・分析系","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":10,"rawLabel":"好材料（楽しみな一頭）","tier":"Tier4","rainMention":"プラス","reason":"雨不問・泥被り経験あり"},{"evaluatorId":"CH04_01","channel":"プロ馬券師集団桜花の競馬ちゃんねる","evaluatorName":"桜花（プロ馬券師集団）","category":"YouTuber・分析系","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":13,"rawLabel":"好材料","tier":"Tier4","rainMention":"言及なし","reason":"スタートセンス・2番手経験"},{"evaluatorId":"CH04_01","channel":"プロ馬券師集団桜花の競馬ちゃんねる","evaluatorName":"桜花（プロ馬券師集団）","category":"YouTuber・分析系","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":7,"rawLabel":"好材料","tier":"Tier4","rainMention":"言及なし","reason":"逃げ馬を追い好位が取れる"},{"evaluatorId":"CH04_01","channel":"プロ馬券師集団桜花の競馬ちゃんねる","evaluatorName":"桜花（プロ馬券師集団）","category":"YouTuber・分析系","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":17,"rawLabel":"課題・懸念（外枠がかなり痛い）","tier":"Tier5","rainMention":"言及なし","reason":"スタート遅く外枠が痛い"},{"evaluatorId":"CH04_01","channel":"プロ馬券師集団桜花の競馬ちゃんねる","evaluatorName":"桜花（プロ馬券師集団）","category":"YouTuber・分析系","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":11,"rawLabel":"課題・懸念","tier":"Tier0","rainMention":"マイナス","reason":"砂・泥を被る競馬に不慣れ"},{"evaluatorId":"CH04_01","channel":"プロ馬券師集団桜花の競馬ちゃんねる","evaluatorName":"桜花（プロ馬券師集団）","category":"YouTuber・分析系","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":2,"rawLabel":"課題・懸念","tier":"Tier0","rainMention":"言及なし","reason":"進路確保・外との兼ね合い"},{"evaluatorId":"CH04_01","channel":"プロ馬券師集団桜花の競馬ちゃんねる","evaluatorName":"桜花（プロ馬券師集団）","category":"YouTuber・分析系","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":6,"rawLabel":"課題・懸念","tier":"Tier0","rainMention":"マイナス","reason":"距離長く雨馬場で止まる可能性"},{"evaluatorId":"CH04_01","channel":"プロ馬券師集団桜花の競馬ちゃんねる","evaluatorName":"桜花（プロ馬券師集団）","category":"YouTuber・分析系","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":1,"rawLabel":"課題・懸念","tier":"Tier0","rainMention":"言及なし","reason":"最内でスタート遅い"},{"evaluatorId":"CH04_01","channel":"プロ馬券師集団桜花の競馬ちゃんねる","evaluatorName":"桜花（プロ馬券師集団）","category":"YouTuber・分析系","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":3,"rawLabel":"課題・懸念","tier":"Tier0","rainMention":"言及なし","reason":"先行力・スピード見劣り"},{"evaluatorId":"CH04_01","channel":"プロ馬券師集団桜花の競馬ちゃんねる","evaluatorName":"桜花（プロ馬券師集団）","category":"YouTuber・分析系","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":15,"rawLabel":"課題・懸念","tier":"Tier0","rainMention":"言及なし","reason":"出遅れリスク大"},{"evaluatorId":"CH05_01","channel":"カンテレ競馬【公式】","evaluatorName":"細江純子（元ジョッキー）","category":"プロ・記者","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":13,"rawLabel":"軸候補・特選2頭","tier":"Tier1","rainMention":"マイナス","reason":"軸にするならこの馬・雨は迷う"},{"evaluatorId":"CH05_01","channel":"カンテレ競馬【公式】","evaluatorName":"細江純子（元ジョッキー）","category":"プロ・記者","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":12,"rawLabel":"特選2頭（抜けて良く大物）","tier":"Tier1","rainMention":"言及なし","reason":"体幹とスタートセンス抜群"},{"evaluatorId":"CH05_01","channel":"カンテレ競馬【公式】","evaluatorName":"細江純子（元ジョッキー）","category":"プロ・記者","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":11,"rawLabel":"調教良好6頭入り","tier":"Tier3","rainMention":"プラス","reason":"パワー型で雨馬場はプラス"},{"evaluatorId":"CH05_01","channel":"カンテレ競馬【公式】","evaluatorName":"細江純子（元ジョッキー）","category":"プロ・記者","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":17,"rawLabel":"調教良好6頭入り","tier":"Tier3","rainMention":"言及なし","reason":"2歳離れした走り・不安材料多"},{"evaluatorId":"CH05_01","channel":"カンテレ競馬【公式】","evaluatorName":"細江純子（元ジョッキー）","category":"プロ・記者","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":18,"rawLabel":"調教良好6頭入り・穴","tier":"Tier3","rainMention":"プラス","reason":"体幹しっかり・力の要る馬場向き"},{"evaluatorId":"CH05_01","channel":"カンテレ競馬【公式】","evaluatorName":"細江純子（元ジョッキー）","category":"プロ・記者","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":4,"rawLabel":"注目馬（気になる）","tier":"Tier4","rainMention":"プラス","reason":"重馬場新馬勝ち・勝負根性"},{"evaluatorId":"CH05_01","channel":"カンテレ競馬【公式】","evaluatorName":"細江純子（元ジョッキー）","category":"プロ・記者","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":14,"rawLabel":"注目馬（気になる一頭）","tier":"Tier4","rainMention":"言及なし","reason":"体幹・操縦性・終いの脚"},{"evaluatorId":"CH05_01","channel":"カンテレ競馬【公式】","evaluatorName":"細江純子（元ジョッキー）","category":"プロ・記者","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":8,"rawLabel":"注目馬（気になる）","tier":"Tier4","rainMention":"プラス","reason":"マイル短縮プラス・道悪こなす"},{"evaluatorId":"CH05_01","channel":"カンテレ競馬【公式】","evaluatorName":"細江純子（元ジョッキー）","category":"プロ・記者","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":2,"rawLabel":"軽視・懸念","tier":"Tier5","rainMention":"言及なし","reason":"行きたがる面・距離延長"},{"evaluatorId":"CH05_01","channel":"カンテレ競馬【公式】","evaluatorName":"細江純子（元ジョッキー）","category":"プロ・記者","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":10,"rawLabel":"軽視・懸念","tier":"Tier5","rainMention":"プラス","reason":"調教6頭外・初右回り"},{"evaluatorId":"CH05_02","channel":"カンテレ競馬【公式】","evaluatorName":"進行MC","category":"エンタメ・サイン・動物","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":4,"rawLabel":"軸に傾いている（MC発言）","tier":"Tier1","rainMention":"言及なし","reason":"軸はサトノハクマイに傾く"},{"evaluatorId":"CH06_01","channel":"東スポレースチャンネル","evaluatorName":"新井記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":4,"rawLabel":"A評価","tier":"Tier2","rainMention":"言及なし","reason":"勝ち負けの一頭"},{"evaluatorId":"CH06_01","channel":"東スポレースチャンネル","evaluatorName":"新井記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":10,"rawLabel":"A評価","tier":"Tier2","rainMention":"言及なし","reason":"成長幅がメンバー中一番"},{"evaluatorId":"CH06_01","channel":"東スポレースチャンネル","evaluatorName":"新井記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":11,"rawLabel":"A評価","tier":"Tier2","rainMention":"言及なし","reason":"欠点らしい欠点がない"},{"evaluatorId":"CH06_01","channel":"東スポレースチャンネル","evaluatorName":"新井記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":2,"rawLabel":"A評価","tier":"Tier2","rainMention":"言及なし","reason":"京王杯高レベル・持続力"},{"evaluatorId":"CH06_01","channel":"東スポレースチャンネル","evaluatorName":"新井記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":12,"rawLabel":"B評価（1勝馬組で一番狙いたい）","tier":"Tier4","rainMention":"言及なし","reason":"1勝馬組で一番穴っぽい"},{"evaluatorId":"CH06_01","channel":"東スポレースチャンネル","evaluatorName":"新井記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":13,"rawLabel":"B評価","tier":"Tier4","rainMention":"言及なし","reason":"阪神の坂替わりプラス"},{"evaluatorId":"CH06_01","channel":"東スポレースチャンネル","evaluatorName":"新井記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":17,"rawLabel":"B評価","tier":"Tier4","rainMention":"マイナス","reason":"東京向きの印象・良馬場なら"},{"evaluatorId":"CH06_01","channel":"東スポレースチャンネル","evaluatorName":"新井記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":14,"rawLabel":"B評価","tier":"Tier4","rainMention":"マイナス","reason":"決め手型で良馬場前提"},{"evaluatorId":"CH06_01","channel":"東スポレースチャンネル","evaluatorName":"新井記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":8,"rawLabel":"B評価","tier":"Tier4","rainMention":"言及なし","reason":"揉まれず先行できれば理想"},{"evaluatorId":"CH06_01","channel":"東スポレースチャンネル","evaluatorName":"新井記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":9,"rawLabel":"B評価","tier":"Tier4","rainMention":"言及なし","reason":"切れ味と調教の完成度"},{"evaluatorId":"CH06_01","channel":"東スポレースチャンネル","evaluatorName":"新井記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":7,"rawLabel":"C評価","tier":"Tier5","rainMention":"言及なし","reason":"ハミを噛む・多頭数課題"},{"evaluatorId":"CH06_01","channel":"東スポレースチャンネル","evaluatorName":"新井記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":18,"rawLabel":"C評価","tier":"Tier5","rainMention":"言及なし","reason":"相手強化・時計対応課題"},{"evaluatorId":"CH06_01","channel":"東スポレースチャンネル","evaluatorName":"新井記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":1,"rawLabel":"C評価","tier":"Tier5","rainMention":"言及なし","reason":"怖がりで外へ逃げる"},{"evaluatorId":"CH06_01","channel":"東スポレースチャンネル","evaluatorName":"新井記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":5,"rawLabel":"C評価","tier":"Tier5","rainMention":"言及なし","reason":"大型馬で器用さ不足"},{"evaluatorId":"CH06_01","channel":"東スポレースチャンネル","evaluatorName":"新井記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":15,"rawLabel":"C評価","tier":"Tier5","rainMention":"言及なし","reason":"スタート遅れなど課題多"},{"evaluatorId":"CH06_01","channel":"東スポレースチャンネル","evaluatorName":"新井記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":3,"rawLabel":"C評価","tier":"Tier5","rainMention":"言及なし","reason":"休み明けで相手強化"},{"evaluatorId":"CH06_01","channel":"東スポレースチャンネル","evaluatorName":"新井記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":16,"rawLabel":"C評価","tier":"Tier5","rainMention":"プラス","reason":"外回りG1は荷が重い・渋れば良"},{"evaluatorId":"CH06_01","channel":"東スポレースチャンネル","evaluatorName":"新井記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":6,"rawLabel":"C評価","tier":"Tier5","rainMention":"言及なし","reason":"怖がりで外へ逃げる"},{"evaluatorId":"CH06_02","channel":"東スポレースチャンネル","evaluatorName":"朝日奈ゆう（司会）","category":"エンタメ・サイン・動物","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":4,"rawLabel":"推奨馬","tier":"Tier2","rainMention":"言及なし","reason":"サウジRC組複勝率42.9%"},{"evaluatorId":"CH06_02","channel":"東スポレースチャンネル","evaluatorName":"朝日奈ゆう（司会）","category":"エンタメ・サイン・動物","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":13,"rawLabel":"推奨馬","tier":"Tier2","rainMention":"言及なし","reason":"前走の底力ある盛り返し"},{"evaluatorId":"CH06_03","channel":"東スポレースチャンネル","evaluatorName":"上福ゆき（ゲスト）","category":"エンタメ・サイン・動物","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":8,"rawLabel":"注目馬として言及","tier":"Tier4","rainMention":"言及なし","reason":"注目馬として言及"},{"evaluatorId":"CH07_01","channel":"ましこん競馬","evaluatorName":"ましこん競馬","category":"YouTuber・分析系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":17,"rawLabel":"本命候補","tier":"Tier1","rainMention":"言及なし","reason":"2戦上がり最速・特注データ"},{"evaluatorId":"CH07_01","channel":"ましこん競馬","evaluatorName":"ましこん競馬","category":"YouTuber・分析系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":2,"rawLabel":"対抗候補","tier":"Tier2","rainMention":"言及なし","reason":"3戦3勝・折り合いでマイル対応"},{"evaluatorId":"CH07_01","channel":"ましこん競馬","evaluatorName":"ましこん競馬","category":"YouTuber・分析系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":14,"rawLabel":"穴馬候補（激アツ）","tier":"Tier3","rainMention":"言及なし","reason":"2戦上がり最速・レースセンス"},{"evaluatorId":"CH08_01","channel":"SPAIA競馬ch","evaluatorName":"ヤマ（能力重視）","category":"AI・データ系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":13,"rawLabel":"推奨馬","tier":"Tier2","rainMention":"言及なし","reason":"デイリー杯0.1秒差以内負け好データ"},{"evaluatorId":"CH08_01","channel":"SPAIA競馬ch","evaluatorName":"ヤマ（能力重視）","category":"AI・データ系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":2,"rawLabel":"重い印・軸候補として検討中","tier":"Tier3","rainMention":"言及なし","reason":"前走ハイペース勝ち優秀"},{"evaluatorId":"CH08_01","channel":"SPAIA競馬ch","evaluatorName":"ヤマ（能力重視）","category":"AI・データ系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":10,"rawLabel":"押さえ程度","tier":"Tier4","rainMention":"言及なし","reason":"好データだが前走完敗"},{"evaluatorId":"CH08_01","channel":"SPAIA競馬ch","evaluatorName":"ヤマ（能力重視）","category":"AI・データ系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":17,"rawLabel":"疑いたい（人気薄なら押さえ）","tier":"Tier5","rainMention":"言及なし","reason":"スロー新潟組は質が合わない"},{"evaluatorId":"CH08_02","channel":"SPAIA競馬ch","evaluatorName":"ざきお（適性重視）","category":"AI・データ系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":11,"rawLabel":"推奨馬","tier":"Tier2","rainMention":"言及なし","reason":"阪神芝1600m2戦2勝・注目データ"},{"evaluatorId":"CH08_02","channel":"SPAIA競馬ch","evaluatorName":"ざきお（適性重視）","category":"AI・データ系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":2,"rawLabel":"あまり買いたくない寄り","tier":"Tier5","rainMention":"言及なし","reason":"掛かり気味・延長と遠征"},{"evaluatorId":"CH08_02","channel":"SPAIA競馬ch","evaluatorName":"ざきお（適性重視）","category":"AI・データ系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":10,"rawLabel":"見送り","tier":"Tier5","rainMention":"言及なし","reason":"休み明け・初関西・初右回り"},{"evaluatorId":"CH08_02","channel":"SPAIA競馬ch","evaluatorName":"ざきお（適性重視）","category":"AI・データ系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":17,"rawLabel":"見送り","tier":"Tier5","rainMention":"言及なし","reason":"懸念多数（初右回り等）"},{"evaluatorId":"CH08_03","channel":"SPAIA競馬ch","evaluatorName":"ゲン（調教重視）","category":"AI・データ系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":14,"rawLabel":"推奨馬（テロップ発表）","tier":"Tier2","rainMention":"言及なし","reason":"状態・完成度メンバー屈指"},{"evaluatorId":"CH09_01","channel":"サンスポZBAT!競馬","evaluatorName":"綿越亮介記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":13,"rawLabel":"本命候補①（最有力）","tier":"Tier1","rainMention":"言及なし","reason":"加速ラップ完勝・阪神替わり上昇"},{"evaluatorId":"CH09_01","channel":"サンスポZBAT!競馬","evaluatorName":"綿越亮介記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":4,"rawLabel":"本命候補②","tier":"Tier2","rainMention":"言及なし","reason":"スタートと先行力・不利あり"},{"evaluatorId":"CH09_01","channel":"サンスポZBAT!競馬","evaluatorName":"綿越亮介記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":12,"rawLabel":"本命候補③","tier":"Tier3","rainMention":"言及なし","reason":"瞬発力・器用さ"},{"evaluatorId":"CH09_01","channel":"サンスポZBAT!競馬","evaluatorName":"綿越亮介記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":14,"rawLabel":"印を打つ","tier":"Tier4","rainMention":"言及なし","reason":"重賞級だが5月生まれで1段下げ"},{"evaluatorId":"CH09_01","channel":"サンスポZBAT!競馬","evaluatorName":"綿越亮介記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":11,"rawLabel":"印を打つ","tier":"Tier4","rainMention":"言及なし","reason":"控えても競馬できそう"},{"evaluatorId":"CH09_01","channel":"サンスポZBAT!競馬","evaluatorName":"綿越亮介記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":18,"rawLabel":"印を打つ","tier":"Tier4","rainMention":"言及なし","reason":"大箱向き・マイル戻り可"},{"evaluatorId":"CH09_01","channel":"サンスポZBAT!競馬","evaluatorName":"綿越亮介記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":8,"rawLabel":"当落線上","tier":"Tier0","rainMention":"プラス","reason":"道悪・短縮良し"},{"evaluatorId":"CH09_01","channel":"サンスポZBAT!競馬","evaluatorName":"綿越亮介記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":10,"rawLabel":"当落線上","tier":"Tier0","rainMention":"言及なし","reason":"1週前良化"},{"evaluatorId":"CH09_01","channel":"サンスポZBAT!競馬","evaluatorName":"綿越亮介記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":2,"rawLabel":"当落線上","tier":"Tier0","rainMention":"言及なし","reason":"距離延長が課題"},{"evaluatorId":"CH09_01","channel":"サンスポZBAT!競馬","evaluatorName":"綿越亮介記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":9,"rawLabel":"印は回らない","tier":"Tier5","rainMention":"言及なし","reason":"印は回らない"},{"evaluatorId":"CH09_01","channel":"サンスポZBAT!競馬","evaluatorName":"綿越亮介記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":7,"rawLabel":"印は回らない","tier":"Tier5","rainMention":"言及なし","reason":"印は回らない"},{"evaluatorId":"CH09_01","channel":"サンスポZBAT!競馬","evaluatorName":"綿越亮介記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":1,"rawLabel":"印は回らない","tier":"Tier5","rainMention":"言及なし","reason":"印は回らない"},{"evaluatorId":"CH09_01","channel":"サンスポZBAT!競馬","evaluatorName":"綿越亮介記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":5,"rawLabel":"印は回らない","tier":"Tier5","rainMention":"言及なし","reason":"印は回らない"},{"evaluatorId":"CH09_01","channel":"サンスポZBAT!競馬","evaluatorName":"綿越亮介記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":15,"rawLabel":"印は回らない","tier":"Tier5","rainMention":"言及なし","reason":"印は回らない"},{"evaluatorId":"CH09_01","channel":"サンスポZBAT!競馬","evaluatorName":"綿越亮介記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":3,"rawLabel":"印は回らない","tier":"Tier5","rainMention":"言及なし","reason":"印は回らない"},{"evaluatorId":"CH09_01","channel":"サンスポZBAT!競馬","evaluatorName":"綿越亮介記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":17,"rawLabel":"印は回らない","tier":"Tier5","rainMention":"言及なし","reason":"新潟2歳Sレベル・直行ローテ懸念"},{"evaluatorId":"CH09_01","channel":"サンスポZBAT!競馬","evaluatorName":"綿越亮介記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":16,"rawLabel":"印は回らない","tier":"Tier5","rainMention":"言及なし","reason":"印は回らない"},{"evaluatorId":"CH09_01","channel":"サンスポZBAT!競馬","evaluatorName":"綿越亮介記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":6,"rawLabel":"印は回らない","tier":"Tier5","rainMention":"言及なし","reason":"印は回らない"},{"evaluatorId":"CH09_02","channel":"サンスポZBAT!競馬","evaluatorName":"板津雄志記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":4,"rawLabel":"本命候補①","tier":"Tier1","rainMention":"言及なし","reason":"接触ロス大・2戦目で大幅上昇"},{"evaluatorId":"CH09_02","channel":"サンスポZBAT!競馬","evaluatorName":"板津雄志記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":5,"rawLabel":"本命候補②","tier":"Tier2","rainMention":"言及なし","reason":"巨体で11.2-10.9差し切り"},{"evaluatorId":"CH09_02","channel":"サンスポZBAT!競馬","evaluatorName":"板津雄志記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":14,"rawLabel":"本命候補③","tier":"Tier3","rainMention":"言及なし","reason":"追走力と切れ味を兼備"},{"evaluatorId":"CH09_02","channel":"サンスポZBAT!競馬","evaluatorName":"板津雄志記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":10,"rawLabel":"印を打つ（高めの評価）","tier":"Tier4","rainMention":"言及なし","reason":"早仕掛けの厳しい競馬"},{"evaluatorId":"CH09_02","channel":"サンスポZBAT!競馬","evaluatorName":"板津雄志記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":2,"rawLabel":"印を打つ","tier":"Tier4","rainMention":"言及なし","reason":"京王杯は時計かかる馬場で優秀"},{"evaluatorId":"CH09_02","channel":"サンスポZBAT!競馬","evaluatorName":"板津雄志記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":12,"rawLabel":"印を打つ","tier":"Tier4","rainMention":"言及なし","reason":"1週前の伸び抜群"},{"evaluatorId":"CH09_02","channel":"サンスポZBAT!競馬","evaluatorName":"板津雄志記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":17,"rawLabel":"印を打つ（未確定）","tier":"Tier4","rainMention":"マイナス","reason":"速いペース未経験・良馬場向き"},{"evaluatorId":"CH09_02","channel":"サンスポZBAT!競馬","evaluatorName":"板津雄志記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":13,"rawLabel":"当落線上","tier":"Tier0","rainMention":"言及なし","reason":"デイリー杯は後半特化ラップ"},{"evaluatorId":"CH09_02","channel":"サンスポZBAT!競馬","evaluatorName":"板津雄志記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":8,"rawLabel":"印は回らない","tier":"Tier5","rainMention":"言及なし","reason":"キャリア6戦以上不振"},{"evaluatorId":"CH09_02","channel":"サンスポZBAT!競馬","evaluatorName":"板津雄志記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":9,"rawLabel":"印は回らない","tier":"Tier5","rainMention":"言及なし","reason":"印は回らない"},{"evaluatorId":"CH09_02","channel":"サンスポZBAT!競馬","evaluatorName":"板津雄志記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":7,"rawLabel":"印は回らない","tier":"Tier5","rainMention":"言及なし","reason":"印は回らない"},{"evaluatorId":"CH09_02","channel":"サンスポZBAT!競馬","evaluatorName":"板津雄志記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":18,"rawLabel":"印は回らない","tier":"Tier5","rainMention":"言及なし","reason":"印は回らない"},{"evaluatorId":"CH09_02","channel":"サンスポZBAT!競馬","evaluatorName":"板津雄志記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":1,"rawLabel":"印は回らない","tier":"Tier5","rainMention":"言及なし","reason":"印は回らない"},{"evaluatorId":"CH09_02","channel":"サンスポZBAT!競馬","evaluatorName":"板津雄志記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":11,"rawLabel":"印は回らない（現時点では無印）","tier":"Tier5","rainMention":"言及なし","reason":"前走逃げ馬不振データ"},{"evaluatorId":"CH09_02","channel":"サンスポZBAT!競馬","evaluatorName":"板津雄志記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":15,"rawLabel":"印は回らない","tier":"Tier5","rainMention":"言及なし","reason":"印は回らない"},{"evaluatorId":"CH09_02","channel":"サンスポZBAT!競馬","evaluatorName":"板津雄志記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":3,"rawLabel":"印は回らない","tier":"Tier5","rainMention":"言及なし","reason":"印は回らない"},{"evaluatorId":"CH09_02","channel":"サンスポZBAT!競馬","evaluatorName":"板津雄志記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":16,"rawLabel":"印は回らない","tier":"Tier5","rainMention":"言及なし","reason":"印は回らない"},{"evaluatorId":"CH09_02","channel":"サンスポZBAT!競馬","evaluatorName":"板津雄志記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":6,"rawLabel":"印は回らない","tier":"Tier5","rainMention":"言及なし","reason":"印は回らない"},{"evaluatorId":"CH10_01","channel":"粗品 Official Channel","evaluatorName":"生涯収支マイナス6億円君（粗品）","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":4,"rawLabel":"◎（本命）","tier":"Tier1","rainMention":"プラス","reason":"不利から2着・重馬場苦にせず"},{"evaluatorId":"CH10_01","channel":"粗品 Official Channel","evaluatorName":"生涯収支マイナス6億円君（粗品）","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":13,"rawLabel":"○（対抗）","tier":"Tier2","rainMention":"プラス","reason":"荒れた馬場をこなせそう"},{"evaluatorId":"CH10_01","channel":"粗品 Official Channel","evaluatorName":"生涯収支マイナス6億円君（粗品）","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":11,"rawLabel":"その他注目馬","tier":"Tier4","rainMention":"言及なし","reason":"買い目から外せない"},{"evaluatorId":"CH10_01","channel":"粗品 Official Channel","evaluatorName":"生涯収支マイナス6億円君（粗品）","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":14,"rawLabel":"その他注目馬（印は低い）","tier":"Tier4","rainMention":"言及なし","reason":"上がり最速2連勝・枠が外すぎ"},{"evaluatorId":"CH11_01","channel":"じゃいちゅ〜ぶ","evaluatorName":"じゃい","category":"YouTuber・分析系","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":14,"rawLabel":"◎（本命）","tier":"Tier1","rainMention":"言及なし","reason":"1勝クラス圧勝・右回りプラス"},{"evaluatorId":"CH11_01","channel":"じゃいちゅ〜ぶ","evaluatorName":"じゃい","category":"YouTuber・分析系","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":4,"rawLabel":"○（対抗）","tier":"Tier2","rainMention":"言及なし","reason":"前走は完全な負けではない"},{"evaluatorId":"CH11_01","channel":"じゃいちゅ〜ぶ","evaluatorName":"じゃい","category":"YouTuber・分析系","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":13,"rawLabel":"▲（単穴）","tier":"Tier3","rainMention":"言及なし","reason":"流れれば逆転可能"},{"evaluatorId":"CH11_01","channel":"じゃいちゅ〜ぶ","evaluatorName":"じゃい","category":"YouTuber・分析系","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":12,"rawLabel":"△（連下）","tier":"Tier4","rainMention":"言及なし","reason":"新馬戦の内容強い・早熟系"},{"evaluatorId":"CH11_01","channel":"じゃいちゅ〜ぶ","evaluatorName":"じゃい","category":"YouTuber・分析系","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":17,"rawLabel":"5番手評価","tier":"Tier4","rainMention":"言及なし","reason":"初右回り・外枠・テン乗り割引"},{"evaluatorId":"CH11_01","channel":"じゃいちゅ〜ぶ","evaluatorName":"じゃい","category":"YouTuber・分析系","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":11,"rawLabel":"押さえ候補","tier":"Tier4","rainMention":"言及なし","reason":"スロー逃げのみで危うさ"},{"evaluatorId":"CH11_01","channel":"じゃいちゅ〜ぶ","evaluatorName":"じゃい","category":"YouTuber・分析系","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":9,"rawLabel":"穴候補（元表記：カレカハウ）","tier":"Tier4","rainMention":"言及なし","reason":"穴で言うと面白い"},{"evaluatorId":"CH11_01","channel":"じゃいちゅ〜ぶ","evaluatorName":"じゃい","category":"YouTuber・分析系","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":10,"rawLabel":"押さえ候補","tier":"Tier4","rainMention":"言及なし","reason":"まあまあ押さえてもいい"},{"evaluatorId":"CH11_01","channel":"じゃいちゅ〜ぶ","evaluatorName":"じゃい","category":"YouTuber・分析系","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":2,"rawLabel":"消し（切っちゃおうかな）","tier":"Tier6","rainMention":"言及なし","reason":"切る予定と言及"},{"evaluatorId":"CH12_01","channel":"ウマキんグ","evaluatorName":"ナーツゴンニャー中井","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":13,"rawLabel":"◎（本命）88.5点","tier":"Tier1","rainMention":"言及なし","reason":"新馬戦優秀・能力最上位"},{"evaluatorId":"CH12_01","channel":"ウマキんグ","evaluatorName":"ナーツゴンニャー中井","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":17,"rawLabel":"85.4点","tier":"Tier2","rainMention":"言及なし","reason":"底を見せていない能力上位"},{"evaluatorId":"CH12_01","channel":"ウマキんグ","evaluatorName":"ナーツゴンニャー中井","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":14,"rawLabel":"84.9点","tier":"Tier3","rainMention":"言及なし","reason":"前走重賞級・調教ペガサス印"},{"evaluatorId":"CH12_01","channel":"ウマキんグ","evaluatorName":"ナーツゴンニャー中井","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":9,"rawLabel":"84.3点","tier":"Tier3","rainMention":"マイナス","reason":"秋明菊賞圧勝・高速馬場向き"},{"evaluatorId":"CH12_01","channel":"ウマキんグ","evaluatorName":"ナーツゴンニャー中井","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":12,"rawLabel":"81.3点","tier":"Tier3","rainMention":"言及なし","reason":"新馬圧勝・完成度高い"},{"evaluatorId":"CH12_01","channel":"ウマキんグ","evaluatorName":"ナーツゴンニャー中井","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":11,"rawLabel":"80.2点","tier":"Tier3","rainMention":"マイナス","reason":"能力上位だが揉まれ課題"},{"evaluatorId":"CH12_01","channel":"ウマキんグ","evaluatorName":"ナーツゴンニャー中井","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":10,"rawLabel":"76.3点","tier":"Tier0","rainMention":"プラス","reason":"80点未満"},{"evaluatorId":"CH12_01","channel":"ウマキんグ","evaluatorName":"ナーツゴンニャー中井","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":2,"rawLabel":"75.1点","tier":"Tier0","rainMention":"言及なし","reason":"80点未満"},{"evaluatorId":"CH12_01","channel":"ウマキんグ","evaluatorName":"ナーツゴンニャー中井","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":4,"rawLabel":"69.7点","tier":"Tier0","rainMention":"言及なし","reason":"80点未満"},{"evaluatorId":"CH12_01","channel":"ウマキんグ","evaluatorName":"ナーツゴンニャー中井","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":6,"rawLabel":"68.7点","tier":"Tier0","rainMention":"マイナス","reason":"80点未満"},{"evaluatorId":"CH12_01","channel":"ウマキんグ","evaluatorName":"ナーツゴンニャー中井","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":8,"rawLabel":"55.5点","tier":"Tier0","rainMention":"言及なし","reason":"80点未満"},{"evaluatorId":"CH12_01","channel":"ウマキんグ","evaluatorName":"ナーツゴンニャー中井","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":5,"rawLabel":"52.2点","tier":"Tier0","rainMention":"プラス","reason":"80点未満"},{"evaluatorId":"CH12_01","channel":"ウマキんグ","evaluatorName":"ナーツゴンニャー中井","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":7,"rawLabel":"41.1点","tier":"Tier0","rainMention":"言及なし","reason":"80点未満"},{"evaluatorId":"CH12_01","channel":"ウマキんグ","evaluatorName":"ナーツゴンニャー中井","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":18,"rawLabel":"39.2点","tier":"Tier0","rainMention":"プラス","reason":"80点未満"},{"evaluatorId":"CH12_01","channel":"ウマキんグ","evaluatorName":"ナーツゴンニャー中井","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":3,"rawLabel":"22.4点","tier":"Tier0","rainMention":"言及なし","reason":"80点未満"},{"evaluatorId":"CH12_01","channel":"ウマキんグ","evaluatorName":"ナーツゴンニャー中井","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":1,"rawLabel":"18.5点","tier":"Tier0","rainMention":"言及なし","reason":"80点未満"},{"evaluatorId":"CH12_01","channel":"ウマキんグ","evaluatorName":"ナーツゴンニャー中井","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":15,"rawLabel":"15.6点","tier":"Tier0","rainMention":"言及なし","reason":"80点未満"},{"evaluatorId":"CH12_01","channel":"ウマキんグ","evaluatorName":"ナーツゴンニャー中井","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":16,"rawLabel":"8.4点","tier":"Tier0","rainMention":"言及なし","reason":"80点未満"},{"evaluatorId":"CH12_02","channel":"ウマキんグ","evaluatorName":"イルマーマニー松浦","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":17,"rawLabel":"◎（本命）","tier":"Tier1","rainMention":"言及なし","reason":"人気馬で唯一高得点"},{"evaluatorId":"CH13_01","channel":"テレ東競馬チャンネル","evaluatorName":"キャプテン渡辺","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":5,"rawLabel":"◎（本命）","tier":"Tier1","rainMention":"言及なし","reason":"ベゴニア賞評価・大型馬・妙味"},{"evaluatorId":"CH13_01","channel":"テレ東競馬チャンネル","evaluatorName":"キャプテン渡辺","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":7,"rawLabel":"○・▲（相手本線）","tier":"Tier3","rainMention":"言及なし","reason":"東スポ杯経験・距離短縮プラス"},{"evaluatorId":"CH13_01","channel":"テレ東競馬チャンネル","evaluatorName":"キャプテン渡辺","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":8,"rawLabel":"○・▲（相手本線）","tier":"Tier3","rainMention":"プラス","reason":"距離短縮合う・雨プラス"},{"evaluatorId":"CH13_01","channel":"テレ東競馬チャンネル","evaluatorName":"キャプテン渡辺","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":2,"rawLabel":"△（自腹企画追加）","tier":"Tier4","rainMention":"言及なし","reason":"内枠が素晴らしい"},{"evaluatorId":"CH13_01","channel":"テレ東競馬チャンネル","evaluatorName":"キャプテン渡辺","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":12,"rawLabel":"△（自腹企画追加）","tier":"Tier4","rainMention":"言及なし","reason":"勝ちっぷり・2戦目上積み"},{"evaluatorId":"CH13_01","channel":"テレ東競馬チャンネル","evaluatorName":"キャプテン渡辺","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":4,"rawLabel":"自腹買い目から除外","tier":"Tier5","rainMention":"言及なし","reason":"人気上位を除外"},{"evaluatorId":"CH13_01","channel":"テレ東競馬チャンネル","evaluatorName":"キャプテン渡辺","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":11,"rawLabel":"自腹買い目から除外","tier":"Tier5","rainMention":"言及なし","reason":"デイリー杯のレベルに疑問"},{"evaluatorId":"CH13_01","channel":"テレ東競馬チャンネル","evaluatorName":"キャプテン渡辺","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":13,"rawLabel":"自腹買い目から除外","tier":"Tier5","rainMention":"言及なし","reason":"外枠・人気上位を除外"},{"evaluatorId":"CH13_01","channel":"テレ東競馬チャンネル","evaluatorName":"キャプテン渡辺","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":14,"rawLabel":"自腹買い目から除外","tier":"Tier5","rainMention":"言及なし","reason":"外枠・人気上位を除外"},{"evaluatorId":"CH13_01","channel":"テレ東競馬チャンネル","evaluatorName":"キャプテン渡辺","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":17,"rawLabel":"自腹買い目から除外","tier":"Tier5","rainMention":"言及なし","reason":"外枠・人気上位を除外"},{"evaluatorId":"CH13_02","channel":"テレ東競馬チャンネル","evaluatorName":"三嶋まりえ（東京スポーツ）","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":4,"rawLabel":"◎（本命）","tier":"Tier1","rainMention":"言及なし","reason":"内枠で器用に立ち回れる"},{"evaluatorId":"CH13_02","channel":"テレ東競馬チャンネル","evaluatorName":"三嶋まりえ（東京スポーツ）","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":13,"rawLabel":"○（対抗）","tier":"Tier2","rainMention":"言及なし","reason":"新馬戦完勝・逆転可能"},{"evaluatorId":"CH13_02","channel":"テレ東競馬チャンネル","evaluatorName":"三嶋まりえ（東京スポーツ）","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":14,"rawLabel":"▲（単穴）","tier":"Tier3","rainMention":"言及なし","reason":"切れ味強烈・陣営期待"},{"evaluatorId":"CH13_02","channel":"テレ東競馬チャンネル","evaluatorName":"三嶋まりえ（東京スポーツ）","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":2,"rawLabel":"△（4番手評価）","tier":"Tier4","rainMention":"言及なし","reason":"前走強い内容・内枠"},{"evaluatorId":"CH13_02","channel":"テレ東競馬チャンネル","evaluatorName":"三嶋まりえ（東京スポーツ）","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":8,"rawLabel":"△","tier":"Tier4","rainMention":"言及なし","reason":"△"},{"evaluatorId":"CH13_02","channel":"テレ東競馬チャンネル","evaluatorName":"三嶋まりえ（東京スポーツ）","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":9,"rawLabel":"△","tier":"Tier4","rainMention":"言及なし","reason":"△"},{"evaluatorId":"CH13_02","channel":"テレ東競馬チャンネル","evaluatorName":"三嶋まりえ（東京スポーツ）","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":10,"rawLabel":"△","tier":"Tier4","rainMention":"言及なし","reason":"△"},{"evaluatorId":"CH13_02","channel":"テレ東競馬チャンネル","evaluatorName":"三嶋まりえ（東京スポーツ）","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":11,"rawLabel":"△（人気ほどの差はない）","tier":"Tier4","rainMention":"言及なし","reason":"外を回される懸念"},{"evaluatorId":"CH13_02","channel":"テレ東競馬チャンネル","evaluatorName":"三嶋まりえ（東京スポーツ）","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":17,"rawLabel":"全く入っていない","tier":"Tier6","rainMention":"言及なし","reason":"買い目に全く入れていない"},{"evaluatorId":"CH14_01","channel":"東スポレースチャンネル","evaluatorName":"田原成貴（元騎手）","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":4,"rawLabel":"1着予想","tier":"Tier1","rainMention":"言及なし","reason":"好位で折り合い叩き合い制す"},{"evaluatorId":"CH14_01","channel":"東スポレースチャンネル","evaluatorName":"田原成貴（元騎手）","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":11,"rawLabel":"2着予想","tier":"Tier2","rainMention":"マイナス","reason":"外め3番手で粘り込む・馬場心配"},{"evaluatorId":"CH14_01","channel":"東スポレースチャンネル","evaluatorName":"田原成貴（元騎手）","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":2,"rawLabel":"3着予想（筆頭）","tier":"Tier3","rainMention":"言及なし","reason":"直線で間を割って迫る"},{"evaluatorId":"CH14_01","channel":"東スポレースチャンネル","evaluatorName":"田原成貴（元騎手）","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":13,"rawLabel":"その他の3着候補","tier":"Tier4","rainMention":"言及なし","reason":"3着候補"},{"evaluatorId":"CH14_01","channel":"東スポレースチャンネル","evaluatorName":"田原成貴（元騎手）","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":12,"rawLabel":"その他の3着候補","tier":"Tier4","rainMention":"言及なし","reason":"3着候補"},{"evaluatorId":"CH14_01","channel":"東スポレースチャンネル","evaluatorName":"田原成貴（元騎手）","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":14,"rawLabel":"その他の3着候補","tier":"Tier4","rainMention":"言及なし","reason":"3着候補"},{"evaluatorId":"CH14_01","channel":"東スポレースチャンネル","evaluatorName":"田原成貴（元騎手）","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":17,"rawLabel":"その他の3着候補","tier":"Tier4","rainMention":"言及なし","reason":"3着候補"},{"evaluatorId":"CH14_01","channel":"東スポレースチャンネル","evaluatorName":"田原成貴（元騎手）","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":5,"rawLabel":"穴馬","tier":"Tier4","rainMention":"言及なし","reason":"イッペイと迷った末の穴"},{"evaluatorId":"CH14_02","channel":"東スポレースチャンネル","evaluatorName":"赤城真理子（大阪スポーツ記者）","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":4,"rawLabel":"◎（本命）","tier":"Tier1","rainMention":"言及なし","reason":"能力の証・追い切り絶好調"},{"evaluatorId":"CH14_02","channel":"東スポレースチャンネル","evaluatorName":"赤城真理子（大阪スポーツ記者）","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":8,"rawLabel":"○（対抗 / 穴）","tier":"Tier2","rainMention":"プラス","reason":"キャリア豊富・重馬場経験"},{"evaluatorId":"CH14_02","channel":"東スポレースチャンネル","evaluatorName":"赤城真理子（大阪スポーツ記者）","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":12,"rawLabel":"3番手候補（▲相当）","tier":"Tier3","rainMention":"言及なし","reason":"新馬戦内容と自在性"},{"evaluatorId":"CH14_02","channel":"東スポレースチャンネル","evaluatorName":"赤城真理子（大阪スポーツ記者）","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":16,"rawLabel":"穴馬","tier":"Tier4","rainMention":"プラス","reason":"重馬場でパワーが生きれば"},{"evaluatorId":"CH14_02","channel":"東スポレースチャンネル","evaluatorName":"赤城真理子（大阪スポーツ記者）","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":5,"rawLabel":"印を回している","tier":"Tier4","rainMention":"言及なし","reason":"印を回している"},{"evaluatorId":"CH15_01","channel":"しろクロ競馬","evaluatorName":"クロサキ","category":"YouTuber・分析系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":13,"rawLabel":"注目馬・追い切りBEST（本命候補）","tier":"Tier1","rainMention":"プラス","reason":"力負けでなく阪神で逆転可能"},{"evaluatorId":"CH15_01","channel":"しろクロ競馬","evaluatorName":"クロサキ","category":"YouTuber・分析系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":17,"rawLabel":"プラス1データ注目馬","tier":"Tier4","rainMention":"言及なし","reason":"早生まれ・決め手優秀"},{"evaluatorId":"CH15_01","channel":"しろクロ競馬","evaluatorName":"クロサキ","category":"YouTuber・分析系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":4,"rawLabel":"穴馬ベスト3 第1位","tier":"Tier2","rainMention":"プラス","reason":"雨で渋ればチャンス大"},{"evaluatorId":"CH15_01","channel":"しろクロ競馬","evaluatorName":"クロサキ","category":"YouTuber・分析系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":12,"rawLabel":"穴馬ベスト3 第2位","tier":"Tier3","rainMention":"言及なし","reason":"1週前で成長あり"},{"evaluatorId":"CH15_01","channel":"しろクロ競馬","evaluatorName":"クロサキ","category":"YouTuber・分析系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":14,"rawLabel":"穴馬ベスト3 第3位","tier":"Tier3","rainMention":"言及なし","reason":"底を見せず人気がない"},{"evaluatorId":"CH15_01","channel":"しろクロ競馬","evaluatorName":"クロサキ","category":"YouTuber・分析系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":10,"rawLabel":"その他の注目馬","tier":"Tier4","rainMention":"プラス","reason":"雨で渋れば前進"},{"evaluatorId":"CH15_01","channel":"しろクロ競馬","evaluatorName":"クロサキ","category":"YouTuber・分析系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":11,"rawLabel":"買いたくない人気馬","tier":"Tier5","rainMention":"言及なし","reason":"スロー逃げ切りの恩恵"},{"evaluatorId":"CH15_01","channel":"しろクロ競馬","evaluatorName":"クロサキ","category":"YouTuber・分析系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":2,"rawLabel":"買いたくない人気馬","tier":"Tier5","rainMention":"言及なし","reason":"京王杯の中身が強くない"},{"evaluatorId":"CH15_02","channel":"しろクロ競馬","evaluatorName":"しろNo.1","category":"YouTuber・分析系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":4,"rawLabel":"☆（穴馬推奨）","tier":"Tier4","rainMention":"言及なし","reason":"穴馬推奨"},{"evaluatorId":"CH15_02","channel":"しろクロ競馬","evaluatorName":"しろNo.1","category":"YouTuber・分析系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":12,"rawLabel":"☆（穴馬推奨）","tier":"Tier4","rainMention":"言及なし","reason":"穴馬推奨"},{"evaluatorId":"CH16_01","channel":"競馬ゆっくり","evaluatorName":"競馬ゆっくり","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":2,"rawLabel":"◎（本命）","tier":"Tier1","rainMention":"プラス","reason":"絶好枠・渋った洋芝向き"},{"evaluatorId":"CH16_01","channel":"競馬ゆっくり","evaluatorName":"競馬ゆっくり","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":12,"rawLabel":"○（対抗）","tier":"Tier2","rainMention":"言及なし","reason":"唯一の大物候補"},{"evaluatorId":"CH16_01","channel":"競馬ゆっくり","evaluatorName":"競馬ゆっくり","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":11,"rawLabel":"消し","tier":"Tier6","rainMention":"言及なし","reason":"6枠バイアス不利・ペース疑問"},{"evaluatorId":"CH16_01","channel":"競馬ゆっくり","evaluatorName":"競馬ゆっくり","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":13,"rawLabel":"消し","tier":"Tier6","rainMention":"言及なし","reason":"7枠バイアス不利"},{"evaluatorId":"CH16_01","channel":"競馬ゆっくり","evaluatorName":"競馬ゆっくり","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":10,"rawLabel":"消し","tier":"Tier6","rainMention":"言及なし","reason":"馬場適性不安・新潟組危険"},{"evaluatorId":"CH16_01","channel":"競馬ゆっくり","evaluatorName":"競馬ゆっくり","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":17,"rawLabel":"消し","tier":"Tier6","rainMention":"言及なし","reason":"新潟組の危険性・大外枠"},{"evaluatorId":"CH16_01","channel":"競馬ゆっくり","evaluatorName":"競馬ゆっくり","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":8,"rawLabel":"消し","tier":"Tier6","rainMention":"言及なし","reason":"先行勢と喧嘩の可能性"},{"evaluatorId":"CH16_01","channel":"競馬ゆっくり","evaluatorName":"競馬ゆっくり","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":4,"rawLabel":"消し","tier":"Tier6","rainMention":"言及なし","reason":"サウジRC中途半端・内枠厳しい"},{"evaluatorId":"CH17_01","channel":"亀谷敬正の競馬血統辞典","evaluatorName":"亀谷敬正","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":11,"rawLabel":"収録時点での注目馬","tier":"Tier2","rainMention":"言及なし","reason":"勝ち馬と同じ配合パターン"},{"evaluatorId":"CH18_01","channel":"競馬予想SNSウマニティ","evaluatorName":"スガダイ","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":13,"rawLabel":"注目馬3頭","tier":"Tier2","rainMention":"プラス","reason":"新馬戦優秀・渋った馬場向き牝系"},{"evaluatorId":"CH18_01","channel":"競馬予想SNSウマニティ","evaluatorName":"スガダイ","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":14,"rawLabel":"注目馬3頭","tier":"Tier2","rainMention":"言及なし","reason":"底を見せていない・距離延長OK"},{"evaluatorId":"CH18_01","channel":"競馬予想SNSウマニティ","evaluatorName":"スガダイ","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":9,"rawLabel":"注目馬3頭","tier":"Tier2","rainMention":"言及なし","reason":"距離延長プラス・馬場不問"},{"evaluatorId":"CH18_01","channel":"競馬予想SNSウマニティ","evaluatorName":"スガダイ","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":4,"rawLabel":"プラスアルファ（押さえ）","tier":"Tier4","rainMention":"言及なし","reason":"押さえ"},{"evaluatorId":"CH18_01","channel":"競馬予想SNSウマニティ","evaluatorName":"スガダイ","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":10,"rawLabel":"プラスアルファ（押さえ）","tier":"Tier4","rainMention":"言及なし","reason":"押さえ"},{"evaluatorId":"CH18_01","channel":"競馬予想SNSウマニティ","evaluatorName":"スガダイ","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":5,"rawLabel":"プラスアルファ（押さえ）","tier":"Tier4","rainMention":"言及なし","reason":"コントレイル産駒で押さえまで"},{"evaluatorId":"CH18_01","channel":"競馬予想SNSウマニティ","evaluatorName":"スガダイ","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":12,"rawLabel":"プラスアルファ（押さえ）","tier":"Tier4","rainMention":"言及なし","reason":"押さえ"},{"evaluatorId":"CH18_01","channel":"競馬予想SNSウマニティ","evaluatorName":"スガダイ","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":11,"rawLabel":"パス / 軽視","tier":"Tier5","rainMention":"言及なし","reason":"スロー単騎逃げの恩恵大"},{"evaluatorId":"CH18_01","channel":"競馬予想SNSウマニティ","evaluatorName":"スガダイ","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":2,"rawLabel":"パス / 軽視","tier":"Tier5","rainMention":"言及なし","reason":"1500mがギリギリ"},{"evaluatorId":"CH18_01","channel":"競馬予想SNSウマニティ","evaluatorName":"スガダイ","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":17,"rawLabel":"パス / 軽視","tier":"Tier5","rainMention":"言及なし","reason":"相手の早仕掛けに助けられた"},{"evaluatorId":"CH18_02","channel":"競馬予想SNSウマニティ","evaluatorName":"ヒノくん（日野竜二）","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":13,"rawLabel":"注目馬3頭","tier":"Tier2","rainMention":"言及なし","reason":"直線の脚が勝ち馬以上"},{"evaluatorId":"CH18_02","channel":"競馬予想SNSウマニティ","evaluatorName":"ヒノくん（日野竜二）","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":14,"rawLabel":"注目馬3頭","tier":"Tier2","rainMention":"言及なし","reason":"好位から溜めて差せる"},{"evaluatorId":"CH18_02","channel":"競馬予想SNSウマニティ","evaluatorName":"ヒノくん（日野竜二）","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":5,"rawLabel":"注目馬3頭","tier":"Tier2","rainMention":"言及なし","reason":"大型馬ながら器用"},{"evaluatorId":"CH18_02","channel":"競馬予想SNSウマニティ","evaluatorName":"ヒノくん（日野竜二）","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":4,"rawLabel":"プラスアルファ（押さえ）","tier":"Tier4","rainMention":"言及なし","reason":"押さえ"},{"evaluatorId":"CH18_02","channel":"競馬予想SNSウマニティ","evaluatorName":"ヒノくん（日野竜二）","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":7,"rawLabel":"プラスアルファ（押さえ）","tier":"Tier4","rainMention":"言及なし","reason":"中距離で強い馬と戦った経験"},{"evaluatorId":"CH18_02","channel":"競馬予想SNSウマニティ","evaluatorName":"ヒノくん（日野竜二）","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":12,"rawLabel":"プラスアルファ（押さえ）","tier":"Tier4","rainMention":"言及なし","reason":"押さえ"},{"evaluatorId":"CH18_02","channel":"競馬予想SNSウマニティ","evaluatorName":"ヒノくん（日野竜二）","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":9,"rawLabel":"軽視馬（買わない馬）","tier":"Tier6","rainMention":"言及なし","reason":"手薄メンバーと追い風の恩恵"},{"evaluatorId":"CH18_02","channel":"競馬予想SNSウマニティ","evaluatorName":"ヒノくん（日野竜二）","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":11,"rawLabel":"軽視馬（買わない馬）","tier":"Tier6","rainMention":"言及なし","reason":"買わない馬"},{"evaluatorId":"CH18_02","channel":"競馬予想SNSウマニティ","evaluatorName":"ヒノくん（日野竜二）","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":2,"rawLabel":"軽視馬（買わない馬）","tier":"Tier6","rainMention":"言及なし","reason":"買わない馬"},{"evaluatorId":"CH18_02","channel":"競馬予想SNSウマニティ","evaluatorName":"ヒノくん（日野竜二）","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":17,"rawLabel":"軽視馬（買わない馬）","tier":"Tier6","rainMention":"言及なし","reason":"買わない馬"},{"evaluatorId":"CH19_01","channel":"競馬大学","evaluatorName":"あり","category":"YouTuber・分析系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":11,"rawLabel":"総合評価S（絶対買いたい馬）","tier":"Tier1","rainMention":"言及なし","reason":"阪神芝1600m2戦2勝"},{"evaluatorId":"CH19_01","channel":"競馬大学","evaluatorName":"あり","category":"YouTuber・分析系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":13,"rawLabel":"総合評価A（絶対買いたい馬）","tier":"Tier2","rainMention":"言及なし","reason":"デイリー杯0.1秒差2着"},{"evaluatorId":"CH19_01","channel":"競馬大学","evaluatorName":"あり","category":"YouTuber・分析系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":2,"rawLabel":"総合評価A（絶対買いたい馬）","tier":"Tier2","rainMention":"言及なし","reason":"3戦異なる展開を勝ち切る"},{"evaluatorId":"CH19_01","channel":"競馬大学","evaluatorName":"あり","category":"YouTuber・分析系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":4,"rawLabel":"総合評価B（有力馬）","tier":"Tier4","rainMention":"言及なし","reason":"異なるコースで好走"},{"evaluatorId":"CH19_01","channel":"競馬大学","evaluatorName":"あり","category":"YouTuber・分析系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":8,"rawLabel":"総合評価C（有力馬）","tier":"Tier5","rainMention":"言及なし","reason":"初の1600mの流れが鍵"},{"evaluatorId":"CH19_01","channel":"競馬大学","evaluatorName":"あり","category":"YouTuber・分析系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":10,"rawLabel":"総合評価C（有力馬）","tier":"Tier5","rainMention":"言及なし","reason":"4か月ぶり・初右回り"},{"evaluatorId":"CH19_01","channel":"競馬大学","evaluatorName":"あり","category":"YouTuber・分析系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":17,"rawLabel":"総合評価C（有力馬）","tier":"Tier5","rainMention":"言及なし","reason":"4か月ぶり・初右回り"},{"evaluatorId":"CH20_01","channel":"競馬の大根おろし","evaluatorName":"大根おろし","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":11,"rawLabel":"◎（本命）","tier":"Tier1","rainMention":"プラス","reason":"デイリー杯勝ち馬・渋馬場に最適"},{"evaluatorId":"CH20_01","channel":"競馬の大根おろし","evaluatorName":"大根おろし","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":2,"rawLabel":"割引評価（人気馬）","tier":"Tier5","rainMention":"言及なし","reason":"関東馬で輸送不安"},{"evaluatorId":"CH20_01","channel":"競馬の大根おろし","evaluatorName":"大根おろし","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":4,"rawLabel":"割引評価（人気馬）","tier":"Tier5","rainMention":"言及なし","reason":"関東馬で輸送不安"},{"evaluatorId":"CH21_01","channel":"唯一無二の馬券師 弥永明郎","evaluatorName":"弥永明郎","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":4,"rawLabel":"本命候補（勝つのはこの2頭のどちらか）","tier":"Tier1","rainMention":"言及なし","reason":"競馬が上手く調教抜群"},{"evaluatorId":"CH21_01","channel":"唯一無二の馬券師 弥永明郎","evaluatorName":"弥永明郎","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":12,"rawLabel":"本命候補（勝つのはこの2頭のどちらか）","tier":"Tier1","rainMention":"言及なし","reason":"能力・ポテンシャルNo.1"},{"evaluatorId":"CH21_01","channel":"唯一無二の馬券師 弥永明郎","evaluatorName":"弥永明郎","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":13,"rawLabel":"上位3頭の残り1頭（有力）","tier":"Tier3","rainMention":"言及なし","reason":"馬体にボリューム・弾んで切れる"},{"evaluatorId":"CH21_01","channel":"唯一無二の馬券師 弥永明郎","evaluatorName":"弥永明郎","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":8,"rawLabel":"一歩引く評価","tier":"Tier4","rainMention":"言及なし","reason":"調教VTRの迫力が落ち評価下げ"},{"evaluatorId":"CH21_01","channel":"唯一無二の馬券師 弥永明郎","evaluatorName":"弥永明郎","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":18,"rawLabel":"展開・馬場ハマり押さえ","tier":"Tier4","rainMention":"言及なし","reason":"パワー型"},{"evaluatorId":"CH21_01","channel":"唯一無二の馬券師 弥永明郎","evaluatorName":"弥永明郎","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":5,"rawLabel":"展開・馬場ハマり押さえ","tier":"Tier4","rainMention":"言及なし","reason":"前崩れなら"},{"evaluatorId":"CH21_01","channel":"唯一無二の馬券師 弥永明郎","evaluatorName":"弥永明郎","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":11,"rawLabel":"軽視・厳しい評価","tier":"Tier5","rainMention":"言及なし","reason":"スケール感なし・急坂厳しい"},{"evaluatorId":"CH21_01","channel":"唯一無二の馬券師 弥永明郎","evaluatorName":"弥永明郎","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":2,"rawLabel":"軽視・厳しい評価","tier":"Tier5","rainMention":"言及なし","reason":"距離と底力が未信用"},{"evaluatorId":"CH21_01","channel":"唯一無二の馬券師 弥永明郎","evaluatorName":"弥永明郎","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":17,"rawLabel":"軽視・厳しい評価（買えない）","tier":"Tier6","rainMention":"言及なし","reason":"引っかかり操縦困難"},{"evaluatorId":"CH21_01","channel":"唯一無二の馬券師 弥永明郎","evaluatorName":"弥永明郎","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":14,"rawLabel":"軽視・厳しい評価","tier":"Tier5","rainMention":"言及なし","reason":"上がり33秒台決着は厳しい"},{"evaluatorId":"CH21_01","channel":"唯一無二の馬券師 弥永明郎","evaluatorName":"弥永明郎","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":9,"rawLabel":"現状厳しい・見送り","tier":"Tier5","rainMention":"言及なし","reason":"現状厳しい"},{"evaluatorId":"CH21_01","channel":"唯一無二の馬券師 弥永明郎","evaluatorName":"弥永明郎","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":7,"rawLabel":"現状厳しい・見送り","tier":"Tier5","rainMention":"言及なし","reason":"現状厳しい"},{"evaluatorId":"CH21_01","channel":"唯一無二の馬券師 弥永明郎","evaluatorName":"弥永明郎","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":10,"rawLabel":"現状厳しい・見送り","tier":"Tier5","rainMention":"言及なし","reason":"現状厳しい"},{"evaluatorId":"CH21_01","channel":"唯一無二の馬券師 弥永明郎","evaluatorName":"弥永明郎","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":1,"rawLabel":"現状厳しい・見送り","tier":"Tier5","rainMention":"言及なし","reason":"現状厳しい"},{"evaluatorId":"CH21_01","channel":"唯一無二の馬券師 弥永明郎","evaluatorName":"弥永明郎","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":3,"rawLabel":"現状厳しい・見送り","tier":"Tier5","rainMention":"言及なし","reason":"現状厳しい"},{"evaluatorId":"CH21_01","channel":"唯一無二の馬券師 弥永明郎","evaluatorName":"弥永明郎","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":16,"rawLabel":"現状厳しい・見送り","tier":"Tier5","rainMention":"言及なし","reason":"現状厳しい"},{"evaluatorId":"CH21_01","channel":"唯一無二の馬券師 弥永明郎","evaluatorName":"弥永明郎","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":6,"rawLabel":"現状厳しい・見送り","tier":"Tier5","rainMention":"言及なし","reason":"現状厳しい"},{"evaluatorId":"CH21_01","channel":"唯一無二の馬券師 弥永明郎","evaluatorName":"弥永明郎","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":15,"rawLabel":"再確認予定","tier":"Tier0","rainMention":"言及なし","reason":"再確認予定"},{"evaluatorId":"CH22_01","channel":"BAKUN!?（馬キュン☆Zoom！）","evaluatorName":"安田和博","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":11,"rawLabel":"◎","tier":"Tier1","rainMention":"言及なし","reason":"金カメ系該当・阪神マイル2勝"},{"evaluatorId":"CH22_01","channel":"BAKUN!?（馬キュン☆Zoom！）","evaluatorName":"安田和博","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":14,"rawLabel":"○","tier":"Tier2","rainMention":"言及なし","reason":"○"},{"evaluatorId":"CH22_01","channel":"BAKUN!?（馬キュン☆Zoom！）","evaluatorName":"安田和博","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":9,"rawLabel":"▲","tier":"Tier3","rainMention":"言及なし","reason":"▲"},{"evaluatorId":"CH22_01","channel":"BAKUN!?（馬キュン☆Zoom！）","evaluatorName":"安田和博","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":3,"rawLabel":"△（元表記：馬番のみ）","tier":"Tier4","rainMention":"言及なし","reason":"△"},{"evaluatorId":"CH22_01","channel":"BAKUN!?（馬キュン☆Zoom！）","evaluatorName":"安田和博","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":4,"rawLabel":"△","tier":"Tier4","rainMention":"言及なし","reason":"△"},{"evaluatorId":"CH22_01","channel":"BAKUN!?（馬キュン☆Zoom！）","evaluatorName":"安田和博","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":6,"rawLabel":"△","tier":"Tier4","rainMention":"言及なし","reason":"△"},{"evaluatorId":"CH22_01","channel":"BAKUN!?（馬キュン☆Zoom！）","evaluatorName":"安田和博","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":13,"rawLabel":"△","tier":"Tier4","rainMention":"言及なし","reason":"△"},{"evaluatorId":"CH22_01","channel":"BAKUN!?（馬キュン☆Zoom！）","evaluatorName":"安田和博","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":1,"rawLabel":"絶対に来ない馬（企画指名）","tier":"Tier6","rainMention":"言及なし","reason":"絶対に来ない馬"},{"evaluatorId":"CH22_02","channel":"BAKUN!?（馬キュン☆Zoom！）","evaluatorName":"じゃい","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":1,"horseNo":14,"rawLabel":"◎","tier":"Tier1","rainMention":"言及なし","reason":"前走3着馬比較で0.4秒速い"},{"evaluatorId":"CH22_02","channel":"BAKUN!?（馬キュン☆Zoom！）","evaluatorName":"じゃい","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":1,"horseNo":4,"rawLabel":"○","tier":"Tier2","rainMention":"言及なし","reason":"○"},{"evaluatorId":"CH22_02","channel":"BAKUN!?（馬キュン☆Zoom！）","evaluatorName":"じゃい","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":1,"horseNo":13,"rawLabel":"▲","tier":"Tier3","rainMention":"言及なし","reason":"▲"},{"evaluatorId":"CH22_02","channel":"BAKUN!?（馬キュン☆Zoom！）","evaluatorName":"じゃい","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":1,"horseNo":9,"rawLabel":"△","tier":"Tier4","rainMention":"言及なし","reason":"△"},{"evaluatorId":"CH22_02","channel":"BAKUN!?（馬キュン☆Zoom！）","evaluatorName":"じゃい","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":1,"horseNo":11,"rawLabel":"△","tier":"Tier4","rainMention":"言及なし","reason":"△"},{"evaluatorId":"CH22_02","channel":"BAKUN!?（馬キュン☆Zoom！）","evaluatorName":"じゃい","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":1,"horseNo":12,"rawLabel":"△","tier":"Tier4","rainMention":"言及なし","reason":"△"},{"evaluatorId":"CH22_02","channel":"BAKUN!?（馬キュン☆Zoom！）","evaluatorName":"じゃい","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":1,"horseNo":17,"rawLabel":"△","tier":"Tier4","rainMention":"言及なし","reason":"△"},{"evaluatorId":"CH22_02","channel":"BAKUN!?（馬キュン☆Zoom！）","evaluatorName":"じゃい","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":1,"horseNo":2,"rawLabel":"消し","tier":"Tier6","rainMention":"言及なし","reason":"消し"},{"evaluatorId":"CH22_02","channel":"BAKUN!?（馬キュン☆Zoom！）","evaluatorName":"じゃい","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":1,"horseNo":15,"rawLabel":"絶対に来ない馬（企画指名）","tier":"Tier6","rainMention":"言及なし","reason":"絶対に来ない馬"},{"evaluatorId":"CH22_03","channel":"BAKUN!?（馬キュン☆Zoom！）","evaluatorName":"土井よしお","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":14,"rawLabel":"◎","tier":"Tier1","rainMention":"言及なし","reason":"前走控えて楽勝・距離延長OK"},{"evaluatorId":"CH22_03","channel":"BAKUN!?（馬キュン☆Zoom！）","evaluatorName":"土井よしお","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":13,"rawLabel":"○","tier":"Tier2","rainMention":"言及なし","reason":"○"},{"evaluatorId":"CH22_03","channel":"BAKUN!?（馬キュン☆Zoom！）","evaluatorName":"土井よしお","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":10,"rawLabel":"▲","tier":"Tier3","rainMention":"言及なし","reason":"武豊騎乗"},{"evaluatorId":"CH22_03","channel":"BAKUN!?（馬キュン☆Zoom！）","evaluatorName":"土井よしお","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":2,"rawLabel":"△","tier":"Tier4","rainMention":"言及なし","reason":"△"},{"evaluatorId":"CH22_03","channel":"BAKUN!?（馬キュン☆Zoom！）","evaluatorName":"土井よしお","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":8,"rawLabel":"△（元表記：馬番のみ）","tier":"Tier4","rainMention":"言及なし","reason":"△"},{"evaluatorId":"CH22_03","channel":"BAKUN!?（馬キュン☆Zoom！）","evaluatorName":"土井よしお","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":11,"rawLabel":"△","tier":"Tier4","rainMention":"言及なし","reason":"△"},{"evaluatorId":"CH22_03","channel":"BAKUN!?（馬キュン☆Zoom！）","evaluatorName":"土井よしお","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":4,"rawLabel":"消し","tier":"Tier6","rainMention":"言及なし","reason":"消し"},{"evaluatorId":"CH22_03","channel":"BAKUN!?（馬キュン☆Zoom！）","evaluatorName":"土井よしお","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":17,"rawLabel":"消し／絶対に来ない馬（企画指名）","tier":"Tier6","rainMention":"言及なし","reason":"消し＋絶対に来ない馬"},{"evaluatorId":"CH22_04","channel":"BAKUN!?（馬キュン☆Zoom！）","evaluatorName":"HAMACHI","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":14,"rawLabel":"◎","tier":"Tier1","rainMention":"言及なし","reason":"上がり33秒2・新馬戦加速ラップ"},{"evaluatorId":"CH22_04","channel":"BAKUN!?（馬キュン☆Zoom！）","evaluatorName":"HAMACHI","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":9,"rawLabel":"○","tier":"Tier2","rainMention":"言及なし","reason":"上がり32秒8"},{"evaluatorId":"CH22_04","channel":"BAKUN!?（馬キュン☆Zoom！）","evaluatorName":"HAMACHI","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":12,"rawLabel":"▲","tier":"Tier3","rainMention":"言及なし","reason":"▲"},{"evaluatorId":"CH22_04","channel":"BAKUN!?（馬キュン☆Zoom！）","evaluatorName":"HAMACHI","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":6,"rawLabel":"△","tier":"Tier4","rainMention":"言及なし","reason":"△"},{"evaluatorId":"CH22_04","channel":"BAKUN!?（馬キュン☆Zoom！）","evaluatorName":"HAMACHI","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":11,"rawLabel":"△","tier":"Tier4","rainMention":"言及なし","reason":"△"},{"evaluatorId":"CH22_04","channel":"BAKUN!?（馬キュン☆Zoom！）","evaluatorName":"HAMACHI","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":18,"rawLabel":"△（元表記：馬番のみ）","tier":"Tier4","rainMention":"言及なし","reason":"△"},{"evaluatorId":"CH22_04","channel":"BAKUN!?（馬キュン☆Zoom！）","evaluatorName":"HAMACHI","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":2,"rawLabel":"雨予報で買い目に追加","tier":"Tier4","rainMention":"プラス","reason":"雨予報で買い目に追加"},{"evaluatorId":"CH22_04","channel":"BAKUN!?（馬キュン☆Zoom！）","evaluatorName":"HAMACHI","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":4,"rawLabel":"消し","tier":"Tier6","rainMention":"言及なし","reason":"消し"},{"evaluatorId":"CH22_04","channel":"BAKUN!?（馬キュン☆Zoom！）","evaluatorName":"HAMACHI","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":11,"rawLabel":"絶対に来ない馬（1番人気チャレンジ）","tier":"Tier6","rainMention":"言及なし","reason":"企画で1番人気を指名"},{"evaluatorId":"CH22_05","channel":"BAKUN!?（馬キュン☆Zoom！）","evaluatorName":"吉岡哲哉（競馬ブック）","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":11,"rawLabel":"◎","tier":"Tier1","rainMention":"言及なし","reason":"L400mラップ優秀・名門牝系"},{"evaluatorId":"CH22_05","channel":"BAKUN!?（馬キュン☆Zoom！）","evaluatorName":"吉岡哲哉（競馬ブック）","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":13,"rawLabel":"○","tier":"Tier2","rainMention":"言及なし","reason":"○"},{"evaluatorId":"CH22_05","channel":"BAKUN!?（馬キュン☆Zoom！）","evaluatorName":"吉岡哲哉（競馬ブック）","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":17,"rawLabel":"▲","tier":"Tier3","rainMention":"言及なし","reason":"▲"},{"evaluatorId":"CH22_05","channel":"BAKUN!?（馬キュン☆Zoom！）","evaluatorName":"吉岡哲哉（競馬ブック）","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":2,"rawLabel":"△","tier":"Tier4","rainMention":"言及なし","reason":"△"},{"evaluatorId":"CH22_05","channel":"BAKUN!?（馬キュン☆Zoom！）","evaluatorName":"吉岡哲哉（競馬ブック）","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":4,"rawLabel":"△","tier":"Tier4","rainMention":"言及なし","reason":"△"},{"evaluatorId":"CH22_05","channel":"BAKUN!?（馬キュン☆Zoom！）","evaluatorName":"吉岡哲哉（競馬ブック）","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":12,"rawLabel":"△","tier":"Tier4","rainMention":"言及なし","reason":"△"},{"evaluatorId":"CH22_05","channel":"BAKUN!?（馬キュン☆Zoom！）","evaluatorName":"吉岡哲哉（競馬ブック）","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":14,"rawLabel":"△","tier":"Tier4","rainMention":"言及なし","reason":"△"},{"evaluatorId":"CH22_06","channel":"BAKUN!?（馬キュン☆Zoom！）","evaluatorName":"久保木正則（日刊競馬）","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":4,"rawLabel":"◎","tier":"Tier1","rainMention":"言及なし","reason":"◎"},{"evaluatorId":"CH22_06","channel":"BAKUN!?（馬キュン☆Zoom！）","evaluatorName":"久保木正則（日刊競馬）","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":14,"rawLabel":"○","tier":"Tier2","rainMention":"言及なし","reason":"○"},{"evaluatorId":"CH22_06","channel":"BAKUN!?（馬キュン☆Zoom！）","evaluatorName":"久保木正則（日刊競馬）","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":5,"rawLabel":"▲","tier":"Tier3","rainMention":"言及なし","reason":"▲"},{"evaluatorId":"CH22_06","channel":"BAKUN!?（馬キュン☆Zoom！）","evaluatorName":"久保木正則（日刊競馬）","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":3,"rawLabel":"△（元表記：馬番のみ）","tier":"Tier4","rainMention":"言及なし","reason":"△"},{"evaluatorId":"CH22_06","channel":"BAKUN!?（馬キュン☆Zoom！）","evaluatorName":"久保木正則（日刊競馬）","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":6,"rawLabel":"△","tier":"Tier4","rainMention":"言及なし","reason":"△"},{"evaluatorId":"CH22_06","channel":"BAKUN!?（馬キュン☆Zoom！）","evaluatorName":"久保木正則（日刊競馬）","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":11,"rawLabel":"△","tier":"Tier4","rainMention":"言及なし","reason":"△"},{"evaluatorId":"CH22_06","channel":"BAKUN!?（馬キュン☆Zoom！）","evaluatorName":"久保木正則（日刊競馬）","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":12,"rawLabel":"△","tier":"Tier4","rainMention":"言及なし","reason":"△"},{"evaluatorId":"CH23_01","channel":"うまピヨ競馬ちゃんねる","evaluatorName":"ハムスター「栄一」","category":"エンタメ・サイン・動物","stance":"最終結論","isDuplicate":0,"horseNo":17,"rawLabel":"栄一1頭目（本命）","tier":"Tier1","rainMention":"言及なし","reason":"お豆腐スナックを最初に選択"},{"evaluatorId":"CH23_01","channel":"うまピヨ競馬ちゃんねる","evaluatorName":"ハムスター「栄一」","category":"エンタメ・サイン・動物","stance":"最終結論","isDuplicate":0,"horseNo":2,"rawLabel":"栄一2頭目（危険な人気馬・消しか？）","tier":"Tier6","rainMention":"言及なし","reason":"2頭目は外す傾向"},{"evaluatorId":"CH23_02","channel":"うまピヨ競馬ちゃんねる","evaluatorName":"飼い主","category":"エンタメ・サイン・動物","stance":"最終結論","isDuplicate":0,"horseNo":13,"rawLabel":"◎（テロップ）","tier":"Tier1","rainMention":"言及なし","reason":"理由の言及なし"},{"evaluatorId":"CH23_02","channel":"うまピヨ競馬ちゃんねる","evaluatorName":"飼い主","category":"エンタメ・サイン・動物","stance":"最終結論","isDuplicate":0,"horseNo":12,"rawLabel":"○（テロップ）","tier":"Tier2","rainMention":"言及なし","reason":"理由の言及なし"},{"evaluatorId":"CH24_01","channel":"タクスポ競馬","evaluatorName":"タクスポ競馬（投稿者）","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":4,"rawLabel":"◎（本命）","tier":"Tier1","rainMention":"言及なし","reason":"競馬センスと完成度メンバー1番"},{"evaluatorId":"CH24_01","channel":"タクスポ競馬","evaluatorName":"タクスポ競馬（投稿者）","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":13,"rawLabel":"○（対抗）","tier":"Tier2","rainMention":"言及なし","reason":"新馬戦好時計・阪神替わり歓迎"},{"evaluatorId":"CH24_01","channel":"タクスポ競馬","evaluatorName":"タクスポ競馬（投稿者）","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":14,"rawLabel":"注（特注馬）","tier":"Tier4","rainMention":"言及なし","reason":"末脚の切れ味1・2位"},{"evaluatorId":"CH24_01","channel":"タクスポ競馬","evaluatorName":"タクスポ競馬（投稿者）","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":18,"rawLabel":"熱（激熱馬）","tier":"Tier4","rainMention":"言及なし","reason":"直感で追加"},{"evaluatorId":"CH24_01","channel":"タクスポ競馬","evaluatorName":"タクスポ競馬（投稿者）","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":1,"rawLabel":"消し（前走3着以下）","tier":"Tier6","rainMention":"言及なし","reason":"消去データ該当"},{"evaluatorId":"CH24_01","channel":"タクスポ競馬","evaluatorName":"タクスポ競馬（投稿者）","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":6,"rawLabel":"消し（前走3着以下）","tier":"Tier6","rainMention":"言及なし","reason":"消去データ該当"},{"evaluatorId":"CH24_01","channel":"タクスポ競馬","evaluatorName":"タクスポ競馬（投稿者）","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":7,"rawLabel":"消し（前走3着以下）","tier":"Tier6","rainMention":"言及なし","reason":"消去データ該当"},{"evaluatorId":"CH24_01","channel":"タクスポ競馬","evaluatorName":"タクスポ競馬（投稿者）","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":16,"rawLabel":"消し（前走3着以下）","tier":"Tier6","rainMention":"言及なし","reason":"消去データ該当"},{"evaluatorId":"CH24_01","channel":"タクスポ競馬","evaluatorName":"タクスポ競馬（投稿者）","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":5,"rawLabel":"消し（前走条件戦敗退）","tier":"Tier6","rainMention":"言及なし","reason":"消去データ該当"},{"evaluatorId":"CH24_01","channel":"タクスポ競馬","evaluatorName":"タクスポ競馬（投稿者）","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":3,"rawLabel":"消し（未勝利戦辛勝）","tier":"Tier6","rainMention":"言及なし","reason":"消去データ該当"},{"evaluatorId":"CH24_01","channel":"タクスポ競馬","evaluatorName":"タクスポ競馬（投稿者）","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":15,"rawLabel":"消し（未勝利戦辛勝）","tier":"Tier6","rainMention":"言及なし","reason":"消去データ該当"},{"evaluatorId":"CH24_01","channel":"タクスポ競馬","evaluatorName":"タクスポ競馬（投稿者）","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":11,"rawLabel":"買い目除外","tier":"Tier5","rainMention":"言及なし","reason":"スロー逃げのみ・持ち時計不安"},{"evaluatorId":"CH24_02","channel":"タクスポ競馬","evaluatorName":"ニャンズ軍団（猫4匹）","category":"エンタメ・サイン・動物","stance":"最終結論","isDuplicate":0,"horseNo":11,"rawLabel":"ニャンズ軍団指名","tier":"Tier4","rainMention":"言及なし","reason":"猫の指名"},{"evaluatorId":"CH24_02","channel":"タクスポ競馬","evaluatorName":"ニャンズ軍団（猫4匹）","category":"エンタメ・サイン・動物","stance":"最終結論","isDuplicate":0,"horseNo":18,"rawLabel":"ニャンズ軍団指名","tier":"Tier4","rainMention":"言及なし","reason":"猫の指名"},{"evaluatorId":"CH24_02","channel":"タクスポ競馬","evaluatorName":"ニャンズ軍団（猫4匹）","category":"エンタメ・サイン・動物","stance":"最終結論","isDuplicate":0,"horseNo":10,"rawLabel":"ニャンズ軍団指名","tier":"Tier4","rainMention":"言及なし","reason":"猫の指名"},{"evaluatorId":"CH24_02","channel":"タクスポ競馬","evaluatorName":"ニャンズ軍団（猫4匹）","category":"エンタメ・サイン・動物","stance":"最終結論","isDuplicate":0,"horseNo":2,"rawLabel":"ニャンズ軍団指名","tier":"Tier4","rainMention":"言及なし","reason":"猫の指名"},{"evaluatorId":"CH25_01","channel":"ヤスアジTV","evaluatorName":"ヤス","category":"YouTuber・分析系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":8,"rawLabel":"先鋒","tier":"Tier4","rainMention":"プラス","reason":"距離短縮・雨・急坂歓迎"},{"evaluatorId":"CH25_01","channel":"ヤスアジTV","evaluatorName":"ヤス","category":"YouTuber・分析系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":4,"rawLabel":"次鋒","tier":"Tier4","rainMention":"プラス","reason":"マイラー体型・雨OK"},{"evaluatorId":"CH25_01","channel":"ヤスアジTV","evaluatorName":"ヤス","category":"YouTuber・分析系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":11,"rawLabel":"中堅","tier":"Tier3","rainMention":"プラス","reason":"逃げにこだわらず雨OK"},{"evaluatorId":"CH25_01","channel":"ヤスアジTV","evaluatorName":"ヤス","category":"YouTuber・分析系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":13,"rawLabel":"副将","tier":"Tier2","rainMention":"プラス","reason":"心臓抜群・急坂プラス・雨OK"},{"evaluatorId":"CH25_01","channel":"ヤスアジTV","evaluatorName":"ヤス","category":"YouTuber・分析系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":2,"rawLabel":"大将","tier":"Tier1","rainMention":"プラス","reason":"ルメール×シスキン・雨OK"},{"evaluatorId":"CH25_01","channel":"ヤスアジTV","evaluatorName":"ヤス","category":"YouTuber・分析系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":17,"rawLabel":"追加（6頭目・絶対いる）","tier":"Tier4","rainMention":"言及なし","reason":"絶対いる・買う"},{"evaluatorId":"CH25_02","channel":"ヤスアジTV","evaluatorName":"アジ","category":"YouTuber・分析系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":6,"rawLabel":"先鋒","tier":"Tier4","rainMention":"言及なし","reason":"舐められすぎている"},{"evaluatorId":"CH25_02","channel":"ヤスアジTV","evaluatorName":"アジ","category":"YouTuber・分析系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":14,"rawLabel":"次鋒","tier":"Tier4","rainMention":"言及なし","reason":"マイルを見据えた1400m使用"},{"evaluatorId":"CH25_02","channel":"ヤスアジTV","evaluatorName":"アジ","category":"YouTuber・分析系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":12,"rawLabel":"中堅","tier":"Tier3","rainMention":"言及なし","reason":"北村友一騎手が調教に付きっきり"},{"evaluatorId":"CH25_02","channel":"ヤスアジTV","evaluatorName":"アジ","category":"YouTuber・分析系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":8,"rawLabel":"副将","tier":"Tier2","rainMention":"言及なし","reason":"栗東に戻って開花"},{"evaluatorId":"CH25_02","channel":"ヤスアジTV","evaluatorName":"アジ","category":"YouTuber・分析系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":9,"rawLabel":"大将","tier":"Tier1","rainMention":"言及なし","reason":"絶対に切ってはいけない"},{"evaluatorId":"CH25_02","channel":"ヤスアジTV","evaluatorName":"アジ","category":"YouTuber・分析系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":17,"rawLabel":"追加（絶対いる・買う）","tier":"Tier4","rainMention":"言及なし","reason":"絶対いる・買う"},{"evaluatorId":"CH26_01","channel":"“秘密の馬券”教えます。【マー】","evaluatorName":"マー","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":4,"rawLabel":"本命","tier":"Tier1","rainMention":"プラス","reason":"不利跳ね返し2着・雨不安なし"},{"evaluatorId":"CH26_01","channel":"“秘密の馬券”教えます。【マー】","evaluatorName":"マー","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":17,"rawLabel":"ワイド相手1頭目","tier":"Tier2","rainMention":"言及なし","reason":"末脚性能は抜けている"},{"evaluatorId":"CH26_01","channel":"“秘密の馬券”教えます。【マー】","evaluatorName":"マー","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":14,"rawLabel":"ワイド相手2頭目","tier":"Tier3","rainMention":"言及なし","reason":"2戦2勝上がり最速"},{"evaluatorId":"CH27_01","channel":"スポーツ報知 馬トクちゃんねる","evaluatorName":"馬トク報知 現場記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":4,"rawLabel":"G評価（最高）","tier":"Tier1","rainMention":"言及なし","reason":"持ったまま11秒8・1戦ごと進化"},{"evaluatorId":"CH27_01","channel":"スポーツ報知 馬トクちゃんねる","evaluatorName":"馬トク報知 現場記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":12,"rawLabel":"A評価（個別解説）","tier":"Tier2","rainMention":"言及なし","reason":"3週連続北村騎乗で上昇"},{"evaluatorId":"CH27_01","channel":"スポーツ報知 馬トクちゃんねる","evaluatorName":"馬トク報知 現場記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":11,"rawLabel":"A評価（個別解説）","tier":"Tier2","rainMention":"言及なし","reason":"力強いフットワーク"},{"evaluatorId":"CH27_01","channel":"スポーツ報知 馬トクちゃんねる","evaluatorName":"馬トク報知 現場記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":13,"rawLabel":"A評価（個別解説）","tier":"Tier2","rainMention":"言及なし","reason":"力の要る馬場も苦にせず"},{"evaluatorId":"CH27_01","channel":"スポーツ報知 馬トクちゃんねる","evaluatorName":"馬トク報知 現場記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":2,"rawLabel":"A評価（個別解説）","tier":"Tier2","rainMention":"言及なし","reason":"マイルも守備範囲"},{"evaluatorId":"CH27_01","channel":"スポーツ報知 馬トクちゃんねる","evaluatorName":"馬トク報知 現場記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":5,"rawLabel":"A評価（表のみ）","tier":"Tier3","rainMention":"言及なし","reason":"表のみ掲載"},{"evaluatorId":"CH27_01","channel":"スポーツ報知 馬トクちゃんねる","evaluatorName":"馬トク報知 現場記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":17,"rawLabel":"A評価（表のみ）","tier":"Tier3","rainMention":"言及なし","reason":"表のみ掲載"},{"evaluatorId":"CH27_01","channel":"スポーツ報知 馬トクちゃんねる","evaluatorName":"馬トク報知 現場記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":8,"rawLabel":"B評価","tier":"Tier0","rainMention":"言及なし","reason":"表のみ掲載"},{"evaluatorId":"CH27_01","channel":"スポーツ報知 馬トクちゃんねる","evaluatorName":"馬トク報知 現場記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":9,"rawLabel":"B評価","tier":"Tier0","rainMention":"言及なし","reason":"表のみ掲載"},{"evaluatorId":"CH27_01","channel":"スポーツ報知 馬トクちゃんねる","evaluatorName":"馬トク報知 現場記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":7,"rawLabel":"B評価","tier":"Tier0","rainMention":"言及なし","reason":"表のみ掲載"},{"evaluatorId":"CH27_01","channel":"スポーツ報知 馬トクちゃんねる","evaluatorName":"馬トク報知 現場記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":18,"rawLabel":"B評価","tier":"Tier0","rainMention":"言及なし","reason":"表のみ掲載"},{"evaluatorId":"CH27_01","channel":"スポーツ報知 馬トクちゃんねる","evaluatorName":"馬トク報知 現場記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":10,"rawLabel":"B評価","tier":"Tier0","rainMention":"言及なし","reason":"表のみ掲載"},{"evaluatorId":"CH27_01","channel":"スポーツ報知 馬トクちゃんねる","evaluatorName":"馬トク報知 現場記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":1,"rawLabel":"B評価","tier":"Tier0","rainMention":"言及なし","reason":"表のみ掲載"},{"evaluatorId":"CH27_01","channel":"スポーツ報知 馬トクちゃんねる","evaluatorName":"馬トク報知 現場記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":15,"rawLabel":"B評価","tier":"Tier0","rainMention":"言及なし","reason":"表のみ掲載"},{"evaluatorId":"CH27_01","channel":"スポーツ報知 馬トクちゃんねる","evaluatorName":"馬トク報知 現場記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":14,"rawLabel":"B評価","tier":"Tier0","rainMention":"言及なし","reason":"表のみ掲載"},{"evaluatorId":"CH27_01","channel":"スポーツ報知 馬トクちゃんねる","evaluatorName":"馬トク報知 現場記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":3,"rawLabel":"B評価","tier":"Tier0","rainMention":"言及なし","reason":"表のみ掲載"},{"evaluatorId":"CH27_01","channel":"スポーツ報知 馬トクちゃんねる","evaluatorName":"馬トク報知 現場記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":16,"rawLabel":"B評価","tier":"Tier0","rainMention":"言及なし","reason":"表のみ掲載"},{"evaluatorId":"CH27_01","channel":"スポーツ報知 馬トクちゃんねる","evaluatorName":"馬トク報知 現場記者","category":"プロ・記者","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":6,"rawLabel":"B評価","tier":"Tier0","rainMention":"言及なし","reason":"表のみ掲載"},{"evaluatorId":"CH28_01","channel":"スポニチ競馬チャンネル","evaluatorName":"入矢記者","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":11,"rawLabel":"◎","tier":"Tier1","rainMention":"言及なし","reason":"馬券内に入る気配しかない"},{"evaluatorId":"CH28_01","channel":"スポニチ競馬チャンネル","evaluatorName":"入矢記者","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":13,"rawLabel":"○","tier":"Tier2","rainMention":"言及なし","reason":"阪神の急坂替わりで好転"},{"evaluatorId":"CH28_01","channel":"スポニチ競馬チャンネル","evaluatorName":"入矢記者","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":8,"rawLabel":"▲","tier":"Tier3","rainMention":"言及なし","reason":"使いながら体力・伸びしろ"},{"evaluatorId":"CH28_02","channel":"スポニチ競馬チャンネル","evaluatorName":"オサム記者","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":8,"rawLabel":"◎","tier":"Tier1","rainMention":"言及なし","reason":"マイルの速い流れが合う"},{"evaluatorId":"CH28_02","channel":"スポニチ競馬チャンネル","evaluatorName":"オサム記者","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":5,"rawLabel":"○","tier":"Tier2","rainMention":"言及なし","reason":"中団から良い脚・穴っぽい"},{"evaluatorId":"CH28_02","channel":"スポニチ競馬チャンネル","evaluatorName":"オサム記者","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":13,"rawLabel":"▲","tier":"Tier3","rainMention":"言及なし","reason":"上位争いは確実"},{"evaluatorId":"CH28_02","channel":"スポニチ競馬チャンネル","evaluatorName":"オサム記者","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":1,"rawLabel":"☆","tier":"Tier4","rainMention":"言及なし","reason":"未勝利戦の追い上げが異質"},{"evaluatorId":"CH28_03","channel":"スポニチ競馬チャンネル","evaluatorName":"全頭診断（オサム・入矢記者共通）","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":3,"rawLabel":"全頭診断での割引","tier":"Tier5","rainMention":"言及なし","reason":"5か月休み明け"},{"evaluatorId":"CH28_03","channel":"スポニチ競馬チャンネル","evaluatorName":"全頭診断（オサム・入矢記者共通）","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":10,"rawLabel":"全頭診断での割引","tier":"Tier5","rainMention":"言及なし","reason":"夏からの休み明け・外枠"},{"evaluatorId":"CH28_03","channel":"スポニチ競馬チャンネル","evaluatorName":"全頭診断（オサム・入矢記者共通）","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":17,"rawLabel":"全頭診断での割引","tier":"Tier5","rainMention":"言及なし","reason":"夏からの休み明け・外枠"},{"evaluatorId":"CH28_03","channel":"スポニチ競馬チャンネル","evaluatorName":"全頭診断（オサム・入矢記者共通）","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":14,"rawLabel":"全頭診断での割引","tier":"Tier5","rainMention":"言及なし","reason":"外枠"},{"evaluatorId":"CH28_03","channel":"スポニチ競馬チャンネル","evaluatorName":"全頭診断（オサム・入矢記者共通）","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":15,"rawLabel":"全頭診断での割引","tier":"Tier5","rainMention":"言及なし","reason":"外枠"},{"evaluatorId":"CH28_03","channel":"スポニチ競馬チャンネル","evaluatorName":"全頭診断（オサム・入矢記者共通）","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":18,"rawLabel":"全頭診断での割引","tier":"Tier5","rainMention":"言及なし","reason":"外枠"},{"evaluatorId":"CH28_03","channel":"スポニチ競馬チャンネル","evaluatorName":"全頭診断（オサム・入矢記者共通）","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":16,"rawLabel":"全頭診断での割引","tier":"Tier5","rainMention":"言及なし","reason":"久々の芝"},{"evaluatorId":"CH28_04","channel":"スポニチ競馬チャンネル","evaluatorName":"鳥越（スポニチ記者）","category":"テロップ紹介のみ","stance":"最終結論","isDuplicate":0,"horseNo":4,"rawLabel":"本命（他記者紹介）","tier":"Tier1","rainMention":"言及なし","reason":"他スポニチ記者の本命紹介"},{"evaluatorId":"CH28_05","channel":"スポニチ競馬チャンネル","evaluatorName":"菊池（要確認・スポニチ記者）","category":"テロップ紹介のみ","stance":"最終結論","isDuplicate":0,"horseNo":4,"rawLabel":"本命（他記者紹介）","tier":"Tier1","rainMention":"言及なし","reason":"他スポニチ記者の本命紹介"},{"evaluatorId":"CH28_06","channel":"スポニチ競馬チャンネル","evaluatorName":"おさん（要確認・東京本社）","category":"テロップ紹介のみ","stance":"最終結論","isDuplicate":0,"horseNo":4,"rawLabel":"本命（他記者紹介）","tier":"Tier1","rainMention":"言及なし","reason":"他スポニチ記者の本命紹介"},{"evaluatorId":"CH28_07","channel":"スポニチ競馬チャンネル","evaluatorName":"後藤（スポニチ記者）","category":"テロップ紹介のみ","stance":"最終結論","isDuplicate":0,"horseNo":8,"rawLabel":"本命（他記者紹介）","tier":"Tier1","rainMention":"言及なし","reason":"他スポニチ記者の本命紹介"},{"evaluatorId":"CH28_08","channel":"スポニチ競馬チャンネル","evaluatorName":"古川（スポニチ記者）","category":"テロップ紹介のみ","stance":"最終結論","isDuplicate":0,"horseNo":8,"rawLabel":"本命（他記者紹介）","tier":"Tier1","rainMention":"言及なし","reason":"他スポニチ記者の本命紹介"},{"evaluatorId":"CH28_09","channel":"スポニチ競馬チャンネル","evaluatorName":"鈴木（スポニチ記者）","category":"テロップ紹介のみ","stance":"最終結論","isDuplicate":0,"horseNo":14,"rawLabel":"本命（他記者紹介）","tier":"Tier1","rainMention":"言及なし","reason":"他スポニチ記者の本命紹介"},{"evaluatorId":"CH28_10","channel":"スポニチ競馬チャンネル","evaluatorName":"田村（スポニチ記者）","category":"テロップ紹介のみ","stance":"最終結論","isDuplicate":0,"horseNo":11,"rawLabel":"本命（他記者紹介）","tier":"Tier1","rainMention":"言及なし","reason":"他スポニチ記者の本命紹介"},{"evaluatorId":"CH29_01","channel":"穴党のマンチェスタ【競馬】","evaluatorName":"穴党のマンチェスタ","category":"YouTuber・分析系","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":14,"rawLabel":"Sティア（軸候補）","tier":"Tier1","rainMention":"マイナス","reason":"ルースソラール比較・加速ラップ"},{"evaluatorId":"CH29_01","channel":"穴党のマンチェスタ【競馬】","evaluatorName":"穴党のマンチェスタ","category":"YouTuber・分析系","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":17,"rawLabel":"Sティア（軸候補・怪物評価）","tier":"Tier1","rainMention":"プラス","reason":"異常な勝ち方・稍重勝ち実績"},{"evaluatorId":"CH29_01","channel":"穴党のマンチェスタ【競馬】","evaluatorName":"穴党のマンチェスタ","category":"YouTuber・分析系","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":9,"rawLabel":"ワイド相手候補","tier":"Tier3","rainMention":"言及なし","reason":"5戦すべて3着内"},{"evaluatorId":"CH29_01","channel":"穴党のマンチェスタ【競馬】","evaluatorName":"穴党のマンチェスタ","category":"YouTuber・分析系","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":2,"rawLabel":"紐候補（重馬場なら相手昇格）","tier":"Tier4","rainMention":"プラス","reason":"シスキン産駒は重馬場で好成績"},{"evaluatorId":"CH29_01","channel":"穴党のマンチェスタ【競馬】","evaluatorName":"穴党のマンチェスタ","category":"YouTuber・分析系","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":8,"rawLabel":"紐候補","tier":"Tier4","rainMention":"プラス","reason":"レコード・雨実績・枠良"},{"evaluatorId":"CH29_01","channel":"穴党のマンチェスタ【競馬】","evaluatorName":"穴党のマンチェスタ","category":"YouTuber・分析系","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":5,"rawLabel":"紐候補","tier":"Tier4","rainMention":"言及なし","reason":"新馬戦加速ラップ"},{"evaluatorId":"CH29_01","channel":"穴党のマンチェスタ【競馬】","evaluatorName":"穴党のマンチェスタ","category":"YouTuber・分析系","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":11,"rawLabel":"軽視・不安視","tier":"Tier5","rainMention":"言及なし","reason":"前走逃げ馬［0-0-0-12］"},{"evaluatorId":"CH29_01","channel":"穴党のマンチェスタ【競馬】","evaluatorName":"穴党のマンチェスタ","category":"YouTuber・分析系","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":13,"rawLabel":"軽視・不安視","tier":"Tier5","rainMention":"言及なし","reason":"前走ドスロー内前の恩恵・外枠"},{"evaluatorId":"CH29_01","channel":"穴党のマンチェスタ【競馬】","evaluatorName":"穴党のマンチェスタ","category":"YouTuber・分析系","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":4,"rawLabel":"軽視・不安視","tier":"Tier5","rainMention":"言及なし","reason":"サウジRC時計遅い"},{"evaluatorId":"CH29_01","channel":"穴党のマンチェスタ【競馬】","evaluatorName":"穴党のマンチェスタ","category":"YouTuber・分析系","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":10,"rawLabel":"軽視・不安視","tier":"Tier5","rainMention":"言及なし","reason":"軽視"},{"evaluatorId":"CH29_01","channel":"穴党のマンチェスタ【競馬】","evaluatorName":"穴党のマンチェスタ","category":"YouTuber・分析系","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":12,"rawLabel":"軽視・不安視","tier":"Tier5","rainMention":"言及なし","reason":"軽視"},{"evaluatorId":"CH29_01","channel":"穴党のマンチェスタ【競馬】","evaluatorName":"穴党のマンチェスタ","category":"YouTuber・分析系","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":18,"rawLabel":"軽視・不安視","tier":"Tier5","rainMention":"言及なし","reason":"軽視"},{"evaluatorId":"CH29_01","channel":"穴党のマンチェスタ【競馬】","evaluatorName":"穴党のマンチェスタ","category":"YouTuber・分析系","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":6,"rawLabel":"軽視・不安視","tier":"Tier5","rainMention":"言及なし","reason":"軽視"},{"evaluatorId":"CH29_01","channel":"穴党のマンチェスタ【競馬】","evaluatorName":"穴党のマンチェスタ","category":"YouTuber・分析系","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":7,"rawLabel":"軽視・不安視","tier":"Tier5","rainMention":"言及なし","reason":"軽視"},{"evaluatorId":"CH29_01","channel":"穴党のマンチェスタ【競馬】","evaluatorName":"穴党のマンチェスタ","category":"YouTuber・分析系","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":3,"rawLabel":"軽視・不安視","tier":"Tier5","rainMention":"言及なし","reason":"軽視"},{"evaluatorId":"CH29_01","channel":"穴党のマンチェスタ【競馬】","evaluatorName":"穴党のマンチェスタ","category":"YouTuber・分析系","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":1,"rawLabel":"軽視・不安視","tier":"Tier5","rainMention":"言及なし","reason":"軽視"},{"evaluatorId":"CH29_01","channel":"穴党のマンチェスタ【競馬】","evaluatorName":"穴党のマンチェスタ","category":"YouTuber・分析系","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":15,"rawLabel":"軽視・不安視","tier":"Tier5","rainMention":"言及なし","reason":"軽視"},{"evaluatorId":"CH29_01","channel":"穴党のマンチェスタ【競馬】","evaluatorName":"穴党のマンチェスタ","category":"YouTuber・分析系","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":16,"rawLabel":"軽視・不安視","tier":"Tier5","rainMention":"言及なし","reason":"軽視"},{"evaluatorId":"CH30_01","channel":"ウマるぱ","evaluatorName":"ウマるぱ","category":"YouTuber・分析系","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":11,"rawLabel":"注目馬1","tier":"Tier2","rainMention":"言及なし","reason":"デイリー杯勝ち馬複勝率71.4%"},{"evaluatorId":"CH30_01","channel":"ウマるぱ","evaluatorName":"ウマるぱ","category":"YouTuber・分析系","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":13,"rawLabel":"注目馬2","tier":"Tier2","rainMention":"言及なし","reason":"補正後に阪神JF馬を上回る"},{"evaluatorId":"CH30_01","channel":"ウマるぱ","evaluatorName":"ウマるぱ","category":"YouTuber・分析系","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":17,"rawLabel":"注目馬3","tier":"Tier2","rainMention":"言及なし","reason":"新潟2歳S前後半合算1位"},{"evaluatorId":"CH30_01","channel":"ウマるぱ","evaluatorName":"ウマるぱ","category":"YouTuber・分析系","stance":"事前考察（枠順後）","isDuplicate":0,"horseNo":14,"rawLabel":"注目馬4","tier":"Tier2","rainMention":"マイナス","reason":"補正後にG1馬を上回る・雨心配"},{"evaluatorId":"CH31_01","channel":"うまけんch 【個別ラップで競馬予想】","evaluatorName":"内田チョビ","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":14,"rawLabel":"◎（本命）","tier":"Tier1","rainMention":"言及なし","reason":"加速力・トップスピード上位"},{"evaluatorId":"CH31_01","channel":"うまけんch 【個別ラップで競馬予想】","evaluatorName":"内田チョビ","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":2,"rawLabel":"○（対抗）","tier":"Tier2","rainMention":"言及なし","reason":"スタートセンスと持続力"},{"evaluatorId":"CH31_01","channel":"うまけんch 【個別ラップで競馬予想】","evaluatorName":"内田チョビ","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":4,"rawLabel":"▲（単穴）","tier":"Tier3","rainMention":"言及なし","reason":"L1F 11.03のトップスピード"},{"evaluatorId":"CH31_01","channel":"うまけんch 【個別ラップで競馬予想】","evaluatorName":"内田チョビ","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":17,"rawLabel":"△1","tier":"Tier4","rainMention":"言及なし","reason":"好位からもう一脚"},{"evaluatorId":"CH31_01","channel":"うまけんch 【個別ラップで競馬予想】","evaluatorName":"内田チョビ","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":11,"rawLabel":"△2","tier":"Tier4","rainMention":"言及なし","reason":"息を入れられれば怖い"},{"evaluatorId":"CH31_01","channel":"うまけんch 【個別ラップで競馬予想】","evaluatorName":"内田チョビ","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":9,"rawLabel":"△3","tier":"Tier4","rainMention":"言及なし","reason":"使われながら成長"},{"evaluatorId":"CH31_01","channel":"うまけんch 【個別ラップで競馬予想】","evaluatorName":"内田チョビ","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":13,"rawLabel":"無印（評価下げ）","tier":"Tier5","rainMention":"言及なし","reason":"平坦京都から急坂への懸念"},{"evaluatorId":"CH31_01","channel":"うまけんch 【個別ラップで競馬予想】","evaluatorName":"内田チョビ","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":12,"rawLabel":"無印（評価下げ）","tier":"Tier5","rainMention":"言及なし","reason":"厳しい流れへの対応"},{"evaluatorId":"CH31_01","channel":"うまけんch 【個別ラップで競馬予想】","evaluatorName":"内田チョビ","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":5,"rawLabel":"無印（評価下げ）","tier":"Tier5","rainMention":"言及なし","reason":"560kgで未完成・格下"},{"evaluatorId":"CH31_01","channel":"うまけんch 【個別ラップで競馬予想】","evaluatorName":"内田チョビ","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":6,"rawLabel":"無印（評価下げ）","tier":"Tier5","rainMention":"言及なし","reason":"逃げ限定"},{"evaluatorId":"CH31_01","channel":"うまけんch 【個別ラップで競馬予想】","evaluatorName":"内田チョビ","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":8,"rawLabel":"無印（評価下げ）","tier":"Tier5","rainMention":"言及なし","reason":"スタート遅い"},{"evaluatorId":"CH31_01","channel":"うまけんch 【個別ラップで競馬予想】","evaluatorName":"内田チョビ","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":10,"rawLabel":"無印（評価下げ）","tier":"Tier5","rainMention":"言及なし","reason":"末脚の持続力懸念"},{"evaluatorId":"CH32_01","channel":"makina185（競馬予想TV！）","evaluatorName":"水上学","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":11,"rawLabel":"◎","tier":"Tier1","rainMention":"言及なし","reason":"デイリー杯組好相性・名門牝系"},{"evaluatorId":"CH32_01","channel":"makina185（競馬予想TV！）","evaluatorName":"水上学","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":2,"rawLabel":"○","tier":"Tier2","rainMention":"言及なし","reason":"シスキン産駒は坂マイル向き"},{"evaluatorId":"CH32_01","channel":"makina185（競馬予想TV！）","evaluatorName":"水上学","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":13,"rawLabel":"▲","tier":"Tier3","rainMention":"言及なし","reason":"G1弱い産駒で3番手止まり"},{"evaluatorId":"CH32_01","channel":"makina185（競馬予想TV！）","evaluatorName":"水上学","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":4,"rawLabel":"抑え","tier":"Tier4","rainMention":"言及なし","reason":"抑え"},{"evaluatorId":"CH32_01","channel":"makina185（競馬予想TV！）","evaluatorName":"水上学","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":10,"rawLabel":"抑え（元表記：馬番のみ）","tier":"Tier4","rainMention":"言及なし","reason":"抑え"},{"evaluatorId":"CH32_01","channel":"makina185（競馬予想TV！）","evaluatorName":"水上学","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":12,"rawLabel":"抑え","tier":"Tier4","rainMention":"言及なし","reason":"抑え"},{"evaluatorId":"CH32_01","channel":"makina185（競馬予想TV！）","evaluatorName":"水上学","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":14,"rawLabel":"抑え","tier":"Tier4","rainMention":"言及なし","reason":"抑え"},{"evaluatorId":"CH32_01","channel":"makina185（競馬予想TV！）","evaluatorName":"水上学","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":17,"rawLabel":"抑え","tier":"Tier4","rainMention":"言及なし","reason":"抑え"},{"evaluatorId":"CH32_01","channel":"makina185（競馬予想TV！）","evaluatorName":"水上学","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":9,"rawLabel":"消し","tier":"Tier6","rainMention":"言及なし","reason":"消し"},{"evaluatorId":"CH32_02","channel":"makina185（競馬予想TV！）","evaluatorName":"市丸博司","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":9,"rawLabel":"◎","tier":"Tier1","rainMention":"言及なし","reason":"独自指数1位［81］"},{"evaluatorId":"CH32_02","channel":"makina185（競馬予想TV！）","evaluatorName":"市丸博司","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":11,"rawLabel":"○","tier":"Tier2","rainMention":"言及なし","reason":"指数80タイ"},{"evaluatorId":"CH32_02","channel":"makina185（競馬予想TV！）","evaluatorName":"市丸博司","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":14,"rawLabel":"その他評価","tier":"Tier4","rainMention":"言及なし","reason":"その他評価"},{"evaluatorId":"CH32_02","channel":"makina185（競馬予想TV！）","evaluatorName":"市丸博司","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":2,"rawLabel":"その他評価","tier":"Tier4","rainMention":"言及なし","reason":"その他評価"},{"evaluatorId":"CH32_02","channel":"makina185（競馬予想TV！）","evaluatorName":"市丸博司","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":4,"rawLabel":"無印","tier":"Tier0","rainMention":"言及なし","reason":"無印"},{"evaluatorId":"CH32_02","channel":"makina185（競馬予想TV！）","evaluatorName":"市丸博司","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":13,"rawLabel":"無印","tier":"Tier0","rainMention":"言及なし","reason":"無印"},{"evaluatorId":"CH32_02","channel":"makina185（競馬予想TV！）","evaluatorName":"市丸博司","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":12,"rawLabel":"無印","tier":"Tier0","rainMention":"言及なし","reason":"無印"},{"evaluatorId":"CH32_02","channel":"makina185（競馬予想TV！）","evaluatorName":"市丸博司","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":17,"rawLabel":"無印","tier":"Tier0","rainMention":"言及なし","reason":"無印"},{"evaluatorId":"CH32_02","channel":"makina185（競馬予想TV！）","evaluatorName":"市丸博司","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":10,"rawLabel":"無印（元表記：馬番のみ）","tier":"Tier0","rainMention":"言及なし","reason":"無印"},{"evaluatorId":"CH32_03","channel":"makina185（競馬予想TV！）","evaluatorName":"小林弘明","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":14,"rawLabel":"◎","tier":"Tier1","rainMention":"言及なし","reason":"京王杯組を指数6pt上回る"},{"evaluatorId":"CH32_03","channel":"makina185（競馬予想TV！）","evaluatorName":"小林弘明","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":4,"rawLabel":"○","tier":"Tier2","rainMention":"言及なし","reason":"調教で大きく成長"},{"evaluatorId":"CH32_03","channel":"makina185（競馬予想TV！）","evaluatorName":"小林弘明","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":9,"rawLabel":"▲","tier":"Tier3","rainMention":"言及なし","reason":"▲"},{"evaluatorId":"CH32_03","channel":"makina185（競馬予想TV！）","evaluatorName":"小林弘明","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":11,"rawLabel":"抑え","tier":"Tier4","rainMention":"言及なし","reason":"抑え"},{"evaluatorId":"CH32_03","channel":"makina185（競馬予想TV！）","evaluatorName":"小林弘明","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":2,"rawLabel":"抑え","tier":"Tier4","rainMention":"言及なし","reason":"抑え"},{"evaluatorId":"CH32_03","channel":"makina185（競馬予想TV！）","evaluatorName":"小林弘明","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":13,"rawLabel":"抑え","tier":"Tier4","rainMention":"言及なし","reason":"抑え"},{"evaluatorId":"CH32_03","channel":"makina185（競馬予想TV！）","evaluatorName":"小林弘明","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":10,"rawLabel":"抑え（元表記：馬番のみ）","tier":"Tier4","rainMention":"言及なし","reason":"抑え"},{"evaluatorId":"CH32_03","channel":"makina185（競馬予想TV！）","evaluatorName":"小林弘明","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":17,"rawLabel":"抑え","tier":"Tier4","rainMention":"言及なし","reason":"抑え"},{"evaluatorId":"CH32_03","channel":"makina185（競馬予想TV！）","evaluatorName":"小林弘明","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":12,"rawLabel":"無印","tier":"Tier0","rainMention":"言及なし","reason":"無印"},{"evaluatorId":"CH32_04","channel":"makina185（競馬予想TV！）","evaluatorName":"夏目耕四郎","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":13,"rawLabel":"◎","tier":"Tier1","rainMention":"言及なし","reason":"L400〜200m10秒9・阪神で逆転"},{"evaluatorId":"CH32_04","channel":"makina185（競馬予想TV！）","evaluatorName":"夏目耕四郎","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":9,"rawLabel":"○","tier":"Tier2","rainMention":"言及なし","reason":"○"},{"evaluatorId":"CH32_04","channel":"makina185（競馬予想TV！）","evaluatorName":"夏目耕四郎","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":11,"rawLabel":"▲","tier":"Tier3","rainMention":"言及なし","reason":"▲"},{"evaluatorId":"CH32_04","channel":"makina185（競馬予想TV！）","evaluatorName":"夏目耕四郎","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":14,"rawLabel":"4番手","tier":"Tier4","rainMention":"言及なし","reason":"4番手"},{"evaluatorId":"CH32_04","channel":"makina185（競馬予想TV！）","evaluatorName":"夏目耕四郎","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":4,"rawLabel":"抑え","tier":"Tier4","rainMention":"言及なし","reason":"抑え"},{"evaluatorId":"CH32_04","channel":"makina185（競馬予想TV！）","evaluatorName":"夏目耕四郎","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":2,"rawLabel":"抑え","tier":"Tier4","rainMention":"言及なし","reason":"抑え"},{"evaluatorId":"CH32_04","channel":"makina185（競馬予想TV！）","evaluatorName":"夏目耕四郎","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":12,"rawLabel":"抑え","tier":"Tier4","rainMention":"言及なし","reason":"抑え"},{"evaluatorId":"CH32_04","channel":"makina185（競馬予想TV！）","evaluatorName":"夏目耕四郎","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":10,"rawLabel":"抑え（元表記：馬番のみ）","tier":"Tier4","rainMention":"言及なし","reason":"抑え"},{"evaluatorId":"CH32_04","channel":"makina185（競馬予想TV！）","evaluatorName":"夏目耕四郎","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":17,"rawLabel":"抑え","tier":"Tier4","rainMention":"言及なし","reason":"抑え"},{"evaluatorId":"CH32_05","channel":"makina185（競馬予想TV！）","evaluatorName":"井内利彰","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":1,"rawLabel":"◎","tier":"Tier1","rainMention":"言及なし","reason":"最終CWで重賞馬級の好時計"},{"evaluatorId":"CH32_05","channel":"makina185（競馬予想TV！）","evaluatorName":"井内利彰","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":11,"rawLabel":"○","tier":"Tier2","rainMention":"言及なし","reason":"○"},{"evaluatorId":"CH32_05","channel":"makina185（競馬予想TV！）","evaluatorName":"井内利彰","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":13,"rawLabel":"▲","tier":"Tier3","rainMention":"言及なし","reason":"ラップチグハグで折り合い懸念"},{"evaluatorId":"CH32_05","channel":"makina185（競馬予想TV！）","evaluatorName":"井内利彰","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":4,"rawLabel":"抑え","tier":"Tier4","rainMention":"言及なし","reason":"抑え"},{"evaluatorId":"CH32_05","channel":"makina185（競馬予想TV！）","evaluatorName":"井内利彰","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":2,"rawLabel":"抑え","tier":"Tier4","rainMention":"言及なし","reason":"抑え"},{"evaluatorId":"CH32_05","channel":"makina185（競馬予想TV！）","evaluatorName":"井内利彰","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":10,"rawLabel":"抑え（元表記：馬番のみ）","tier":"Tier4","rainMention":"言及なし","reason":"抑え"},{"evaluatorId":"CH32_05","channel":"makina185（競馬予想TV！）","evaluatorName":"井内利彰","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":17,"rawLabel":"抑え","tier":"Tier4","rainMention":"言及なし","reason":"抑え"},{"evaluatorId":"CH32_05","channel":"makina185（競馬予想TV！）","evaluatorName":"井内利彰","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":9,"rawLabel":"無印","tier":"Tier0","rainMention":"言及なし","reason":"無印"},{"evaluatorId":"CH32_05","channel":"makina185（競馬予想TV！）","evaluatorName":"井内利彰","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":12,"rawLabel":"無印","tier":"Tier0","rainMention":"言及なし","reason":"無印"},{"evaluatorId":"CH32_05","channel":"makina185（競馬予想TV！）","evaluatorName":"井内利彰","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":14,"rawLabel":"無印","tier":"Tier0","rainMention":"言及なし","reason":"無印"},{"evaluatorId":"CH32_06","channel":"makina185（競馬予想TV！）","evaluatorName":"ヒロシさん（要確認）","category":"テロップ紹介のみ","stance":"最終結論","isDuplicate":0,"horseNo":12,"rawLabel":"◎","tier":"Tier1","rainMention":"言及なし","reason":"脚元・早熟性・ブレないフォーム"},{"evaluatorId":"CH33_01","channel":"馬券師マサさん","evaluatorName":"マサさん","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":4,"rawLabel":"◎（本命）","tier":"Tier1","rainMention":"プラス","reason":"枠順・調教良・雨で渋る可能性"},{"evaluatorId":"CH33_01","channel":"馬券師マサさん","evaluatorName":"マサさん","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":13,"rawLabel":"○（対抗）","tier":"Tier2","rainMention":"言及なし","reason":"岩田望来騎手とのコンビ復活"},{"evaluatorId":"CH33_01","channel":"馬券師マサさん","evaluatorName":"マサさん","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":14,"rawLabel":"▲（単穴）","tier":"Tier3","rainMention":"言及なし","reason":"外から差せる脚を持つ"},{"evaluatorId":"CH33_01","channel":"馬券師マサさん","evaluatorName":"マサさん","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":12,"rawLabel":"激穴","tier":"Tier4","rainMention":"言及なし","reason":"上がり最速33秒8の末脚"},{"evaluatorId":"CH33_01","channel":"馬券師マサさん","evaluatorName":"マサさん","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":11,"rawLabel":"消し（買わない）（元表記：松山騎手騎乗の想定1番人気馬）","tier":"Tier6","rainMention":"言及なし","reason":"今回は厳しい・買わない"},{"evaluatorId":"CH33_01","channel":"馬券師マサさん","evaluatorName":"マサさん","category":"YouTuber・分析系","stance":"最終結論","isDuplicate":0,"horseNo":2,"rawLabel":"無印（買わない）","tier":"Tier6","rainMention":"言及なし","reason":"買わない（ヒモ補足テロップあり）"},{"evaluatorId":"CH34_01","channel":"日刊ゲンダイ競馬チャンネル","evaluatorName":"武田デスク","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":4,"rawLabel":"◎（本命）","tier":"Tier1","rainMention":"プラス","reason":"道悪・坂・右回りを全て経験"},{"evaluatorId":"CH34_01","channel":"日刊ゲンダイ競馬チャンネル","evaluatorName":"武田デスク","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":13,"rawLabel":"○（対抗・テロップ）","tier":"Tier2","rainMention":"言及なし","reason":"テロップ表示のみ"},{"evaluatorId":"CH34_01","channel":"日刊ゲンダイ競馬チャンネル","evaluatorName":"武田デスク","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":8,"rawLabel":"その他注目馬","tier":"Tier4","rainMention":"言及なし","reason":"使うごとに良化・経験値"},{"evaluatorId":"CH34_01","channel":"日刊ゲンダイ競馬チャンネル","evaluatorName":"武田デスク","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":17,"rawLabel":"軽視・疑問視","tier":"Tier5","rainMention":"言及なし","reason":"乗り替わり・新潟2歳S相手疑問"},{"evaluatorId":"CH34_02","channel":"日刊ゲンダイ競馬チャンネル","evaluatorName":"大谷記者","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":17,"rawLabel":"◎（本命）","tier":"Tier1","rainMention":"言及なし","reason":"次元が違う決め手"},{"evaluatorId":"CH34_02","channel":"日刊ゲンダイ競馬チャンネル","evaluatorName":"大谷記者","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":11,"rawLabel":"○（対抗・テロップと音声が混線・要確認）","tier":"Tier2","rainMention":"言及なし","reason":"松山×杉山の3連勝が怖い"},{"evaluatorId":"CH34_03","channel":"日刊ゲンダイ競馬チャンネル","evaluatorName":"目黒貴子姐さん","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":17,"rawLabel":"◎（本命）","tier":"Tier1","rainMention":"言及なし","reason":"揉まれず行ける・右回り問題なし"},{"evaluatorId":"CH34_04","channel":"日刊ゲンダイ競馬チャンネル","evaluatorName":"弘中（他予想人）","category":"テロップ紹介のみ","stance":"最終結論","isDuplicate":0,"horseNo":12,"rawLabel":"本命（テロップのみ）","tier":"Tier1","rainMention":"言及なし","reason":"テロップ紹介のみ"},{"evaluatorId":"CH34_05","channel":"日刊ゲンダイ競馬チャンネル","evaluatorName":"勝羽（他予想人）","category":"テロップ紹介のみ","stance":"最終結論","isDuplicate":0,"horseNo":17,"rawLabel":"本命（テロップのみ）","tier":"Tier1","rainMention":"言及なし","reason":"テロップ紹介のみ"},{"evaluatorId":"CH34_06","channel":"日刊ゲンダイ競馬チャンネル","evaluatorName":"田中（他予想人）","category":"テロップ紹介のみ","stance":"最終結論","isDuplicate":0,"horseNo":13,"rawLabel":"本命（テロップのみ）","tier":"Tier1","rainMention":"言及なし","reason":"テロップ紹介のみ"},{"evaluatorId":"CH34_07","channel":"日刊ゲンダイ競馬チャンネル","evaluatorName":"橘（他予想人）","category":"テロップ紹介のみ","stance":"最終結論","isDuplicate":0,"horseNo":15,"rawLabel":"本命（テロップのみ）","tier":"Tier1","rainMention":"言及なし","reason":"テロップ紹介のみ"},{"evaluatorId":"CH34_08","channel":"日刊ゲンダイ競馬チャンネル","evaluatorName":"外山（他予想人）","category":"テロップ紹介のみ","stance":"最終結論","isDuplicate":0,"horseNo":14,"rawLabel":"本命（テロップのみ）","tier":"Tier1","rainMention":"言及なし","reason":"テロップ紹介のみ"},{"evaluatorId":"CH35_01","channel":"AI兄妹と親父の競馬生活","evaluatorName":"AI兄妹チーム（カデナ・テレサ・モモ）","category":"AI・データ系","stance":"最終結論","isDuplicate":0,"horseNo":2,"rawLabel":"◎（本命）","tier":"Tier1","rainMention":"言及なし","reason":"サイン指数1位・データ3位"},{"evaluatorId":"CH35_01","channel":"AI兄妹と親父の競馬生活","evaluatorName":"AI兄妹チーム（カデナ・テレサ・モモ）","category":"AI・データ系","stance":"最終結論","isDuplicate":0,"horseNo":11,"rawLabel":"○（対抗）","tier":"Tier2","rainMention":"言及なし","reason":"サイン指数2位・データ2位"},{"evaluatorId":"CH35_01","channel":"AI兄妹と親父の競馬生活","evaluatorName":"AI兄妹チーム（カデナ・テレサ・モモ）","category":"AI・データ系","stance":"最終結論","isDuplicate":0,"horseNo":8,"rawLabel":"穴","tier":"Tier4","rainMention":"プラス","reason":"雨ならデータで1番の穴"},{"evaluatorId":"CH35_01","channel":"AI兄妹と親父の競馬生活","evaluatorName":"AI兄妹チーム（カデナ・テレサ・モモ）","category":"AI・データ系","stance":"最終結論","isDuplicate":0,"horseNo":12,"rawLabel":"相手（2列目）","tier":"Tier4","rainMention":"言及なし","reason":"1着候補・データ10位"},{"evaluatorId":"CH35_01","channel":"AI兄妹と親父の競馬生活","evaluatorName":"AI兄妹チーム（カデナ・テレサ・モモ）","category":"AI・データ系","stance":"最終結論","isDuplicate":0,"horseNo":10,"rawLabel":"相手（3列目）","tier":"Tier4","rainMention":"言及なし","reason":"昨年の1〜3着番号"},{"evaluatorId":"CH35_01","channel":"AI兄妹と親父の競馬生活","evaluatorName":"AI兄妹チーム（カデナ・テレサ・モモ）","category":"AI・データ系","stance":"最終結論","isDuplicate":0,"horseNo":9,"rawLabel":"相手（3列目）","tier":"Tier4","rainMention":"言及なし","reason":"容疑者Y・3列目で拾う"},{"evaluatorId":"CH35_01","channel":"AI兄妹と親父の競馬生活","evaluatorName":"AI兄妹チーム（カデナ・テレサ・モモ）","category":"AI・データ系","stance":"最終結論","isDuplicate":0,"horseNo":4,"rawLabel":"AIカデナ消し","tier":"Tier6","rainMention":"言及なし","reason":"TAKE法の数字ゼロ"},{"evaluatorId":"CH35_01","channel":"AI兄妹と親父の競馬生活","evaluatorName":"AI兄妹チーム（カデナ・テレサ・モモ）","category":"AI・データ系","stance":"最終結論","isDuplicate":0,"horseNo":13,"rawLabel":"AIカデナ消し","tier":"Tier6","rainMention":"言及なし","reason":"数字ゼロ・13番の不振"},{"evaluatorId":"CH35_01","channel":"AI兄妹と親父の競馬生活","evaluatorName":"AI兄妹チーム（カデナ・テレサ・モモ）","category":"AI・データ系","stance":"最終結論","isDuplicate":0,"horseNo":17,"rawLabel":"AIカデナ消し","tier":"Tier6","rainMention":"言及なし","reason":"数字ゼロ・危ない人気馬"},{"evaluatorId":"CH35_02","channel":"AI兄妹と親父の競馬生活","evaluatorName":"親父チーム（養分親父＋視聴者サイン）","category":"エンタメ・サイン・動物","stance":"最終結論","isDuplicate":0,"horseNo":12,"rawLabel":"◎（本命）","tier":"Tier1","rainMention":"言及なし","reason":"視聴者サインの重なり1位"},{"evaluatorId":"CH35_02","channel":"AI兄妹と親父の競馬生活","evaluatorName":"親父チーム（養分親父＋視聴者サイン）","category":"エンタメ・サイン・動物","stance":"最終結論","isDuplicate":0,"horseNo":17,"rawLabel":"○（対抗）","tier":"Tier2","rainMention":"言及なし","reason":"カデナ逆神説で対抗"},{"evaluatorId":"CH35_02","channel":"AI兄妹と親父の競馬生活","evaluatorName":"親父チーム（養分親父＋視聴者サイン）","category":"エンタメ・サイン・動物","stance":"最終結論","isDuplicate":0,"horseNo":13,"rawLabel":"穴","tier":"Tier4","rainMention":"言及なし","reason":"馬名継承サイン・視聴者投票1位"},{"evaluatorId":"CH35_02","channel":"AI兄妹と親父の競馬生活","evaluatorName":"親父チーム（養分親父＋視聴者サイン）","category":"エンタメ・サイン・動物","stance":"最終結論","isDuplicate":0,"horseNo":2,"rawLabel":"やっぱり馬券","tier":"Tier4","rainMention":"言及なし","reason":"やっぱり青・ルメール騎手"},{"evaluatorId":"CH35_02","channel":"AI兄妹と親父の競馬生活","evaluatorName":"親父チーム（養分親父＋視聴者サイン）","category":"エンタメ・サイン・動物","stance":"最終結論","isDuplicate":0,"horseNo":4,"rawLabel":"やっぱり馬券","tier":"Tier4","rainMention":"言及なし","reason":"AIカデナが消した馬"},{"evaluatorId":"CH35_02","channel":"AI兄妹と親父の競馬生活","evaluatorName":"親父チーム（養分親父＋視聴者サイン）","category":"エンタメ・サイン・動物","stance":"最終結論","isDuplicate":0,"horseNo":11,"rawLabel":"やっぱり馬券","tier":"Tier4","rainMention":"言及なし","reason":"プレゼンター誕生月11"},{"evaluatorId":"CH36_01","channel":"松田大作とみしぇるのいちから競馬","evaluatorName":"松田大作（元JRA騎手）","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":10,"rawLabel":"推し馬1頭目","tier":"Tier2","rainMention":"言及なし","reason":"上がりの脚がしっかり"},{"evaluatorId":"CH36_01","channel":"松田大作とみしぇるのいちから競馬","evaluatorName":"松田大作（元JRA騎手）","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":9,"rawLabel":"推し馬2頭目","tier":"Tier2","rainMention":"言及なし","reason":"32秒台の脚と先行力"},{"evaluatorId":"CH36_01","channel":"松田大作とみしぇるのいちから競馬","evaluatorName":"松田大作（元JRA騎手）","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":4,"rawLabel":"推し馬3頭目","tier":"Tier2","rainMention":"言及なし","reason":"サウジRC2着としっかり来ている"},{"evaluatorId":"CH36_01","channel":"松田大作とみしぇるのいちから競馬","evaluatorName":"松田大作（元JRA騎手）","category":"プロ・記者","stance":"最終結論","isDuplicate":0,"horseNo":17,"rawLabel":"軽視（外枠すぎた）","tier":"Tier5","rainMention":"言及なし","reason":"外枠すぎてトウシン優先"},{"evaluatorId":"CH36_02","channel":"松田大作とみしぇるのいちから競馬","evaluatorName":"みしぇる（データ担当）","category":"AI・データ系","stance":"最終結論","isDuplicate":0,"horseNo":2,"rawLabel":"データ上 第1位","tier":"Tier1","rainMention":"言及なし","reason":"1枠2番でデータに合致"},{"evaluatorId":"CH37_01","channel":"期待値ch【AI競馬予想】","evaluatorName":"期待値ch【AI競馬予想】","category":"AI・データ系","stance":"最終結論","isDuplicate":0,"horseNo":4,"rawLabel":"◎（本命）","tier":"Tier1","rainMention":"言及なし","reason":"サウジRC勝ち馬と同タイム2着"},{"evaluatorId":"CH37_01","channel":"期待値ch【AI競馬予想】","evaluatorName":"期待値ch【AI競馬予想】","category":"AI・データ系","stance":"最終結論","isDuplicate":0,"horseNo":13,"rawLabel":"○（対抗）","tier":"Tier2","rainMention":"言及なし","reason":"重賞2着の型を評価"},{"evaluatorId":"CH37_01","channel":"期待値ch【AI競馬予想】","evaluatorName":"期待値ch【AI競馬予想】","category":"AI・データ系","stance":"最終結論","isDuplicate":0,"horseNo":14,"rawLabel":"▲（単穴）","tier":"Tier3","rainMention":"言及なし","reason":"データ外の判断で勝ちぶり評価"},{"evaluatorId":"CH37_01","channel":"期待値ch【AI競馬予想】","evaluatorName":"期待値ch【AI競馬予想】","category":"AI・データ系","stance":"最終結論","isDuplicate":0,"horseNo":10,"rawLabel":"△（四番手）","tier":"Tier4","rainMention":"言及なし","reason":"新潟2歳S0秒2差2着"},{"evaluatorId":"CH37_01","channel":"期待値ch【AI競馬予想】","evaluatorName":"期待値ch【AI競馬予想】","category":"AI・データ系","stance":"最終結論","isDuplicate":0,"horseNo":12,"rawLabel":"☆（五番手）","tier":"Tier4","rainMention":"言及なし","reason":"全頭診断100点・1位"},{"evaluatorId":"CH37_01","channel":"期待値ch【AI競馬予想】","evaluatorName":"期待値ch【AI競馬予想】","category":"AI・データ系","stance":"最終結論","isDuplicate":0,"horseNo":5,"rawLabel":"注（六番手）","tier":"Tier4","rainMention":"言及なし","reason":"ベゴニア賞0秒2差2着"},{"evaluatorId":"CH37_01","channel":"期待値ch【AI競馬予想】","evaluatorName":"期待値ch【AI競馬予想】","category":"AI・データ系","stance":"最終結論","isDuplicate":0,"horseNo":11,"rawLabel":"補完枠","tier":"Tier4","rainMention":"言及なし","reason":"前走重賞勝ちで印の外"},{"evaluatorId":"CH37_01","channel":"期待値ch【AI競馬予想】","evaluatorName":"期待値ch【AI競馬予想】","category":"AI・データ系","stance":"最終結論","isDuplicate":0,"horseNo":2,"rawLabel":"補完枠","tier":"Tier4","rainMention":"言及なし","reason":"前走重賞勝ちで印の外"},{"evaluatorId":"CH38_01","channel":"テンポイントチャンネル","evaluatorName":"テンポイントチャンネル（出演者2名）","category":"AI・データ系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":2,"rawLabel":"クリア4頭（データ推奨）","tier":"Tier2","rainMention":"言及なし","reason":"全消去データをクリア"},{"evaluatorId":"CH38_01","channel":"テンポイントチャンネル","evaluatorName":"テンポイントチャンネル（出演者2名）","category":"AI・データ系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":13,"rawLabel":"クリア4頭（データ推奨）","tier":"Tier2","rainMention":"言及なし","reason":"全消去データをクリア"},{"evaluatorId":"CH38_01","channel":"テンポイントチャンネル","evaluatorName":"テンポイントチャンネル（出演者2名）","category":"AI・データ系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":12,"rawLabel":"クリア4頭（データ推奨）","tier":"Tier2","rainMention":"言及なし","reason":"全消去データをクリア"},{"evaluatorId":"CH38_01","channel":"テンポイントチャンネル","evaluatorName":"テンポイントチャンネル（出演者2名）","category":"AI・データ系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":18,"rawLabel":"クリア4頭（データ推奨）","tier":"Tier2","rainMention":"言及なし","reason":"全消去データをクリア"},{"evaluatorId":"CH38_01","channel":"テンポイントチャンネル","evaluatorName":"テンポイントチャンネル（出演者2名）","category":"AI・データ系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":7,"rawLabel":"消去データ①前走3着以下","tier":"Tier6","rainMention":"言及なし","reason":"消去データ該当"},{"evaluatorId":"CH38_01","channel":"テンポイントチャンネル","evaluatorName":"テンポイントチャンネル（出演者2名）","category":"AI・データ系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":1,"rawLabel":"消去データ①前走3着以下","tier":"Tier6","rainMention":"言及なし","reason":"消去データ該当"},{"evaluatorId":"CH38_01","channel":"テンポイントチャンネル","evaluatorName":"テンポイントチャンネル（出演者2名）","category":"AI・データ系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":16,"rawLabel":"消去データ①前走3着以下","tier":"Tier6","rainMention":"言及なし","reason":"消去データ該当"},{"evaluatorId":"CH38_01","channel":"テンポイントチャンネル","evaluatorName":"テンポイントチャンネル（出演者2名）","category":"AI・データ系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":6,"rawLabel":"消去データ①前走3着以下","tier":"Tier6","rainMention":"言及なし","reason":"消去データ該当"},{"evaluatorId":"CH38_01","channel":"テンポイントチャンネル","evaluatorName":"テンポイントチャンネル（出演者2名）","category":"AI・データ系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":8,"rawLabel":"消去データ②前走4番人気以下","tier":"Tier6","rainMention":"言及なし","reason":"消去データ該当"},{"evaluatorId":"CH38_01","channel":"テンポイントチャンネル","evaluatorName":"テンポイントチャンネル（出演者2名）","category":"AI・データ系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":4,"rawLabel":"消去データ②前走4番人気以下","tier":"Tier6","rainMention":"言及なし","reason":"消去データ該当"},{"evaluatorId":"CH38_01","channel":"テンポイントチャンネル","evaluatorName":"テンポイントチャンネル（出演者2名）","category":"AI・データ系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":5,"rawLabel":"消去データ②前走4番人気以下","tier":"Tier6","rainMention":"言及なし","reason":"消去データ該当"},{"evaluatorId":"CH38_01","channel":"テンポイントチャンネル","evaluatorName":"テンポイントチャンネル（出演者2名）","category":"AI・データ系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":9,"rawLabel":"消去データ③前走1勝クラス","tier":"Tier6","rainMention":"言及なし","reason":"消去データ該当"},{"evaluatorId":"CH38_01","channel":"テンポイントチャンネル","evaluatorName":"テンポイントチャンネル（出演者2名）","category":"AI・データ系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":14,"rawLabel":"消去データ③前走1勝クラス","tier":"Tier6","rainMention":"言及なし","reason":"消去データ該当"},{"evaluatorId":"CH38_01","channel":"テンポイントチャンネル","evaluatorName":"テンポイントチャンネル（出演者2名）","category":"AI・データ系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":10,"rawLabel":"消去データ④前走新潟","tier":"Tier6","rainMention":"言及なし","reason":"消去データ該当"},{"evaluatorId":"CH38_01","channel":"テンポイントチャンネル","evaluatorName":"テンポイントチャンネル（出演者2名）","category":"AI・データ系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":3,"rawLabel":"消去データ④前走新潟（要確認）","tier":"Tier6","rainMention":"言及なし","reason":"消去データ該当"},{"evaluatorId":"CH38_01","channel":"テンポイントチャンネル","evaluatorName":"テンポイントチャンネル（出演者2名）","category":"AI・データ系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":17,"rawLabel":"消去データ④前走新潟","tier":"Tier6","rainMention":"言及なし","reason":"消去データ該当"},{"evaluatorId":"CH38_01","channel":"テンポイントチャンネル","evaluatorName":"テンポイントチャンネル（出演者2名）","category":"AI・データ系","stance":"事前考察（枠順前）","isDuplicate":0,"horseNo":11,"rawLabel":"消去データ⑤前走初角先頭","tier":"Tier6","rainMention":"言及なし","reason":"消去データ該当"}],"checklist":["印が多いのに売れない理由を調べたか（馬体重、パドック、馬場、取消や騎手変更）","逆に、有名馬や人気騎手というだけで売れている可能性はないか","締切直前のオッズで期待値を計算し直したか","期待値を上げるために、後から m や w を動かしていないか","1レースの金額と1日の上限を、始める前に決めた範囲に収めているか"]}</script>
+<script>
+/*ENGINE_START*/
+/* 計算エンジン（DOM非依存）：Excel シート02・03 の数理モデル再現 ＋ モンテカルロ ＋ ロバスト性テスト */
+var Engine = (function () {
+  'use strict';
+
+  function defaultSettings(data) {
+    var p = data.params;
+    return {
+      payoutRate: p.payoutRate, weightMain: p.weightMain, weightCompare: p.weightCompare,
+      convMode: p.convMode, epsilon: p.epsilon, tau: p.tau,
+      useNegative: p.useNegative, excludeDuplicate: p.excludeDuplicate,
+      buyThreshold: p.buyThreshold, holdThreshold: p.holdThreshold, zThreshold: p.zThreshold,
+      tierPts: Object.assign({}, data.tierPoints),
+      catW: Object.assign({}, data.categoryWeights),
+      stanceW: Object.assign({}, data.stanceWeights),
+      rainBoost: 0
+    };
+  }
+
+  /* 4.1 明細1件の加重点 v_k */
+  function recordValue(rec, s) {
+    var b = s.tierPts[rec.tier];
+    if (b === undefined) b = 0;
+    var r = b < 0 ? b * s.useNegative : b;
+    var d = (s.excludeDuplicate == 1 && rec.isDuplicate == 1) ? 0 : 1;
+    var cw = s.catW[rec.category]; if (cw === undefined) cw = 1;
+    var sw = s.stanceW[rec.stance]; if (sw === undefined) sw = 1;
+    var v = r * cw * sw;
+    if (s.rainBoost) {
+      if (rec.rainMention === 'プラス') v += s.rainBoost;
+      else if (rec.rainMention === 'マイナス') v -= s.rainBoost;
+    }
+    return v * d;
+  }
+
+  /* 馬番 i の加重スコア S_i（全518行をそのまま合算） */
+  function scores(data, s) {
+    var H = data.horses.length, S = new Array(H), i;
+    for (i = 0; i < H; i++) S[i] = 0;
+    var ev = data.evaluations;
+    for (i = 0; i < ev.length; i++) S[ev[i].horseNo - 1] += recordValue(ev[i], s);
+    return S;
+  }
+
+  /* S → 独自勝率 m（モード1：比例配分 / モード2：Softmax） */
+  function toWinProb(S, s, out) {
+    var H = S.length, i, sum = 0;
+    var m = out || new Array(H);
+    if (s.convMode == 2) {
+      var mx = -Infinity;
+      for (i = 0; i < H; i++) if (S[i] > mx) mx = S[i];
+      for (i = 0; i < H; i++) { m[i] = Math.exp((S[i] - mx) / s.tau); sum += m[i]; }
+    } else {
+      for (i = 0; i < H; i++) { m[i] = Math.max(S[i], 0) + s.epsilon; sum += m[i]; }
+    }
+    for (i = 0; i < H; i++) m[i] /= sum;
+    return m;
+  }
+
+  /* 市場支持率 q（正規化）と Σq_raw */
+  function marketProb(odds, R, out) {
+    var H = odds.length, i, sum = 0, q = out || new Array(H);
+    for (i = 0; i < H; i++) { q[i] = R / odds[i]; sum += q[i]; }
+    for (i = 0; i < H; i++) q[i] /= sum;
+    return { q: q, sumRaw: sum };
+  }
+
+  function judge(ev, div, s) {
+    var th = 1 / s.payoutRate;
+    if (ev >= s.buyThreshold && div > th) return 'buy';
+    if (ev > s.holdThreshold && div > th) return 'hold';
+    return 'skip';
+  }
+  var JUDGE_LABEL = { buy: '購入候補', hold: '原則見送り', skip: '見送り' };
+
+  /* Excel RANK(降順/昇順) と同じ同順位処理 */
+  function rank(arr, desc) {
+    return arr.map(function (v) {
+      var c = 1;
+      for (var j = 0; j < arr.length; j++) if (desc ? arr[j] > v : arr[j] < v) c++;
+      return c;
+    });
+  }
+
+  /* 4.1〜4.3 全計算 */
+  function compute(data, s, odds) {
+    var H = data.horses.length, R = s.payoutRate, w = s.weightMain, w2 = s.weightCompare;
+    var S = scores(data, s);
+    var m = toWinProb(S, s);
+    var mk = marketProb(odds, R);
+    var q = mk.q;
+    var rows = [], i, Ls = [], dkl = 0, djs = 0, buy = 0, hold = 0, buyCmp = 0;
+    for (i = 0; i < H; i++) {
+      var h = data.horses[i], O = odds[i];
+      var div = m[i] / q[i];
+      var p = w * m[i] + (1 - w) * q[i];
+      var p2 = w2 * m[i] + (1 - w2) * q[i];
+      var evInt = 100 * p * O, evCmp = 100 * p2 * O;
+      var L = Math.log((m[i] / (1 - m[i])) / (q[i] / (1 - q[i])));
+      var k = m[i] * Math.log(m[i] / q[i]);
+      var M = (m[i] + q[i]) / 2;
+      var jsd = 0.5 * (m[i] * Math.log(m[i] / M) + q[i] * Math.log(q[i] / M));
+      var j1 = judge(evInt, div, s), j2 = judge(evCmp, div, s);
+      if (j1 === 'buy') buy++; else if (j1 === 'hold') hold++;
+      if (j2 === 'buy') buyCmp++;
+      dkl += k; djs += jsd; Ls.push(L);
+      var pNeed = (s.buyThreshold / 100) / O;
+      rows.push({
+        no: h.horseNo, frame: h.frameNo, name: h.horseName, odds: O, initialOdds: h.initialOdds,
+        S: S[i], m: m[i], ownOdds: R / m[i], qRaw: R / O, q: q[i], div: div,
+        p: p, intOdds: R / p, p2: p2,
+        evOwn: 100 * m[i] * O, evReal: 100 * q[i] * O, evInt: evInt, evCmp: evCmp,
+        judge: j1, judgeCmp: j2,
+        dp: m[i] - q[i], L: L, kl: k, M: M, js: jsd,
+        wmin: div > 1 / R ? (1 / R - 1) / (div - 1) : null,
+        breakEvenProb: 1 / O, buyLineProb: pNeed,
+        needM: w > 0 ? (pNeed - (1 - w) * q[i]) / w : null,
+        /* 現在の p のまま統合EVが購入ライン / 100円 になる現実オッズ */
+        beOddsBuy: (s.buyThreshold / 100) / p, beOdds100: 1 / p
+      });
+    }
+    var mean = Ls.reduce(function (a, b) { return a + b; }, 0) / H;
+    var sd = Math.sqrt(Ls.reduce(function (a, b) { return a + (b - mean) * (b - mean); }, 0) / H); // STDEV.P
+    var ownRank = rank(m, true), realRank = rank(odds, false);
+    rows.forEach(function (r, idx) {
+      r.Z = sd > 0 ? (r.L - mean) / sd : 0;
+      r.highZ = Math.abs(r.Z) >= s.zThreshold ? (r.Z > 0 ? 'pos' : 'neg') : null;
+      r.ownRank = ownRank[idx]; r.realRank = realRank[idx];
+    });
+    return {
+      rows: rows, m: m, q: q, S: S,
+      sumQraw: mk.sumRaw, dkl: dkl, djs: djs, Lmean: mean, Lsd: sd,
+      buyCount: buy, holdCount: hold, buyCountCmp: buyCmp
+    };
+  }
+
+  /* ---------- 乱数ユーティリティ ---------- */
+  function gauss(rng) {
+    var u = 0, v = 0;
+    while (u === 0) u = rng();
+    v = rng();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+
+  /* Plackett-Luce：上位 k 頭の着順を生成（out に馬インデックスを格納） */
+  function drawOrder(w, total, k, rng, used, out) {
+    var H = w.length, rem = total, place, i;
+    for (i = 0; i < H; i++) used[i] = 0;
+    for (place = 0; place < k; place++) {
+      var r = rng() * rem, acc = 0, pick = -1;
+      for (i = 0; i < H; i++) {
+        if (used[i]) continue;
+        pick = i; acc += w[i];
+        if (r < acc) break;
+      }
+      used[pick] = 1; out[place] = pick; rem -= w[pick];
+      if (rem <= 0) rem = 1e-300;
+    }
+    return out;
+  }
+
+  function drawWinner(cum, total, rng) {
+    var r = rng() * total, H = cum.length;
+    for (var i = 0; i < H; i++) if (r < cum[i]) return i;
+    return H - 1;
+  }
+
+  /* 5.1 モンテカルロ・レースシミュレーション
+     probs: 使用確率ベクトル / odds: 現実オッズ / targets: 購入対象の馬インデックス配列 */
+  function runMonteCarlo(probs, odds, n, targets, opts) {
+    opts = opts || {};
+    var rng = opts.rng || Math.random;
+    var H = probs.length, i, t;
+    var total = 0, cum = new Float64Array(H);
+    for (i = 0; i < H; i++) { total += probs[i]; cum[i] = total; }
+    var wins = new Int32Array(H), top3 = new Int32Array(H);
+    var used = new Uint8Array(H), order = new Int32Array(5);
+    var k = n === 1 ? 5 : 3;
+    var isT = new Uint8Array(H); targets.forEach(function (x) { isT[x] = 1; });
+    var stake = targets.length * 100;
+    var series = targets.length ? new Float64Array(n) : null;
+    var cumP = 0, curL = 0, maxL = 0, hitRaces = 0, lastOrder = null;
+    for (t = 0; t < n; t++) {
+      drawOrder(probs, total, k, rng, used, order);
+      var w0 = order[0];
+      wins[w0]++; top3[w0]++; top3[order[1]]++; top3[order[2]]++;
+      if (targets.length) {
+        var pay = isT[w0] ? 100 * odds[w0] : 0;
+        cumP += pay - stake; series[t] = cumP;
+        if (pay > 0) { hitRaces++; curL = 0; } else { curL++; if (curL > maxL) maxL = curL; }
+      }
+      if (n === 1) lastOrder = Array.prototype.slice.call(order, 0, 5);
+    }
+    var horses = [];
+    for (i = 0; i < H; i++) {
+      var wr = wins[i] / n;
+      horses.push({
+        idx: i, wins: wins[i], winRate: wr, top3Rate: top3[i] / n,
+        roi: wr * odds[i] * 100, theoryEV: probs[i] / total * odds[i] * 100
+      });
+    }
+    var res = { n: n, horses: horses, order: lastOrder };
+    if (targets.length) {
+      /* 収支セット試行：setLen レース × sets セットの黒字確率 */
+      var setLen = Math.max(n, 100), sets = opts.sets || 200, plus = 0, setProfits = new Float64Array(sets);
+      for (var sIdx = 0; sIdx < sets; sIdx++) {
+        var pr = 0;
+        for (t = 0; t < setLen; t++) {
+          var wn = drawWinner(cum, total, rng);
+          pr += (isT[wn] ? 100 * odds[wn] : 0) - stake;
+        }
+        setProfits[sIdx] = pr;
+        if (pr > 0) plus++;
+      }
+      res.bank = {
+        targets: targets.slice(), stakePerRace: stake, profit: cumP, invest: stake * n,
+        roi: (cumP + stake * n) / (stake * n) * 100, hitRaces: hitRaces, maxLosing: maxL,
+        series: series, setLen: setLen, sets: sets, plusRate: plus / sets,
+        setMedian: percentile(Array.prototype.slice.call(setProfits).sort(function (a, b) { return a - b; }), 0.5)
+      };
+    }
+    return res;
+  }
+
+  /* PERCENTILE.INC 相当（sorted は昇順） */
+  function percentile(sorted, p) {
+    var n = sorted.length;
+    if (!n) return NaN;
+    var x = (n - 1) * p, lo = Math.floor(x), hi = Math.ceil(x);
+    return sorted[lo] + (sorted[hi] - sorted[lo]) * (x - lo);
+  }
+
+  /* 5.2 オッズ変動＆ロバスト性ストレステスト
+     opts: { delta, noise:'uniform'|'lognormal', wJitter, bootstrap, n, rng } */
+  function runStress(data, s, odds, opts) {
+    var rng = opts.rng || Math.random;
+    var H = data.horses.length, n = opts.n, delta = opts.delta, R = s.payoutRate, i, t;
+    var S0 = scores(data, s), m = toWinProb(S0, s), mBase = m.slice();
+    var evVec = null, evIds = null, E = 0, Sb = new Array(H);
+    if (opts.bootstrap) {
+      var map = {};
+      evIds = [];
+      data.evaluations.forEach(function (rec) {
+        if (!map[rec.evaluatorId]) { map[rec.evaluatorId] = new Float64Array(H); evIds.push(rec.evaluatorId); }
+        map[rec.evaluatorId][rec.horseNo - 1] += recordValue(rec, s);
+      });
+      E = evIds.length;
+      evVec = evIds.map(function (id) { return map[id]; });
+    }
+    var evs = new Float64Array(H * n), buyC = new Int32Array(H), ev100C = new Int32Array(H);
+    var oT = new Array(H), q = new Array(H), th = 1 / R;
+    for (t = 0; t < n; t++) {
+      if (evVec) {
+        for (i = 0; i < H; i++) Sb[i] = 0;
+        for (var e = 0; e < E; e++) {
+          var vec = evVec[(rng() * E) | 0];
+          for (i = 0; i < H; i++) Sb[i] += vec[i];
+        }
+        toWinProb(Sb, s, m);
+      }
+      for (i = 0; i < H; i++) {
+        var mult = opts.noise === 'lognormal' ? Math.exp(delta * gauss(rng)) : 1 - delta + 2 * delta * rng();
+        oT[i] = Math.max(1.1, odds[i] * mult);
+      }
+      marketProb(oT, R, q);
+      var w = s.weightMain;
+      if (opts.wJitter) w = Math.min(0.95, Math.max(0.05, w - 0.1 + 0.2 * rng()));
+      for (i = 0; i < H; i++) {
+        var p = w * m[i] + (1 - w) * q[i];
+        var ev = 100 * p * oT[i], div = m[i] / q[i];
+        evs[i * n + t] = ev;
+        if (div > th) {
+          if (ev >= s.buyThreshold) buyC[i]++;
+          if (ev > 100) ev100C[i]++;
+        }
+      }
+    }
+    var out = [];
+    for (i = 0; i < H; i++) {
+      var arr = Array.prototype.slice.call(evs.subarray(i * n, (i + 1) * n)).sort(function (a, b) { return a - b; });
+      out.push({
+        idx: i, buyRate: buyC[i] / n, ev100Rate: ev100C[i] / n,
+        p5: percentile(arr, 0.05), p50: percentile(arr, 0.5), p95: percentile(arr, 0.95)
+      });
+    }
+    return { n: n, horses: out, baseM: mBase };
+  }
+
+  return {
+    defaultSettings: defaultSettings, recordValue: recordValue, scores: scores,
+    toWinProb: toWinProb, marketProb: marketProb, judge: judge, JUDGE_LABEL: JUDGE_LABEL,
+    compute: compute, runMonteCarlo: runMonteCarlo, runStress: runStress, percentile: percentile
+  };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = Engine;
+/*ENGINE_END*/
+
+</script>
+<script>
+(function () {
+'use strict';
+var DATA = JSON.parse(document.getElementById('race-data').textContent);
+var H = DATA.horses.length;
+var LS_KEY = 'asahiFS78_sim_v1';
+var $ = function (id) { return document.getElementById(id); };
+var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+var f = function (v, d) { return (v === null || v === undefined || !isFinite(v)) ? '—' : Number(v).toFixed(d); };
+var pct = function (v, d) { return f(v * 100, d === undefined ? 1 : d) + '%'; };
+var oddsFmt = function (v) { return v >= 100 ? v.toFixed(0) : v.toFixed(1); };
+
+/* ---------- 状態 ---------- */
+var S = {
+  odds: DATA.horses.map(function (h) { return h.initialOdds; }),
+  oddsUpdatedAt: null,
+  settings: Engine.defaultSettings(DATA),
+  locked: false,
+  checks: DATA.checklist.map(function () { return false; }),
+  sort: 'ev', filter: 'all',
+  simMode: 'mc', mcN: 1000, mcModel: 'p', mcTarget: 'auto',
+  stDelta: 0.15, stNoise: 'uniform', stW: false, stBoot: false, stN: 2000,
+  single: { runs: 0, hits: 0, profit: 0 }
+};
+var R = null;          // 最新の計算結果
+var lastMC = null, lastST = null, simStale = false;
+
+function load() {
+  try {
+    var o = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
+    if (!o) return;
+    if (Array.isArray(o.odds) && o.odds.length === H && o.odds.every(function (x) { return x > 1 && isFinite(x); })) S.odds = o.odds;
+    S.oddsUpdatedAt = o.oddsUpdatedAt || null;
+    if (o.settings) {
+      var d = Engine.defaultSettings(DATA);
+      Object.keys(d).forEach(function (k) {
+        if (o.settings[k] === undefined) return;
+        if (typeof d[k] === 'object') Object.keys(d[k]).forEach(function (kk) { if (typeof o.settings[k][kk] === 'number') d[k][kk] = o.settings[k][kk]; });
+        else if (typeof o.settings[k] === 'number') d[k] = o.settings[k];
+      });
+      S.settings = d;
+    }
+    S.locked = !!o.locked;
+    if (Array.isArray(o.checks) && o.checks.length === S.checks.length) S.checks = o.checks.map(Boolean);
+  } catch (e) { /* 破損データは無視 */ }
+}
+function save() {
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify({
+      v: 1, odds: S.odds, oddsUpdatedAt: S.oddsUpdatedAt, settings: S.settings, locked: S.locked, checks: S.checks, savedAt: new Date().toISOString()
+    }));
+  } catch (e) { /* プライベートモード等 */ }
+}
+
+function toast(msg) {
+  var t = $('toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('on'); }, 1600);
+}
+function badge(no, frame, sm) { return '<span class="badge f' + frame + (sm ? ' sm' : '') + '">' + no + '</span>'; }
+function horseBadge(idx, sm) { var h = DATA.horses[idx]; return badge(h.horseNo, h.frameNo, sm); }
+function jChip(j) { return '<span class="chip ' + j + '">' + Engine.JUDGE_LABEL[j] + '</span>'; }
+
+/* ---------- 再計算 ---------- */
+function recompute(fromUser) {
+  R = Engine.compute(DATA, S.settings, S.odds);
+  if (fromUser) { simStale = !!(lastMC || lastST); save(); }
+  renderHeader(); renderList(); renderOddsState(); renderCheck(); renderTargetSel();
+  $('simStale').style.display = simStale ? 'block' : 'none';
+}
+
+function renderHeader() {
+  $('hTitle').textContent = DATA.meta.title || '朝日杯FS';
+  var changed = S.odds.some(function (o, i) { return o !== DATA.horses[i].initialOdds; });
+  $('hTime').innerHTML = changed
+    ? 'オッズ <b>直前入力</b>' + (S.oddsUpdatedAt ? ' ' + esc(S.oddsUpdatedAt) : '')
+    : 'オッズ <b>' + esc(DATA.meta.oddsTime || '') + '</b>（前日）';
+  $('hBuy').textContent = R.buyCount;
+  $('hKL').textContent = R.dkl.toFixed(4);
+  var b = '';
+  if (R.sumQraw < 0.95 || R.sumQraw > 1.05) b += '<span class="chip warn">Σq_raw ' + R.sumQraw.toFixed(3) + ' 範囲外</span> ';
+  if (S.locked) b += '<span class="chip lock">🔒ロック</span>';
+  $('hBadges').innerHTML = b;
+  document.documentElement.style.setProperty('--hdrh', $('hdr').offsetHeight + 'px');
+}
+
+/* ---------- 1. 期待値一覧 ---------- */
+var SORTS = [['ev', '統合EV順'], ['div', '乖離率順'], ['no', '馬番順'], ['real', '現実人気順'], ['own', '独自人気順']];
+var FILTERS = [['all', '全18頭'], ['cand', '購入候補・原則見送りのみ'], ['z', '高歪み(Z)']];
+function pills(el, items, cur, cb) {
+  el.innerHTML = items.map(function (it) { return '<button class="pill' + (it[0] === cur ? ' on' : '') + '" data-v="' + it[0] + '">' + it[1] + '</button>'; }).join('');
+  el.onclick = function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var v = b.getAttribute('data-v');
+    Array.prototype.forEach.call(el.children, function (c) { c.classList.toggle('on', c === b); });
+    cb(isNaN(+v) || v === '' ? v : +v);
+  };
+}
+function renderList() {
+  var rows = R.rows.slice();
+  if (S.filter === 'cand') rows = rows.filter(function (r) { return r.judge !== 'skip'; });
+  else if (S.filter === 'z') rows = rows.filter(function (r) { return r.highZ; });
+  var cmp = {
+    ev: function (a, b) { return b.evInt - a.evInt; }, div: function (a, b) { return b.div - a.div; },
+    no: function (a, b) { return a.no - b.no; }, real: function (a, b) { return a.odds - b.odds; },
+    own: function (a, b) { return b.m - a.m; }
+  }[S.sort];
+  rows.sort(cmp);
+  var s = S.settings, th = 1 / s.payoutRate;
+  if (!rows.length) { $('list').innerHTML = '<div class="empty">該当する馬はいません</div>'; return; }
+  $('list').innerHTML = rows.map(function (r) {
+    var evW = Math.min(100, r.evInt / 1.6), col = r.judge === 'buy' ? 'var(--buy)' : r.judge === 'hold' ? 'var(--hold)' : '#4b5b75';
+    var z = r.highZ ? ' <span class="chip ' + (r.highZ === 'pos' ? 'buy' : 'warn') + '">Z ' + f(r.Z, 2) + '</span>' : '';
+    return '<button class="hc ' + r.judge + '" data-i="' + (r.no - 1) + '">' +
+      '<div class="r1">' + badge(r.no, r.frame) + '<span class="nm">' + esc(r.name) + '</span>' + z + jChip(r.judge) + '</div>' +
+      '<div class="grid num">' +
+        '<div><span class="k">現実 → 独自オッズ</span><span class="v">' + oddsFmt(r.odds) + '</span> → <span class="v ' + (r.ownOdds < r.odds ? 'up' : 'dn') + '">' + oddsFmt(r.ownOdds) + '</span></div>' +
+        '<div><span class="k">乖離率 m/q</span><span class="v ' + (r.div > th ? 'up' : '') + '">' + f(r.div, 2) + '</span></div>' +
+        '<div><span class="k">統合EV（比較w₂）</span><span class="v">' + f(r.evInt, 1) + '</span> <small>(' + f(r.evCmp, 1) + ')</small></div>' +
+      '</div>' +
+      '<div class="evbar"><i style="width:' + evW + '%;background:' + col + '"></i><u style="left:' + (100 / 1.6) + '%"></u><u style="left:' + (s.buyThreshold / 1.6) + '%"></u></div>' +
+      '<div class="be num">損益分岐：<b>' + f(r.beOddsBuy, 1) + '倍</b>まで購入ライン／<b>' + f(r.beOdds100, 1) + '倍</b>までEV100　人気 現実' + r.realRank + '・独自' + r.ownRank + '</div>' +
+    '</button>';
+  }).join('');
+}
+$('list').addEventListener('click', function (e) { var b = e.target.closest('.hc'); if (b) openSheet(+b.getAttribute('data-i')); });
+
+/* ---------- ボトムシート詳細 ---------- */
+var sheetState = { idx: 0, cat: '', tier: '' };
+function openSheet(idx) {
+  sheetState = { idx: idx, cat: '', tier: '' };
+  renderSheet();
+  $('bd').classList.add('on'); $('sheet').classList.add('on'); $('sheet').scrollTop = 0;
+}
+function closeSheet() { $('bd').classList.remove('on'); $('sheet').classList.remove('on'); }
+$('bd').onclick = closeSheet;
+function renderSheet() {
+  var idx = sheetState.idx, r = R.rows[idx], no = idx + 1;
+  var recs = DATA.evaluations.filter(function (e) { return e.horseNo === no; });
+  var cnt = {}; DATA.tierOrder.forEach(function (t) { cnt[t] = 0; });
+  var plus = 0, minus = 0, rp = 0, rm = 0, ids = {};
+  recs.forEach(function (e) {
+    cnt[e.tier]++; ids[e.evaluatorId] = 1;
+    var b = DATA.tierPoints[e.tier]; if (b > 0) plus++; else if (b < 0) minus++;
+    if (e.rainMention === 'プラス') rp++; else if (e.rainMention === 'マイナス') rm++;
+  });
+  var totalEv = {}; DATA.evaluations.forEach(function (e) { totalEv[e.evaluatorId] = 1; });
+  var tierCells = DATA.tierOrder.slice().sort(function (a, b) { return DATA.tierPoints[b] - DATA.tierPoints[a]; }).map(function (t) {
+    return '<div><b>' + cnt[t] + '</b><span>' + esc(DATA.tierSymbols[t]) + ' ' + DATA.tierPoints[t] + '点</span></div>';
+  }).join('');
+  var shown = recs.filter(function (e) { return (!sheetState.cat || e.category === sheetState.cat) && (!sheetState.tier || e.tier === sheetState.tier); })
+    .sort(function (a, b) { return DATA.tierPoints[b.tier] - DATA.tierPoints[a.tier]; });
+  var cats = Object.keys(DATA.categoryWeights);
+  var s = S.settings;
+  $('sheetBody').innerHTML =
+    '<div class="hd">' + badge(r.no, r.frame) + '<b style="font-size:16px">' + esc(r.name) + '</b>' + jChip(r.judge) + '<button class="x" id="sx">✕</button></div>' +
+    '<div class="card"><h3>評価内訳（' + Object.keys(ids).length + '名 / ' + Object.keys(totalEv).length + '名中・' + recs.length + '件）</h3>' +
+      '<div class="tiers">' + tierCells + '</div>' +
+      '<div class="mx" style="margin-top:6px"><div><span>否定比率</span><b>' + (plus + minus ? pct(minus / (plus + minus)) : '—') + '</b></div>' +
+      '<div><span>雨プラス言及</span><b>' + rp + '</b></div><div><span>雨マイナス言及</span><b>' + rm + '</b></div></div></div>' +
+    '<div class="card"><h3>数学指標</h3><div class="mx num">' +
+      '<div><span>加重スコア S</span><b>' + f(r.S, 2) + '</b></div>' +
+      '<div><span>独自勝率 m</span><b>' + pct(r.m, 2) + '</b></div>' +
+      '<div><span>市場支持率 q</span><b>' + pct(r.q, 2) + '</b></div>' +
+      '<div><span>統合勝率 p</span><b>' + pct(r.p, 2) + '</b></div>' +
+      '<div><span>乖離率 m/q</span><b>' + f(r.div, 3) + '</b></div>' +
+      '<div><span>Zスコア</span><b>' + f(r.Z, 3) + '</b></div>' +
+      '<div><span>必要信頼度 w_min</span><b>' + (r.wmin === null ? '対象外' : f(r.wmin, 3)) + '</b></div>' +
+      '<div><span>損益分岐勝率</span><b>' + pct(r.breakEvenProb, 2) + '</b></div>' +
+      '<div><span>EV' + s.buyThreshold + '円必要勝率</span><b>' + pct(r.buyLineProb, 2) + '</b></div>' +
+      '<div><span>独自EV</span><b>' + f(r.evOwn, 1) + '</b></div>' +
+      '<div><span>現実EV</span><b>' + f(r.evReal, 1) + '</b></div>' +
+      '<div><span>統合オッズ</span><b>' + f(r.intOdds, 1) + '</b></div>' +
+    '</div></div>' +
+    '<div class="card"><h3>主な根拠（' + shown.length + '件）</h3>' +
+      '<div class="row2" style="margin-bottom:6px"><select class="sel" id="sCat"><option value="">属性：すべて</option>' +
+        cats.map(function (c) { return '<option' + (c === sheetState.cat ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select>' +
+      '<select class="sel" id="sTier"><option value="">Tier：すべて</option>' +
+        DATA.tierOrder.map(function (t) { return '<option value="' + t + '"' + (t === sheetState.tier ? ' selected' : '') + '>' + esc(DATA.tierSymbols[t] + ' ' + t) + '</option>'; }).join('') + '</select></div>' +
+      (shown.length ? shown.map(function (e) {
+        var rain = e.rainMention !== '言及なし' ? ' <span class="chip ' + (e.rainMention === 'プラス' ? 'buy' : 'warn') + '">雨' + esc(e.rainMention) + '</span>' : '';
+        return '<div class="rs"><div class="h"><span class="sy">' + esc(DATA.tierSymbols[e.tier]) + '</span><span class="who">' + esc(e.evaluatorName) + '</span>' +
+          '<span class="cat">' + esc(e.category) + '・' + esc(e.stance) + (e.isDuplicate ? '・重複' : '') + '</span>' + rain + '</div>' +
+          '<div class="why">「' + esc(e.rawLabel) + '」' + (e.reason ? ' ' + esc(e.reason) : '') + '</div></div>';
+      }).join('') : '<div class="empty">該当なし</div>') +
+    '</div>';
+  $('sx').onclick = closeSheet;
+  $('sCat').onchange = function () { sheetState.cat = this.value; renderSheet(); };
+  $('sTier').onchange = function () { sheetState.tier = this.value; renderSheet(); };
+}
+
+/* ---------- 2. シミュレート ---------- */
+function renderTargetSel() {
+  var cands = R.rows.filter(function (r) { return r.judge === 'buy'; });
+  var top = R.rows.slice().sort(function (a, b) { return b.evInt - a.evInt; })[0];
+  var autoLbl = cands.length ? '購入候補（自動）：' + cands.map(function (r) { return r.no + ' ' + r.name; }).join('・') : '購入候補なし → 統合EV最上位：' + top.no + ' ' + top.name;
+  var html = '<option value="auto">' + esc(autoLbl) + '</option>' + R.rows.map(function (r) {
+    return '<option value="' + (r.no - 1) + '"' + (String(r.no - 1) === String(S.mcTarget) ? ' selected' : '') + '>' + r.no + ' ' + esc(r.name) + '（' + oddsFmt(r.odds) + '倍・EV' + f(r.evInt, 0) + '）</option>';
+  }).join('');
+  $('mcTarget').innerHTML = html;
+  if (S.mcTarget === 'auto') $('mcTarget').value = 'auto';
+}
+function targetIdx() {
+  if (S.mcTarget !== 'auto') return [+S.mcTarget];
+  var c = R.rows.filter(function (r) { return r.judge === 'buy'; }).map(function (r) { return r.no - 1; });
+  if (c.length) return c;
+  return [R.rows.slice().sort(function (a, b) { return b.evInt - a.evInt; })[0].no - 1];
+}
+function modelProbs() {
+  return R.rows.map(function (r) { return S.mcModel === 'm' ? r.m : S.mcModel === 'q' ? r.q : r.p; });
+}
+function lineChart(series, n) {
+  var W = 320, Hh = 120, step = Math.max(1, Math.floor(n / 400)), pts = [[0, 0]];
+  var mn = 0, mx = 0, i;
+  for (i = 0; i < n; i++) { var v = series[i]; if (v < mn) mn = v; if (v > mx) mx = v; }
+  for (i = step - 1; i < n; i += step) pts.push([i + 1, series[i]]);
+  if (pts[pts.length - 1][0] !== n) pts.push([n, series[n - 1]]);
+  var pad = (mx - mn) * 0.08 || 100; mn -= pad; mx += pad;
+  var X = function (x) { return 30 + x / n * (W - 34); }, Y = function (y) { return 6 + (mx - y) / (mx - mn) * (Hh - 22); };
+  var d = pts.map(function (p, k) { return (k ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1); }).join('');
+  var last = series[n - 1], col = last >= 0 ? '#22c55e' : '#f87171';
+  var yl = function (v) { return Math.abs(v) >= 10000 ? (v / 10000).toFixed(1) + '万' : Math.round(v); };
+  return '<svg viewBox="0 0 ' + W + ' ' + Hh + '" style="width:100%;height:auto;display:block">' +
+    '<line x1="30" x2="' + (W - 4) + '" y1="' + Y(0) + '" y2="' + Y(0) + '" stroke="#64748b" stroke-dasharray="3 3"/>' +
+    (Y(0) - Y(mx - pad) > 12 ? '<text x="27" y="' + (Y(mx - pad) + 4) + '" fill="#93a1b8" font-size="9" text-anchor="end">' + yl(mx - pad) + '</text>' : '') +
+    '<text x="27" y="' + (Y(0) + 3) + '" fill="#93a1b8" font-size="9" text-anchor="end">0</text>' +
+    (Y(mn + pad) - Y(0) > 12 ? '<text x="27" y="' + (Y(mn + pad) + 2) + '" fill="#93a1b8" font-size="9" text-anchor="end">' + yl(mn + pad) + '</text>' : '') +
+    '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="1.6" stroke-linejoin="round"/>' +
+    '<text x="' + (W - 4) + '" y="' + (Hh - 3) + '" fill="#93a1b8" font-size="9" text-anchor="end">' + n.toLocaleString() + 'R</text>' +
+    '<text x="30" y="' + (Hh - 3) + '" fill="#93a1b8" font-size="9">累積収支（円）</text></svg>';
+}
+function runMC() {
+  var probs = modelProbs(), tg = targetIdx(), n = S.mcN;
+  var t0 = performance.now();
+  var res = Engine.runMonteCarlo(probs, S.odds, n, tg);
+  var ms = performance.now() - t0;
+  lastMC = { at: new Date().toISOString(), n: n, model: S.mcModel, res: res, ms: ms };
+  simStale = false; $('simStale').style.display = 'none';
+  var b = res.bank, tnames = tg.map(function (i) { return (i + 1) + ' ' + DATA.horses[i].horseName; }).join('・');
+  var html = '';
+  if (n === 1) {
+    var hit = b.profit > 0 || (b.hitRaces > 0);
+    var pay = hit ? 100 * S.odds[res.order[0]] : 0;
+    S.single.runs++; if (hit) S.single.hits++; S.single.profit += pay - b.stakePerRace;
+    html += '<div class="card"><h3>レース結果 #' + S.single.runs + '</h3><div class="order">' + res.order.map(function (ix, k) {
+      return '<div class="o' + (tg.indexOf(ix) >= 0 ? ' hit' : '') + '"><span class="pos">' + (k + 1) + '着</span>' + horseBadge(ix, true) + '<b style="flex:1">' + esc(DATA.horses[ix].horseName) + '</b><span class="num">' + oddsFmt(S.odds[ix]) + '倍</span></div>';
+    }).join('') + '</div>' +
+      '<div class="result ' + (hit ? 'hit' : 'miss') + '">' + (hit ? '🎯 的中！ 払戻 ' + Math.round(pay).toLocaleString() + '円' : 'ハズレ（−' + b.stakePerRace + '円）') + '</div>' +
+      '<p class="note">対象：' + esc(tnames) + '（各100円）</p>' +
+      '<div class="kpis num"><div class="kpi"><span class="k">通算レース</span><span class="v">' + S.single.runs + '</span></div>' +
+      '<div class="kpi"><span class="k">的中</span><span class="v">' + S.single.hits + '</span></div>' +
+      '<div class="kpi"><span class="k">通算収支</span><span class="v ' + (S.single.profit >= 0 ? 'up' : 'dn') + '">' + Math.round(S.single.profit).toLocaleString() + '</span></div></div>' +
+      '<p class="note">100レース×' + b.sets + 'セット試行の黒字確率：<b>' + pct(b.plusRate) + '</b></p></div>';
+  } else {
+    html += '<div class="card"><h3>収支シミュレーション：' + esc(tnames) + '</h3>' +
+      '<div class="kpis num">' +
+      '<div class="kpi"><span class="k">回収率</span><span class="v ' + (b.roi >= 100 ? 'up' : 'dn') + '">' + f(b.roi, 1) + '%</span></div>' +
+      '<div class="kpi"><span class="k">収支</span><span class="v ' + (b.profit >= 0 ? 'up' : 'dn') + '">' + Math.round(b.profit).toLocaleString() + '</span></div>' +
+      '<div class="kpi"><span class="k">的中レース</span><span class="v">' + b.hitRaces.toLocaleString() + '</span></div>' +
+      '<div class="kpi"><span class="k">黒字確率</span><span class="v">' + pct(b.plusRate) + '</span></div>' +
+      '<div class="kpi"><span class="k">最大連敗</span><span class="v">' + b.maxLosing + '</span></div>' +
+      '<div class="kpi"><span class="k">投資額</span><span class="v">' + (b.invest / 10000).toFixed(1) + '万</span></div></div>' +
+      lineChart(b.series, n) +
+      '<p class="note">黒字確率＝' + b.setLen.toLocaleString() + 'レース×' + b.sets + 'セットのうち収支プラスになった割合（セット収支の中央値 ' + Math.round(b.setMedian).toLocaleString() + '円）。</p></div>';
+  }
+  if (n > 1) {
+    var rows = res.horses.slice().sort(function (a, c) { return probs[c.idx] - probs[a.idx]; });
+    html += '<div class="card"><h3>馬別集計（' + n.toLocaleString() + '回・' + { p: '統合勝率 p', m: '独自勝率 m', q: '市場支持率 q' }[S.mcModel] + '）</h3><div class="tw"><table class="t num"><tr><th>馬</th><th>勝利</th><th>勝率</th><th>3着内</th><th>回収率</th><th>理論EV</th><th>差</th></tr>' +
+      rows.map(function (h) {
+        var d = h.roi - h.theoryEV;
+        return '<tr><td>' + horseBadge(h.idx, true) + '</td><td>' + h.wins + '</td><td>' + pct(h.winRate) + '</td><td>' + pct(h.top3Rate) + '</td><td class="' + (h.roi >= 100 ? 'up' : '') + '">' + f(h.roi, 1) + '</td><td>' + f(h.theoryEV, 1) + '</td><td class="' + (d >= 0 ? 'up' : 'dn') + '">' + (d >= 0 ? '+' : '') + f(d, 1) + '</td></tr>';
+      }).join('') + '</table></div><p class="note">回収率＝各馬に毎レース100円単勝を買い続けた場合（％）。理論EV＝選択モデルの勝率×現実オッズ×100。計算 ' + ms.toFixed(0) + 'ms</p></div>';
+  }
+  $('mcOut').innerHTML = html;
+}
+function runST() {
+  var t0 = performance.now();
+  var res = Engine.runStress(DATA, S.settings, S.odds, { delta: S.stDelta, noise: S.stNoise, wJitter: S.stW, bootstrap: S.stBoot, n: S.stN });
+  var ms = performance.now() - t0;
+  lastST = { at: new Date().toISOString(), opts: { delta: S.stDelta, noise: S.stNoise, wJitter: S.stW, bootstrap: S.stBoot, n: S.stN }, res: res, ms: ms };
+  simStale = false; $('simStale').style.display = 'none';
+  var rows = res.horses.slice().sort(function (a, b) { return (b.buyRate - a.buyRate) || (b.ev100Rate - a.ev100Rate) || (b.p50 - a.p50); });
+  var mx = Math.max(160, Math.min(400, Math.max.apply(null, rows.map(function (r) { return r.p95; })) * 1.05));
+  var s = S.settings, X = function (v) { return 4 + Math.max(0, Math.min(1, v / mx)) * 292; };
+  $('stOut').innerHTML = '<p class="note">' + S.stN.toLocaleString() + '回・オッズ±' + Math.round(S.stDelta * 100) + '%（' + (S.stNoise === 'uniform' ? '一様' : '対数正規') + '）' + (S.stW ? '・w揺らぎ' : '') + (S.stBoot ? '・ブートストラップ' : '') + '｜計算 ' + ms.toFixed(0) + 'ms。バー＝統合EVの5%〜95%、白線＝中央値、縦線＝100円／' + s.buyThreshold + '円。</p>' +
+    rows.map(function (h) {
+      var r = R.rows[h.idx], c = h.buyRate >= 0.5 ? '#22c55e' : h.ev100Rate >= 0.5 ? '#f5b300' : '#4b5b75';
+      return '<div class="sr"><div class="r1">' + horseBadge(h.idx, true) + '<span class="nm">' + esc(r.name) + '</span>' +
+        '<div class="rates num"><span>維持 <b class="' + (h.buyRate >= 0.5 ? 'up' : '') + '">' + pct(h.buyRate, 0) + '</b></span><span>EV100超 <b>' + pct(h.ev100Rate, 0) + '</b></span></div></div>' +
+        '<svg viewBox="0 0 300 22" preserveAspectRatio="none"><rect x="4" y="9" width="292" height="4" rx="2" fill="#0b111c"/>' +
+        '<rect x="' + X(h.p5) + '" y="5" width="' + Math.max(2, X(h.p95) - X(h.p5)) + '" height="12" rx="3" fill="' + c + '" opacity=".85"/>' +
+        '<rect x="' + (X(h.p50) - 1) + '" y="2" width="2.5" height="18" fill="#fff"/>' +
+        '<line x1="' + X(100) + '" x2="' + X(100) + '" y1="0" y2="22" stroke="#e8edf5" stroke-width="1" stroke-dasharray="2 2"/>' +
+        '<line x1="' + X(s.buyThreshold) + '" x2="' + X(s.buyThreshold) + '" y1="0" y2="22" stroke="#22c55e" stroke-width="1"/></svg>' +
+        '<div class="ft num"><span>5% ' + f(h.p5, 0) + '｜中央 <b style="color:var(--tx)">' + f(h.p50, 0) + '</b>｜95% ' + f(h.p95, 0) + '</span><span>' + f(r.beOddsBuy, 1) + '倍まで購入／' + f(r.beOdds100, 1) + '倍までEV100</span></div></div>';
+    }).join('');
+}
+
+/* ---------- 3. オッズ＆条件 ---------- */
+function buildOddsList() {
+  $('oddsList').innerHTML = DATA.horses.map(function (h, i) {
+    return '<div class="or" id="or' + i + '">' + badge(h.horseNo, h.frameNo, true) + '<div class="nm">' + esc(h.horseName) + '<small>前日 ' + h.initialOdds + '倍</small></div>' +
+      '<input type="text" inputmode="decimal" autocomplete="off" data-i="' + i + '" value="' + S.odds[i] + '"></div>';
+  }).join('');
+}
+function renderOddsState() {
+  DATA.horses.forEach(function (h, i) { $('or' + i).classList.toggle('chg', S.odds[i] !== h.initialOdds); });
+  $('sumQ').innerHTML = 'Σq_raw ＝ <b class="num">' + R.sumQraw.toFixed(6) + '</b>' + ((R.sumQraw < 0.95 || R.sumQraw > 1.05) ? ' <span class="chip warn">95〜105%範囲外：入力を確認</span>' : '（95〜105% OK）') + '　変更 ' + S.odds.filter(function (o, i) { return o !== DATA.horses[i].initialOdds; }).length + '頭';
+}
+$('oddsList').addEventListener('input', function (e) {
+  var el = e.target; if (!el.matches('input')) return;
+  var i = +el.getAttribute('data-i'), v = parseFloat(el.value.replace(/[，,]/g, '.').replace(/[０-９．]/g, function (c) { return c === '．' ? '.' : String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }));
+  if (!(v >= 1.0) || !isFinite(v)) { el.classList.add('bad'); return; }
+  el.classList.remove('bad');
+  S.odds[i] = v;
+  var d = new Date(); S.oddsUpdatedAt = (d.getMonth() + 1) + '/' + d.getDate() + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+  recompute(true);
+});
+$('oddsList').addEventListener('focusout', function (e) {
+  var el = e.target; if (!el.matches('input')) return;
+  el.value = S.odds[+el.getAttribute('data-i')]; el.classList.remove('bad');
+});
+$('oddsReset').onclick = function () {
+  if (!confirm('全18頭を前日オッズに戻しますか？')) return;
+  S.odds = DATA.horses.map(function (h) { return h.initialOdds; }); S.oddsUpdatedAt = null;
+  buildOddsList(); recompute(true); toast('前日オッズに戻しました');
+};
+
+function weightRows(el, obj, key) {
+  el.innerHTML = Object.keys(obj).map(function (k) {
+    return '<div class="set"><div class="l">' + esc(k) + '</div><input class="n" inputmode="decimal" data-g="' + key + '" data-k="' + esc(k) + '" value="' + obj[k] + '"></div>';
+  }).join('');
+}
+function syncSettingsUI() {
+  var s = S.settings;
+  $('w').value = s.weightMain; $('wV').textContent = s.weightMain.toFixed(2);
+  $('w2').value = s.weightCompare; $('w2V').textContent = s.weightCompare.toFixed(2);
+  Array.prototype.forEach.call($('modeSeg').children, function (b) { b.classList.toggle('on', +b.getAttribute('data-v') === s.convMode); });
+  $('eps').value = s.epsilon; $('tau').value = s.tau;
+  $('neg').checked = s.useNegative == 1; $('dedup').checked = s.excludeDuplicate == 1;
+  $('rain').value = s.rainBoost; $('rainV').textContent = s.rainBoost.toFixed(1) + '点';
+  $('buyTh').value = s.buyThreshold; $('holdTh').value = s.holdThreshold; $('zTh').value = s.zThreshold;
+  weightRows($('catW'), s.catW, 'catW'); weightRows($('stanceW'), s.stanceW, 'stanceW');
+  $('lock').checked = S.locked; $('modelFs').disabled = S.locked;
+  $('lockBar').classList.toggle('off', !S.locked);
+  $('lockT1').textContent = 'パラメータロック ' + (S.locked ? 'ON 🔒' : 'OFF');
+  $('lockT2').textContent = S.locked ? 'w・変換モード・ウェイト類は固定中（オッズ入力のみ可）' : 'ONで w・変換モード・ウェイト類を固定（オッズ入力のみ可）';
+  $('lockedChip').innerHTML = S.locked ? '<span class="chip lock">ロック中</span>' : '';
+}
+function setNum(key, el, min, max) {
+  var v = parseFloat(String(el.value).replace(/[，,]/g, '.'));
+  if (!isFinite(v) || v < min || v > max) { el.classList.add('bad'); return; }
+  el.classList.remove('bad'); S.settings[key] = v; recompute(true);
+}
+$('w').oninput = function () { S.settings.weightMain = +this.value; $('wV').textContent = (+this.value).toFixed(2); recompute(true); };
+$('w2').oninput = function () { S.settings.weightCompare = +this.value; $('w2V').textContent = (+this.value).toFixed(2); recompute(true); };
+$('rain').oninput = function () { S.settings.rainBoost = +this.value; $('rainV').textContent = (+this.value).toFixed(1) + '点'; recompute(true); };
+$('modeSeg').onclick = function (e) {
+  var b = e.target.closest('button'); if (!b || S.locked) return;
+  S.settings.convMode = +b.getAttribute('data-v'); syncSettingsUI(); recompute(true);
+};
+$('eps').oninput = function () { setNum('epsilon', this, 0.0001, 1000); };
+$('tau').oninput = function () { setNum('tau', this, 0.1, 10000); };
+$('buyTh').oninput = function () { setNum('buyThreshold', this, 0, 10000); };
+$('holdTh').oninput = function () { setNum('holdThreshold', this, 0, 10000); };
+$('zTh').oninput = function () { setNum('zThreshold', this, 0, 10); };
+$('neg').onchange = function () { S.settings.useNegative = this.checked ? 1 : 0; recompute(true); };
+$('dedup').onchange = function () { S.settings.excludeDuplicate = this.checked ? 1 : 0; recompute(true); };
+$('modelFs').addEventListener('input', function (e) {
+  var el = e.target, g = el.getAttribute('data-g'); if (!g) return;
+  var v = parseFloat(String(el.value).replace(/[，,]/g, '.'));
+  if (!isFinite(v) || v < 0 || v > 10) { el.classList.add('bad'); return; }
+  el.classList.remove('bad'); S.settings[g][el.getAttribute('data-k')] = v; recompute(true);
+});
+$('setReset').onclick = function () {
+  if (!confirm('モデル設定をExcel初期値に戻しますか？（オッズはそのまま）')) return;
+  S.settings = Engine.defaultSettings(DATA); syncSettingsUI(); recompute(true); toast('設定を初期値に戻しました');
+};
+$('lock').onchange = function () { S.locked = this.checked; syncSettingsUI(); save(); renderHeader(); toast(S.locked ? 'パラメータをロックしました' : 'ロックを解除しました'); };
+
+/* ---------- 4. 買う前チェック ---------- */
+function renderCheck() {
+  var done = S.checks.filter(Boolean).length, N = S.checks.length;
+  $('ckList').innerHTML = DATA.checklist.map(function (t, i) {
+    return '<button class="ck' + (S.checks[i] ? ' on' : '') + '" data-i="' + i + '"><span class="box">' + (S.checks[i] ? '✓' : '') + '</span><span>' + esc(t) + '</span></button>';
+  }).join('');
+  var ok = done === N && R.buyCount > 0, st = $('ckStatus');
+  st.className = 'status ' + (ok ? 'ok' : 'ng');
+  st.innerHTML = '確認完了 ' + done + ' / ' + N + '<br><small>' +
+    (ok ? '購入可（全項目済・購入候補 ' + R.buyCount + '頭）' : done < N ? '未完了の確認項目があります' : '購入候補がありません（購入見送り）') + '</small>';
+}
+$('ckList').onclick = function (e) {
+  var b = e.target.closest('.ck'); if (!b) return;
+  var i = +b.getAttribute('data-i'); S.checks[i] = !S.checks[i]; save(); renderCheck();
+};
+$('ckReset').onclick = function () { S.checks = S.checks.map(function () { return false; }); save(); renderCheck(); };
+function exportObj() {
+  var mc = lastMC && {
+    at: lastMC.at, trials: lastMC.n, model: lastMC.model,
+    bank: lastMC.res.bank && { targets: lastMC.res.bank.targets.map(function (i) { return i + 1; }), roi: lastMC.res.bank.roi, profit: lastMC.res.bank.profit, plusRate: lastMC.res.bank.plusRate, maxLosing: lastMC.res.bank.maxLosing },
+    horses: lastMC.n > 1 ? lastMC.res.horses.map(function (h) { return { no: h.idx + 1, winRate: h.winRate, top3Rate: h.top3Rate, roi: h.roi }; }) : undefined,
+    order: lastMC.res.order ? lastMC.res.order.map(function (i) { return i + 1; }) : undefined
+  };
+  var st = lastST && { at: lastST.at, options: lastST.opts, horses: lastST.res.horses.map(function (h) { return { no: h.idx + 1, buyRate: h.buyRate, ev100Rate: h.ev100Rate, evP5: h.p5, evMedian: h.p50, evP95: h.p95 }; }) };
+  return {
+    race: DATA.meta.title, exportedAt: new Date().toISOString(), oddsBase: DATA.meta.oddsTime, oddsUpdatedAt: S.oddsUpdatedAt,
+    settings: S.settings, locked: S.locked,
+    checklist: DATA.checklist.map(function (t, i) { return { item: t, done: S.checks[i] }; }),
+    kpi: { sumQraw: R.sumQraw, dkl: R.dkl, djs: R.djs, buyCount: R.buyCount, holdCount: R.holdCount },
+    candidates: R.rows.filter(function (r) { return r.judge !== 'skip'; }).map(function (r) { return { no: r.no, name: r.name, judge: Engine.JUDGE_LABEL[r.judge], odds: r.odds, evInt: r.evInt, div: r.div }; }),
+    horses: R.rows.map(function (r) { return { no: r.no, name: r.name, odds: r.odds, S: r.S, m: r.m, q: r.q, p: r.p, div: r.div, evInt: r.evInt, evCmp: r.evCmp, judge: Engine.JUDGE_LABEL[r.judge], Z: r.Z, wmin: r.wmin }; }),
+    monteCarlo: mc || null, stressTest: st || null
+  };
+}
+$('expCopy').onclick = function () {
+  var txt = JSON.stringify(exportObj(), null, 1);
+  var fallback = function () {
+    var ta = document.createElement('textarea'); ta.value = txt; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, txt.length);
+    var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta); toast(ok ? 'コピーしました' : 'コピーできませんでした');
+  };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(function () { toast('コピーしました'); }, fallback);
+  else fallback();
+};
+$('expDl').onclick = function () {
+  var blob = new Blob([JSON.stringify(exportObj(), null, 1)], { type: 'application/json' });
+  var a = document.createElement('a'), d = new Date();
+  a.href = URL.createObjectURL(blob);
+  a.download = 'asahi_fs_' + d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2) + '_' + ('0' + d.getHours()).slice(-2) + ('0' + d.getMinutes()).slice(-2) + '.json';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+};
+
+/* ---------- タブ・初期化 ---------- */
+$('tabbar').onclick = function (e) {
+  var b = e.target.closest('button'); if (!b) return;
+  var t = b.getAttribute('data-t');
+  Array.prototype.forEach.call(this.children, function (c) { c.classList.toggle('on', c === b); });
+  ['list', 'sim', 'cond', 'check'].forEach(function (x) { $('tab-' + x).classList.toggle('on', x === t); });
+  window.scrollTo(0, 0);
+};
+$('simSeg').onclick = function (e) {
+  var b = e.target.closest('button'); if (!b) return;
+  S.simMode = b.getAttribute('data-v');
+  Array.prototype.forEach.call(this.children, function (c) { c.classList.toggle('on', c === b); });
+  $('mcPanel').style.display = S.simMode === 'mc' ? '' : 'none';
+  $('stPanel').style.display = S.simMode === 'st' ? '' : 'none';
+};
+function withBusy(btn, fn) {
+  var label = btn.textContent; btn.disabled = true; btn.textContent = '計算中…';
+  setTimeout(function () { try { fn(); } finally { btn.disabled = false; btn.textContent = label; } }, 16);
+}
+$('mcRun').onclick = function () { withBusy(this, runMC); };
+$('stRun').onclick = function () { withBusy(this, runST); };
+$('mcTarget').onchange = function () { S.mcTarget = this.value; };
+$('stW').onchange = function () { S.stW = this.checked; };
+$('stBoot').onchange = function () { S.stBoot = this.checked; };
+
+load();
+pills($('sortPills'), SORTS, S.sort, function (v) { S.sort = v; renderList(); });
+pills($('filterPills'), FILTERS, S.filter, function (v) { S.filter = v; renderList(); });
+pills($('mcN'), [[1, '1回'], [100, '100回'], [1000, '1,000回'], [10000, '10,000回']], S.mcN, function (v) { S.mcN = v; });
+pills($('mcModel'), [['p', '統合勝率 p'], ['m', '独自勝率 m'], ['q', '市場支持率 q']], S.mcModel, function (v) { S.mcModel = v; });
+pills($('stDelta'), [[0.05, '±5%'], [0.1, '±10%'], [0.15, '±15%'], [0.2, '±20%'], [0.3, '±30%']], S.stDelta, function (v) { S.stDelta = v; });
+pills($('stNoise'), [['uniform', '一様 [1−δ, 1+δ]'], ['lognormal', '対数正規 exp(N(0,δ²))']], S.stNoise, function (v) { S.stNoise = v; });
+pills($('stN'), [[500, '500回'], [2000, '2,000回']], S.stN, function (v) { S.stN = v; });
+buildOddsList(); syncSettingsUI();
+$('srcNote').textContent = [DATA.meta.source, DATA.meta.officialTime, DATA.meta.note].filter(Boolean).join(' ／ ');
+recompute(false);
+window.addEventListener('resize', renderHeader);
+})();
+</script>
+</body>
+</html>
