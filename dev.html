@@ -6435,13 +6435,14 @@
   function triggerDungeonEvent(id, onDone) {
     const ev = D2_EVENTS.find((x) => x.id === id);
     if (!ev || (state.claimedDungeonEvents && state.claimedDungeonEvents[id])) { if (onDone) onDone(); return; }
-    if (!state.claimedDungeonEvents) state.claimedDungeonEvents = {};
-    state.claimedDungeonEvents[id] = true;
-    state.pendingDungeonEvents = (state.pendingDungeonEvents || []).filter((x) => x !== id);
-    saveGame();
+    // 再生途中でタブを閉じても報酬を失わないよう、受領済みフラグは再生完了時に立てる
     const hName = state.player.profile.name || '名無しの現代人';
     const hKey = getHeroPortraitKey(state.player.profile.gender, state.player.profile.age);
     startCustomEvent(ev.buildScenes(hName, hKey), () => {
+      if (!state.claimedDungeonEvents) state.claimedDungeonEvents = {};
+      if (state.claimedDungeonEvents[id]) { if (onDone) onDone(); return; }
+      state.claimedDungeonEvents[id] = true;
+      state.pendingDungeonEvents = (state.pendingDungeonEvents || []).filter((x) => x !== id);
       ev.grant();
       saveGame();
       if (onDone) onDone();
@@ -6817,6 +6818,7 @@ ${hName}はすっかり慣れた手つきで担架から転がり落ちた。` }
     state.coldLevel = Math.max(1, Math.min(3, Number(d.coldLevel) || 1));
     state.coldSteps = Math.max(0, Number(d.coldSteps) || 0);
     state.materials = Object.assign({ ice_crystal: 0 }, (d.materials && typeof d.materials === 'object') ? d.materials : {});
+    Object.keys(state.materials).forEach((k) => { const v = Math.floor(Number(state.materials[k])); state.materials[k] = Number.isFinite(v) && v > 0 ? v : 0; });
     state.claimedDungeonEvents = (d.claimedDungeonEvents && typeof d.claimedDungeonEvents === 'object') ? JSON.parse(JSON.stringify(d.claimedDungeonEvents)) : {};
     state.pendingDungeonEvents = Array.isArray(d.pendingDungeonEvents)
       ? d.pendingDungeonEvents.filter((id) => typeof id === 'string' && !state.claimedDungeonEvents[id])
@@ -12998,7 +13000,7 @@ ${hName}はすっかり慣れた手つきで担架から転がり落ちた。` }
         state.player.hp = Math.min(state.player.hp, st.maxHp);
         state.player.sp = Math.min(state.player.sp, st.maxSp);
       } else {
-        const st = getCompanionStats(targetRef);
+        const st = getCompStats(targetRef);
         targetRef.hp = Math.min(targetRef.hp, st.maxHp);
         targetRef.sp = Math.min(targetRef.sp, st.maxSp);
       }
@@ -14200,7 +14202,7 @@ ${hName}はすっかり慣れた手つきで担架から転がり落ちた。` }
         saveGame(); renderTavern();
       });
     } else if (state.tavernTab === 'shop') {
-      if (!state.shopSubTab) state.shopSubTab = 'sale';
+      if (!state.shopSubTab || (state.shopSubTab === 'forge' && !(state.unlockedDungeons && state.unlockedDungeons.d2))) state.shopSubTab = 'sale';
       const activeComps = state.party.filter((c) => c.vit > 0);
       const totalBagUsed = p.bag.length + activeComps.reduce((s, c) => s + c.bag.length, 0);
       const totalBagCap = getHeroBagCap() + activeComps.length * getCompBagCap();
