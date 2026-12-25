@@ -1,5 +1,9 @@
 # PROGRESS
 
+## 1回目 不具合総点検（PR #1）
+- 修正: `optimizeMemberEquipment` の未定義関数 `getCompanionStats`→`getCompStats`（仲間の装備自動最適化でReferenceError）／`triggerDungeonEvent` の受領済みフラグを再生完了時に変更（再生途中の離脱で報酬・星鍵を失う問題）／`materials` ロード時の数値サニタイズ／鍛冶タブ選択のまま d2 未解放になった場合の表示復帰。
+- 確認OK: 外部参照なし・プレースホルダー134/134・d2敵テンプレ数値・破損/未存在/null セーブでクラッシュなし・6イベント通し報酬（結晶+16・アカンパニー+4・星鍵・称号・星冠）・コンソールエラー0。
+
 ## Phase 5 完了（仕上げ・回帰点検・iPhone操作性）— 全Phase完了
 - 宝箱（`openChest`）の蒼氷の結晶ドロップ（d2のみ・追加排出。木30%×1／鉄60%×1〜2／金・呪い100%×2〜3。ミミック・d1は対象外）。トースト/ログに表示。
 - iPhone Safari対策: 封印解除モーダルは背景タップで閉じない（キャンセルボタンのみ。キーボード開閉の誤タップ防止）、`.uk-box` に `max-height:92dvh`＋内部スクロール＋`overscroll-behavior: contain`、鍛冶/分解/出撃/チップ等に `touch-action: manipulation`・最小タップ高40px。
